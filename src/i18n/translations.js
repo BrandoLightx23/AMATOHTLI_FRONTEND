@@ -10,7 +10,7 @@ const es = {
   "common.unknownOrigin": "Procedencia desconocida",
   "common.unknownYear": "Año desconocido",
   "common.noDate": "Sin fecha",
-  "common.mesoamerica": "Cultura deconocida",
+  "common.mesoamerica": "Cultura desconocida",
   "common.na": "N/A",
   "common.noNumber": "S/N",
   "common.untitled": "Sin título",
@@ -458,9 +458,9 @@ const en = {
   "hub.match.title": "Match the Piece to Its Name",
   "hub.match.desc": "Can you recognize each work? Interactively connect the images of the pieces with their official catalog names.",
   "hub.match.btn": "Play Matching",
-  "hub.museo.title": "Museum Match",
+  "hub.museo.title": "Museo Match",
   "hub.museo.desc": "Line up three or more identical figures on the board. Create cascades of combinations to earn the highest score.",
-  "hub.museo.btn": "Play Museum Match",
+  "hub.museo.btn": "Play Museo Match",
 
  
   "mem.title": "PRE-HISPANIC MEMORY GAME",
@@ -496,7 +496,7 @@ const en = {
   "mp.untitled": "Untitled Object",
 
 
-  "mm.title": "MUSEUM MATCH",
+  "mm.title": "MUSEO MATCH",
   "mm.selectMode": "Select a Game Mode",
   "mm.intro": "Line up 3 or more identical objects on the board to clear them.",
   "mm.timed": "Against the Clock (60 seconds)",
@@ -541,8 +541,8 @@ const de = {
   "game.museo_match.name": "Museo Match",
 
   "home.loading": "Objekte werden geladen...",
-  "home.countOne": "{n} Objekt in diesem Zeitraum"
-  "home.countMany": "{n} Objekte in diesem Zeitraum"
+  "home.countOne": "{n} Objekt in diesem Zeitraum",
+  "home.countMany": "{n} Objekte in diesem Zeitraum",
   "home.clickCountry": " — klicke auf ein Land auf der Karte",
   "footer.left": "Reise durch die Zeit und entdecke den kulturellen Reichtum der präkolumbischen Kunst.",
   "footer.right": "Aus Leidenschaft für Geschichte ",
@@ -555,6 +555,7 @@ const de = {
   "period.classic": "Klassik und Frühe Zwischenzeit (200–900 n. Chr.)", 
   "period.earlyPost": "Frühe Postklassik und Mittlerer Horizont (900–1200 n. Chr.)", 
   "period.latePost": "Späte Postklassik und Später Horizont (1200–1521/1533 n. Chr.)",
+   
   "info.empty": "Wähle eine Markierung auf der Karte aus, um Informationen über Kultur, Region oder Objekt anzuzeigen.",
   "info.tipTitle": "Tipp",
   "info.tip": "Erkunde verschiedene Epochen, um zu entdecken, wie sich die präkolumbische Kunst im Laufe der Zeit verändert hat.",
@@ -563,7 +564,7 @@ const de = {
   "info.material": "Material / Technik:",
   "info.dimensions": "Masse:",
   "info.inventory": "Inventarnummer:",
-  "info.credits": "Credits:"
+  "info.credits": "Credits:",
   "compass.north": "N",
   "compass.south": "S",
   "compass.east": "O",
@@ -625,7 +626,6 @@ const de = {
   "era.earlyPost": "Frühe Postklassik",
   "era.latePost": "Späte Postklassik",
   "era.unknown": "Unbestimmt",
-  "era.undefined": "Nicht definierter Zeitraum",
   "eraDesc.undefined": "Phase des kulturellen Übergangs.",
   "eraDesc.000": "Teotihuacán beginnt mit dem Bau der Sonnen- und der Mondpyramide in Zentralmexiko (Mesoamerika), während an der Nordküste Perus der Moche-Staat entsteht (Anden).", 
   "eraDesc.100": "Teotihuacán wächst zu einer der größten Metropolen der Welt heran, während präklassische Maya-Zentren wie El Mirador verlassen werden (Mesoamerika).",
@@ -674,7 +674,8 @@ const de = {
   "country.dimensions": "Masse",
   "country.inventory": "Inventarnummer",
   "country.author": "Urheber", 
-  "country.credits": "Credits"
+  "country.credits": "Credits",
+
   "image.none": "Kein Bild",
   "image.unavailable": "Bild nicht verfügbar",
   "image.museum": "Museum Rietberg",
@@ -684,6 +685,7 @@ const de = {
   "zoom.out": "Verkleinern",
   "zoom.in": "Vergrössern",
   "zoom.reset": "Zurücksetzen",
+ 
   "game.back": "Zurück zu den Spielen",
   "game.restart": "Neu starten",
   "game.pts": "{n} Pkt.",
@@ -695,7 +697,8 @@ const de = {
   "diff.facil": "Leicht",
   "diff.medio": "Mittel",
   "diff.dificil": "Schwer",
-  "hub.title": "ENTDECKEN UND SPIELEN",
+  
+ "hub.title": "ENTDECKEN UND SPIELEN",
   "hub.subtitle": "Lerne und teste dein Wissen über das kulturelle Erbe Mesoamerikas mit Werken aus der Sammlung Reinhart des Museums Rietberg.",
   "hub.memorama.title": "Prähispanisches Memory",
   "hub.memorama.desc": "Trainiere dein visuelles Gedächtnis, indem du die passenden Paare mesoamerikanischer Gefässe, Textilien, Stelen und Skulpturen aus der Sammlung findest.",
@@ -703,9 +706,10 @@ const de = {
   "hub.match.title": "Ordne das Objekt seinem Namen zu",
   "hub.match.desc": "Erkennst du jedes Werk? Verbinde interaktiv die Bilder der Objekte mit ihren offiziellen Katalogbezeichnungen.",
   "hub.match.btn": "Zuordnungsspiel spielen",
-  "hub.museo.title": "Museum-Match",
+  "hub.museo.title": "Museo Match",
   "hub.museo.desc": "Bringe drei oder mehr gleiche Figuren auf dem Spielfeld in eine Reihe. Erzeuge durch kluge Kombinatorik Kettenreaktionen, um die höchste Punktzahl zu erzielen.",
-  "hub.museo.btn": "Museum-Match spielen",
+  "hub.museo.btn": "Museo Match spielen",
+ 
   "mem.title": "PRÄHISPANISCHES MEMORY",
   "mem.selectDifficulty": "Schwierigkeitsgrad wählen",
   "mem.intro": "Finde die Paare prähispanischer Objekte aus der Sammlung.",
@@ -716,6 +720,7 @@ const de = {
   "mem.winTitle": "Prähispanischer Sieg!",
   "mem.winText": "Du hast alle Paare aus der Museumssammlung gefunden.",
   "mem.defaultTitle": "Prähispanisches Objekt",
+ 
   "mp.title": "ORDNE DAS OBJEKT SEINEM NAMEN ZU",
   "mp.heading": "Ordne das Objekt seinem Namen zu",
   "mp.intro": "Ordne die Kunstobjekte visuell ihren richtigen Namen zu.",
@@ -736,6 +741,7 @@ const de = {
   "mp.altPiece": "Objekt",
   "mp.culture": "Kultur",
   "mp.untitled": "Objekt ohne Titel",
+ 
   "mm.title": "MUSEO MATCH",
   "mm.selectMode": "Spielmodus wählen",
   "mm.intro": "Bringe 3 oder mehr gleiche Objekte auf dem Spielfeld in eine Reihe, um sie zu entfernen.",
