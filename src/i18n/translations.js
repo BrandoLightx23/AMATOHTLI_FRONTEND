@@ -92,6 +92,8 @@ const es = {
 
   "col.title": "CATÁLOGO DE LA COLECCIÓN",
   "col.subtitle": "Explora los {n} objetos históricos catalogados. Filtra por cultura, material o realiza búsquedas en tiempo real.",
+  "col.collectionSelector": "Seleccionar colección",
+  "col.allCollections": "Todas las colecciones ({n})",
   "col.searchPlaceholder": "Buscar título, procedencia o inventario...",
   "col.culture": "Cultura:",
   "col.material": "Material:",
@@ -101,6 +103,17 @@ const es = {
   "col.page": "Página",
   "col.of": "de",
   "col.showing": "Mostrando {n} objetos",
+  "col.region": "Región:",
+  "col.allRegions": "Todas",
+  "col.yearFrom": "Desde (año):",
+  "col.yearTo": "Hasta (año):",
+  "col.withoutDate": "Sin fecha",
+  "col.clearFilters": "Limpiar filtros",
+  "detail.description": "Descripción:",
+  "detail.viewMuseum": "Ver en el museo",
+  "detail.viewCommons": "Ver en Wikimedia Commons",
+  "detail.viewHighRes": "Ver imagen en alta resolución",
+  "detail.noData": "Sin dato",
 
   "detail.inventoryNo": "Nº Inventario: {value}",
   "detail.region": "Región / Procedencia:",
@@ -204,6 +217,29 @@ const es = {
   "hub.museo.title": "Museo Match",
   "hub.museo.desc": "Alinea tres o más figuras iguales en el tablero. Crea cascadas de combinaciones para acumular la máxima puntuación.",
   "hub.museo.btn": "Jugar Museo Match",
+  "game.guess_culture.name": "Adivina la Cultura",
+  "hub.guess.title": "Adivina la Cultura",
+  "hub.guess.desc": "Mira la pieza y elige a qué cultura pertenece: Maya, Nazca, Inca, Mexica y muchas más de la colección.",
+  "hub.guess.btn": "Jugar Adivina la Cultura",
+  "game.where_from.name": "¿De Dónde Es?",
+  "hub.where.title": "¿De Dónde Es?",
+  "hub.where.desc": "Observa la pieza y adivina en qué país se originó. Aprende la geografía de las culturas precolombinas.",
+  "hub.where.btn": "Jugar ¿De Dónde Es?",
+  "game.back": "Volver a juegos",
+  "game.play": "Jugar",
+  "game.playAgain": "Jugar otra vez",
+  "game.next": "Siguiente",
+  "game.seeResult": "Ver resultado",
+  "game.finished": "¡Juego terminado!",
+  "game.score": "Acertaste {score} de {total} piezas.",
+  "game.scoreShort": "Aciertos: {score}",
+  "game.round": "Ronda {n} de {total}",
+  "game.correct": "¡Correcto!",
+  "game.wrong": "Era: {value}",
+  "game.guess.question": "¿A qué cultura pertenece esta pieza?",
+  "game.guess.noData": "No hay suficientes piezas con cultura conocida para jugar.",
+  "game.where.question": "¿En qué país se originó esta pieza?",
+  "game.where.noData": "No hay suficientes piezas con país conocido para jugar.",
 
 
   "mem.title": "MEMORAMA PREHISPÁNICO",
@@ -283,7 +319,7 @@ const en = {
   "nav.gamesPanel": "Games Panel",
   "game.memorama.name": "Pre-Hispanic Memory Game",
   "game.match_piece.name": "Match the Piece to Its Name",
-  "game.museo_match.name": "Museum Match",
+  "game.museo_match.name": "Museo Match",
 
 
   "home.loading": "Loading objects...",
@@ -348,6 +384,8 @@ const en = {
 
   "col.title": "COLLECTION CATALOG",
   "col.subtitle": "Explore the {n} cataloged historical objects. Filter by culture, material, or search in real time.",
+  "col.collectionSelector": "Select collection",
+  "col.allCollections": "All collections ({n})",
   "col.searchPlaceholder": "Search title, provenance or inventory...",
   "col.culture": "Culture:",
   "col.material": "Material:",
@@ -357,6 +395,17 @@ const en = {
   "col.page": "Page",
   "col.of": "of",
   "col.showing": "Showing {n} objects",
+  "col.region": "Region:",
+  "col.allRegions": "All",
+  "col.yearFrom": "From (year):",
+  "col.yearTo": "To (year):",
+  "col.withoutDate": "No date",
+  "col.clearFilters": "Clear filters",
+  "detail.description": "Description:",
+  "detail.viewMuseum": "View at the museum",
+  "detail.viewCommons": "View on Wikimedia Commons",
+  "detail.viewHighRes": "View high-resolution image",
+  "detail.noData": "No data",
 
  
   "detail.inventoryNo": "Inventory No.: {value}",
@@ -886,13 +935,13 @@ const fr = {
   "eraDesc.900": "Les Toltèques fondent Tula au centre du Mexique (Mésoamérique), tandis que les empires wari et tiwanaku se fragmentent dans les Andes (Andes).",
   "eraDesc.1000": "Chichén Itzá domine le nord de la péninsule du Yucatán, et le seigneur Huit Cerf Griffe de Jaguar unifie les royaumes mixtèques d'Oaxaca (Mésoamérique).",
   "eraDesc.1100": "Tula s'effondre au centre du Mexique (Mésoamérique), tandis que l'Empire chimú consolide la côte nord du Pérou depuis sa vaste capitale en adobe, Chan Chan (Andes).",
-
   "eraDesc.1200": "Mayapán unifie le nord du Yucatán (Mésoamérique), tandis que les premiers souverains incas s'installent dans la vallée de Cusco, au Pérou (Andes).",
   "eraDesc.1300": "Les Mexicas (Aztèques) fondent Tenochtitlán sur une île du lac Texcoco (1325 apr. J.-C.), et l'Empire purépecha se forme au Michoacán (Mésoamérique).",
   "eraDesc.1400": "La Triple Alliance aztèque (1428 apr. J.-C.) amorce une expansion rapide au centre du Mexique (Mésoamérique), tandis que Pachacútec impulse l'essor de l'Empire inca (1438 apr. J.-C.) (Andes).",
   "eraDesc.1500": "Les conquistadors espagnols et leurs alliés indigènes renversent l'Empire aztèque (1521 apr. J.-C.) (Mésoamérique), tandis que Francisco Pizarro met fin à l'Empire inca (1533 apr. J.-C.) (Andes).",
   "eraDesc.1600": "Tayasal, dernier royaume maya indépendant dans le bassin du Petén au Guatemala, tombe aux mains des forces espagnoles en 1697 apr. J.-C. (Mésoamérique).",
   "eraDesc.unknown": "Objets de la collection ne disposant pas d'informations chronologiques confirmées ou appartenant à des époques situées hors de la période représentée.",
+  
   "map.legendTitle": "Régions",
   "map.tooltip": "{n} objets — cliquer pour voir",
   "country.Mexico": "Mexique",
@@ -921,6 +970,7 @@ const fr = {
   "country.inventory": "N° d'inventaire",
   "country.author": "Créateur",
   "country.credits": "Crédits",
+  
   "image.none": "Aucune image",
   "image.unavailable": "Image non disponible",
   "image.museum": "Musée Rietberg",
@@ -930,6 +980,7 @@ const fr = {
   "zoom.out": "Zoom arrière", 
   "zoom.in": "Zoom avant",
   "zoom.reset": "Réinitialiser",
+  
   "game.back": "Retour aux jeux",
   "game.restart": "Recommencer",
   "game.pts": "{n} pts",
@@ -941,6 +992,7 @@ const fr = {
   "diff.facil": "Facile",
   "diff.medio": "Moyen",
   "diff.dificil": "Difficile",
+  
   "hub.title": "EXPLORER ET JOUER",
   "hub.subtitle": "Apprenez et testez vos connaissances sur le patrimoine culturel mésoaméricain en jouant avec les œuvres de la collection Reinhart du Musée Rietberg.",
   "hub.memorama.title": "Jeu de mémoire préhispanique",
@@ -952,6 +1004,7 @@ const fr = {
   "hub.museo.title": "Muséo Match",
   "hub.museo.desc": "Alignez trois figures identiques ou plus sur le plateau. Créez des cascades de combinaisons pour obtenir le meilleur score.",
   "hub.museo.btn": "Jouer à Muséo Match",
+  
   "mem.title": "JEU DE MÉMOIRE PRÉHISPANIQUE",
   "mem.selectDifficulty": "Sélectionnez la difficulté",
   "mem.intro": "Retrouvez les paires d'objets préhispaniques de la collection.",
@@ -962,6 +1015,7 @@ const fr = {
   "mem.winTitle": "Victoire préhispanique !",
   "mem.winText": "Vous avez retrouvé toutes les paires de la collection du musée.",
   "mem.defaultTitle": "Objet préhispanique",
+  
   "mp.title": "RELIEZ L'OBJET À SON NOM",
   "mp.heading": "Associez l'objet à son nom",
   "mp.intro": "Associez visuellement les objets d’art à leur nom exact.",
@@ -1000,3 +1054,5 @@ const fr = {
 
 
 export const translations = { es, en, de, fr }
+
+
