@@ -111,6 +111,7 @@ const es = {
 
   "lt.title": "LÍNEA DEL TIEMPO HISTÓRICA",
   "lt.subtitle": "Explora la evolución cronológica del arte precolombino. Navega a través de los siglos que contienen testimonios de la colección.",
+  "lt.intro": "La línea temporal contiene referencias a las épocas de las culturas urbanas prehispánicas de Mesoamérica (partes de México y América Central) y de la región andina (oeste de Sudamérica), desde el inicio de nuestra era hasta la llegada de los españoles en el siglo XVI. Otras regiones siguieron líneas temporales culturales distintas.",
   "lt.objectsInCentury": "Objetos en este siglo",
   "era.early": "Antigüedad Temprana",
   "era.classic": "Período Clásico",
@@ -118,7 +119,7 @@ const es = {
   "era.latePost": "Posclásico Tardío",
   "era.unknown": "Sin determinar",
   "era.undefined": "Período Indefinido",
-  "eraDesc.000": "Teotihuacán construye las pirámides del Sol y de la Luna en el centro de México (Mesoamérica), mientras el Estado moche surge en la costa norte de Perú (Andes).", 
+  "eraDesc.000": "Teotihuacán empieza la construcción de las pirámides del Sol y de la Luna en el centro de México (Mesoamérica), mientras el Estado moche surge en la costa norte de Perú (Andes).", 
   "eraDesc.100": "Teotihuacán crece hasta convertirse en una de las metrópolis más grandes del mundo, mientras centros mayas del Preclásico como El Mirador sufren el abandono (Mesoamérica).", 
   "eraDesc.200": "Comienza el período Clásico maya (c. 250 d. C.) con la realeza divina y estelas jeroglíficas (Mesoamérica), mientras Tiwanaku se expande cerca del lago Titicaca (Andes).", 
   "eraDesc.300": "Teotihuacán interviene militarmente en las tierras bajas mayas (378 d. C.), instalando una nueva dinastía en Tikal y transformando la política maya (Mesoamérica).", 
@@ -368,6 +369,7 @@ const en = {
  
   "lt.title": "HISTORICAL TIMELINE",
   "lt.subtitle": "Explore the chronological evolution of pre-Columbian art. Browse through the centuries that contain evidence from the collection.",
+  "lt.intro": "The timeline references eras of pre-Hispanic urban cultures in Mesoamerica (parts of Mexico and Central America) and the Andes region (western South America) from the beginning of our era until the 16th-century Spanish arrival. Other regions followed distinct cultural timelines.",
   "lt.objectsInCentury": "Objects in this century",
   "era.early": "Early Antiquity",
   "era.classic": "Classic Period",
@@ -375,7 +377,7 @@ const en = {
   "era.latePost": "Late Postclassic",
   "era.unknown": "Undetermined",
   "era.undefined": "Undefined Period",
-  "eraDesc.000": "Teotihuacán constructs the Pyramids of the Sun and Moon in central Mexico (Mesoamerica), while the Moche state rises on Peru's north coast (Andes).",
+  "eraDesc.000": "Teotihuacán starts constructing the Pyramids of the Sun and Moon in central Mexico (Mesoamerica), while the Moche state rises on Peru's north coast (Andes).",
   "eraDesc.100": "Teotihuacán grows into one of the world's largest metropolises, while Preclassic Maya centers like El Mirador suffer abandonment (Mesoamerica).",
   "eraDesc.200": "The Maya Classic Period begins (c. 250 CE) with divine kingship and hieroglyphic stelae (Mesoamerica), while Tiwanaku expands near Lake Titicaca (Andes).",
   "eraDesc.300": "Teotihuacán intervenes militarily in the Maya lowlands (378 CE), installing a new dynasty at Tikal and reshaping Maya politics (Mesoamerica).",
