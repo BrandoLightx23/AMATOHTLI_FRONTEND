@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspens
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight, ArrowRight, ArrowDown, Search, X, Menu, SlidersHorizontal, ChevronLeft,
-  ChevronRight, Plus, Minus, MapPin, Box, Layers, Move, Check, Info, RotateCcw, Bookmark,
+  ChevronRight, Plus, Minus, MapPin, Box, Layers, Move, Check, Info, RotateCcw, Bookmark, ZoomIn, ZoomOut,
   Gamepad2, Compass, Clock3, LibraryBig,
 } from "lucide-react";
 import "./src-fonts.css";
@@ -119,6 +119,59 @@ const PieceCard = memo(function PieceCard({ p, compact, isSaved, onOpen, onToggl
     </article>
   );
 });
+
+// Visor de examen de imagen a pantalla completa (zoom + arrastre).
+function ZoomViewer({ src, alt, onClose, t }) {
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const drag = useRef(null);
+  const zoomIn = () => setZoom((z) => Math.min(z + 0.5, 5));
+  const zoomOut = () => setZoom((z) => {
+    const n = Math.max(z - 0.5, 1);
+    if (n === 1) setPos({ x: 0, y: 0 });
+    return n;
+  });
+  const reset = () => { setZoom(1); setPos({ x: 0, y: 0 }); };
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const onWheel = (e) => {
+    e.preventDefault();
+    setZoom((z) => Math.min(5, Math.max(1, z + (e.deltaY < 0 ? 0.25 : -0.25))));
+  };
+  const onPointerDown = (e) => {
+    drag.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e) => {
+    if (!drag.current || zoom === 1) return;
+    setPos({ x: e.clientX - drag.current.x, y: e.clientY - drag.current.y });
+  };
+  const onPointerUp = () => { drag.current = null; };
+  return (
+    <div className="zoom-overlay" role="dialog" aria-modal="true" aria-label={alt} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="zoom-stage" onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+        <img
+          src={src}
+          alt={alt}
+          draggable={false}
+          style={{ transform: `translate(${pos.x}px, ${pos.y}px) scale(${zoom})`, cursor: zoom > 1 ? "grab" : "zoom-in" }}
+          onClick={() => zoom === 1 && zoomIn()}
+        />
+      </div>
+      <div className="zoom-controls">
+        <button onClick={zoomOut} aria-label={t("zoom.out")} disabled={zoom <= 1}><ZoomOut size={18} /></button>
+        <span>{Math.round(zoom * 100)}%</span>
+        <button onClick={zoomIn} aria-label={t("zoom.in")} disabled={zoom >= 5}><ZoomIn size={18} /></button>
+        <button onClick={reset} aria-label={t("zoom.reset")}><RotateCcw size={18} /></button>
+        <button onClick={onClose} aria-label={t("zoom.close")}><X size={18} /></button>
+      </div>
+      <p className="zoom-hint">{t("zoom.hint")}</p>
+    </div>
+  );
+}
 
 function App() {
   const { t, lang, setLang } = useI18n();
@@ -286,7 +339,7 @@ function App() {
       matchText(p).includes(q),
   );
   const filtering = !!query || collectionId !== null || culture !== ALL || material !== ALL || region !== ALL || onlySaved;
-  const open = useCallback((id) => setSelectedId(id), []);
+  const open = useCallback((id) => { setZoomOpen(false); setSelectedId(id); }, []);
   const toggleSaved = useCallback((id) => {
     setSaved((v) => {
       const on = !v.includes(id);
@@ -711,13 +764,19 @@ function App() {
           <span>{t("footer.made")}</span>
         </div>
       </footer>
+      {zoomOpen && selected && (
+        <ZoomViewer src={imgSrc(selected)} alt={t("modal.imgAlt", { title: selected.title })} onClose={() => setZoomOpen(false)} t={t} />
+      )}
       <div className={"toast " + (toast ? "show" : "")} role="status" aria-live="polite">{toast}</div>
       {selected && (
         <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setSelectedId(null)}>
           <div className="piece-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1} ref={modalRef}>
             <button className="modal-close" aria-label={t("detail.close")} onClick={() => setSelectedId(null)}><X size={23} /></button>
             <div className="modal-image">
-              <SafeImg key={selected.id} src={imgSrc(selected)} alt={t("modal.imgAlt", { title: selected.title })} />
+              <button className="modal-image-button" onClick={() => setZoomOpen(true)} aria-label={t("zoom.open", { title: selected.title })}>
+                <SafeImg key={selected.id} src={imgSrc(selected)} alt={t("modal.imgAlt", { title: selected.title })} />
+                <span className="zoom-open-hint"><ZoomIn size={14} /> {t("zoom.openHint")}</span>
+              </button>
               {selected.credits && <span>{selected.credits}</span>}
             </div>
             <div className="modal-content">

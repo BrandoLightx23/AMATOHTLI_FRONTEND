@@ -120,3 +120,18 @@ main>section:not([hidden]){animation:view-in .45s var(--ease) both}
 .collection-pill:hover{border-color:#b9bbae}
 .collection-pill.selected{background:var(--rust);border-color:var(--rust);color:#fff9ef}
 .collection-chip{position:absolute;top:12px;left:12px;background:#f4f0e5e8;padding:4px 7px;font-size:7px;letter-spacing:.4px;color:#686454;border-radius:1px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Visor de examen de imagen */
+.modal-image-button{display:block;width:100%;height:100%;padding:0;position:relative}
+.modal-image-button>img{height:100%;width:100%;object-fit:cover;object-position:62% center}
+.zoom-open-hint{position:absolute;bottom:44px;left:20px;display:inline-flex;align-items:center;gap:6px;background:#f4f0e4cc;padding:6px 9px;font-size:8px;letter-spacing:.6px;color:#6f725f;border-radius:2px;opacity:0;transition:opacity .2s}
+.modal-image-button:hover .zoom-open-hint,.modal-image-button:focus-visible .zoom-open-hint{opacity:1}
+.zoom-overlay{position:fixed;inset:0;z-index:200;background:#14170fF2;display:flex;align-items:center;justify-content:center;animation:enter .2s}
+.zoom-stage{width:100%;height:100%;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.zoom-stage img{max-width:92vw;max-height:86vh;object-fit:contain;transition:transform .08s ease-out;user-select:none;-webkit-user-drag:none}
+.zoom-controls{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#f5f2ebe6;border-radius:999px;padding:6px 10px;box-shadow:0 10px 35px #0006}
+.zoom-controls button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#4c5544}
+.zoom-controls button:hover{background:#e9e7dc}
+.zoom-controls span{font-size:10px;min-width:44px;text-align:center;color:#59644e}
+.zoom-hint{position:absolute;top:18px;left:50%;transform:translateX(-50%);color:#c9c6b9;font-size:9px;letter-spacing:.4px;text-align:center;max-width:80vw}
+@media (max-width:650px){.zoom-open-hint{opacity:1}.zoom-stage img{max-width:96vw}}
