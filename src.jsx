@@ -76,10 +76,14 @@ const SHORT_COLLECTIONS = [
   ["rietberg", "Rietberg"],
   ["birmingham", "Birmingham"],
   ["mayan art in the cleveland", "Cleveland · Maya"],
+  ["arte maya en el museo de arte de cleveland", "Cleveland · Maya"],
   ["metalwork in the cleveland", "Cleveland · Metalurgia"],
+  ["metalurgia precolombina", "Cleveland · Metalurgia"],
   ["los angeles", "LACMA"],
+  ["los ángeles", "LACMA"],
   ["metropolitan", "Metropolitan"],
   ["historisches museum bern", "Bern"],
+  ["historisches bern", "Bern"],
 ];
 const shortCollectionName = (name) => {
   if (!name) return "";
