@@ -10,7 +10,7 @@ import "./style.css";
 import "./responsive.css";
 import "./polish.css";
 import { I18nProvider, useI18n, LANGS } from "./i18n/index.jsx";
-import { loadCatalog, blockCenturies, catalogPins } from "./catalog.js";
+import { loadCatalog, loadCollections, blockCenturies, catalogPins } from "./catalog.js";
 
 const views = [
   ["inicio", "nav.home"],
@@ -71,12 +71,30 @@ function SafeImg({ src, alt, ...rest }) {
   return <img src={src} alt={alt} onError={() => setFailed(true)} {...rest} />;
 }
 // Fuera de App: antes se redefinía en cada render y los botones perdían el foco al guardar.
+// Nombre corto de colección para el selector y las tarjetas.
+const SHORT_COLLECTIONS = [
+  ["rietberg", "Rietberg"],
+  ["birmingham", "Birmingham"],
+  ["mayan art in the cleveland", "Cleveland · Maya"],
+  ["metalwork in the cleveland", "Cleveland · Metalurgia"],
+  ["los angeles", "LACMA"],
+  ["metropolitan", "Metropolitan"],
+  ["historisches museum bern", "Bern"],
+];
+const shortCollectionName = (name) => {
+  if (!name) return "";
+  const n = String(name).toLowerCase();
+  const hit = SHORT_COLLECTIONS.find(([k]) => n.includes(k));
+  return hit ? hit[1] : name;
+};
+
 const PieceCard = memo(function PieceCard({ p, compact, isSaved, onOpen, onToggle, t }) {
   return (
     <article className={"piece-card " + (compact ? "compact" : "")} data-piece-id={p.id}>
       <button className="piece-image" onClick={() => onOpen(p.id)} tabIndex={-1} aria-hidden="true">
         <SafeImg src={p.thumbnail || imgSrc(p)} alt="" loading="lazy" />
         <span className="image-label">{p.culture}</span>
+        {p.collection && <span className="collection-chip">{shortCollectionName(p.collection)}</span>}
         <span className="view-piece"><Plus size={20} /></span>
       </button>
       {!compact && (
@@ -101,6 +119,8 @@ const PieceCard = memo(function PieceCard({ p, compact, isSaved, onOpen, onToggl
 function App() {
   const { t, lang, setLang } = useI18n();
   const [L, setCatalog] = useState([]);
+  const [collections, setCollections] = useState([]);
+  const [collectionId, setCollectionId] = useState(null);
   const [catalogStatus, setCatalogStatus] = useState("loading");
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [menu, setMenu] = useState(false),
@@ -149,9 +169,28 @@ function App() {
     return () => { current = false; clearTimeout(timeout); controller.abort(); };
   }, [lang, catalogAttempt]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    loadCollections(lang, controller.signal)
+      .then((cols) => { if (Array.isArray(cols)) setCollections(cols); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [lang]);
+
   const byId = useMemo(() => Object.fromEntries(L.map((p) => [p.id, p])), [L]);
   const selected = selectedId ? byId[selectedId] : null;
   const mapPiece = mapPieceId ? byId[mapPieceId] : null;
+  const collectionOptions = useMemo(() => {
+    if (collections.length) return collections;
+    const map = new Map();
+    for (const p of L) {
+      if (p.coleccionId == null) continue;
+      const cur = map.get(p.coleccionId) || { id: p.coleccionId, nombre: p.collection, total: 0 };
+      cur.total += 1;
+      map.set(p.coleccionId, cur);
+    }
+    return [...map.values()];
+  }, [collections, L]);
   const N = L.length;
   const countryCount = new Set(L.filter((p) => p.country !== "Desconocido").map((p) => p.country)).size;
   const cultureCount = new Set(L.filter((p) => p.culture !== "Desconocida").map((p) => p.culture)).size;
@@ -235,13 +274,14 @@ function App() {
   const q = norm(query.trim());
   const filtered = L.filter(
     (p) =>
+      (collectionId === null || p.coleccionId === collectionId) &&
       (culture === ALL || p.culture === culture) &&
       (material === ALL || p.material === material) &&
       (region === ALL || p.region === region) &&
       (!onlySaved || saved.includes(p.id)) &&
       matchText(p).includes(q),
   );
-  const filtering = !!query || culture !== ALL || material !== ALL || region !== ALL || onlySaved;
+  const filtering = !!query || collectionId !== null || culture !== ALL || material !== ALL || region !== ALL || onlySaved;
   const open = useCallback((id) => setSelectedId(id), []);
   const toggleSaved = useCallback((id) => {
     setSaved((v) => {
@@ -252,7 +292,7 @@ function App() {
       return on ? [...v, id] : v.filter((x) => x !== id);
     });
   }, [t]);
-  const reset = () => { setQuery(""); setCulture(ALL); setMaterial(ALL); setRegion(ALL); setOnlySaved(false); };
+  const reset = () => { setQuery(""); setCollectionId(null); setCulture(ALL); setMaterial(ALL); setRegion(ALL); setOnlySaved(false); };
   const countLabel = (n) => t(n === 1 ? "home.countOne" : "home.countMany", { n });
 
   const groups = [
@@ -381,6 +421,27 @@ function App() {
             </div>
             <p>{t("col.lead1")}{" "}<br />{t("col.lead2")}</p>
           </div>
+          {collectionOptions.length > 0 && (
+            <div className="collection-selector" role="group" aria-label={t("col.selectCollection")}>
+              <span className="collection-selector-label">{t("col.selectCollection")}</span>
+              <div className="collection-pills">
+                <button
+                  className={"collection-pill " + (collectionId === null ? "selected" : "")}
+                  aria-pressed={collectionId === null}
+                  onClick={() => setCollectionId(null)}
+                >{t("col.allCollections", { n: N })}</button>
+                {collectionOptions.map((c) => (
+                  <button
+                    key={c.id}
+                    className={"collection-pill " + (collectionId === c.id ? "selected" : "")}
+                    aria-pressed={collectionId === c.id}
+                    title={c.nombre}
+                    onClick={() => setCollectionId(c.id)}
+                  >{shortCollectionName(c.nombre)} ({c.total})</button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="collection-toolbar">
             <label className="search">
               <Search size={19} />
@@ -425,7 +486,7 @@ function App() {
           {catalogStatus === "ready" && filtered.length === 0 && (
             <div className="empty">
               <Search size={30} />
-              <h3>{onlySaved && saved.length === 0 && !query && culture === ALL && material === ALL && region === ALL ? t("col.emptySavedTitle") : t("col.emptyTitle")}</h3>
+              <h3>{onlySaved && saved.length === 0 && !query && collectionId === null && culture === ALL && material === ALL && region === ALL ? t("col.emptySavedTitle") : t("col.emptyTitle")}</h3>
               <p>{onlySaved && saved.length === 0 ? t("col.emptySavedHint") : t("col.emptyHint")}</p>
               <button onClick={reset} className="button outline">{t("col.reset")}</button>
             </div>

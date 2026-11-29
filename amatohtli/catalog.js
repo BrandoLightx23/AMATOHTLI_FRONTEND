@@ -37,12 +37,21 @@ export function normalizePiece(object, lang = "es") {
     credits: object.creditos || "",
     author: object.autor || unknown,
     collection: object.coleccion_nombre || "",
+    coleccionId: object.coleccion_id ?? null,
     museumUrl: object.urlMuseo || object.url_objeto || "",
     sourceUrl: object.commonsPageUrl || object.url || "",
     image: mediaUrl(object.localImage) || mediaUrl(object.url),
     thumbnail: mediaUrl(object.thumbnail) || mediaUrl(object.localImage) || mediaUrl(object.url),
     coordinates: object.coordinates,
   };
+}
+
+export async function loadCollections(lang, signal) {
+  const response = await fetch(apiUrl(`colecciones?idioma=${encodeURIComponent(lang)}`), { signal });
+  if (!response.ok) throw new Error(`API HTTP ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error("La API no entregó las colecciones");
+  return data;
 }
 
 export async function loadCatalog(lang, signal) {

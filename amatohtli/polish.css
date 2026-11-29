@@ -111,3 +111,12 @@ main>section:not([hidden]){animation:view-in .45s var(--ease) both}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Selector de colecciones */
+.collection-selector{margin:4px 0 18px}
+.collection-selector-label{display:block;font-size:8px;letter-spacing:1.6px;color:var(--muted);margin-bottom:9px;text-transform:uppercase}
+.collection-pills{display:flex;flex-wrap:wrap;gap:8px}
+.collection-pill{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:10px;color:#606355;background:transparent;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.collection-pill:hover{border-color:#b9bbae}
+.collection-pill.selected{background:var(--rust);border-color:var(--rust);color:#fff9ef}
+.collection-chip{position:absolute;top:12px;left:12px;background:#f4f0e5e8;padding:4px 7px;font-size:7px;letter-spacing:.4px;color:#686454;border-radius:1px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
