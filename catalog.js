@@ -1,12 +1,14 @@
 // El catálogo siempre viene de la API; una caída del servidor nunca carga datos ficticios.
-const API_BASE = (import.meta.env?.VITE_API_URL || import.meta.env?.VITE_BACKEND_URL || "/api").replace(/\/$/, "");
+const RAW_BASE = (import.meta.env?.VITE_API_URL || import.meta.env?.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const API_BASE = RAW_BASE.endsWith("/api") ? RAW_BASE : RAW_BASE + "/api";
+const SERVER_BASE = API_BASE.replace(/\/api$/, "");
 
 export const apiUrl = (path) => `${API_BASE}/${path.replace(/^\//, "")}`;
 
 export function mediaUrl(value) {
   if (!value || typeof value !== "string") return "";
   if (/^https?:\/\//i.test(value)) return value;
-  if (value.startsWith("/images/")) return apiUrl(value.slice(1));
+  if (value.startsWith("/images/")) return `${SERVER_BASE}${value}`;
   return "";
 }
 
