@@ -204,7 +204,7 @@ function App() {
     [mapZoom, setMapZoom] = useState(1),
     [mapError, setMapError] = useState(false),
     [mapAttempt, setMapAttempt] = useState(0),
-    [toast, setToast] = useState("");
+    [toast, setToast] = useState(""),
     [zoomOpen, setZoomOpen] = useState(false);
   const Relief = useMemo(createRelief, [mapAttempt]);
   const failMap = useCallback(() => { setMapError(true); setMapMode("2d"); }, []);
