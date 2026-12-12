@@ -4,6 +4,8 @@ const API_BASE = RAW_BASE.endsWith("/api") ? RAW_BASE : RAW_BASE + "/api";
 const SERVER_BASE = API_BASE.replace(/\/api$/, "");
 
 export const apiUrl = (path) => `${API_BASE}/${path.replace(/^\//, "")}`;
+// Base de la API para pasarla al mapa embebido (misma resolución que aquí).
+export const apiBase = API_BASE;
 
 export function mediaUrl(value) {
   if (!value || typeof value !== "string") return "";

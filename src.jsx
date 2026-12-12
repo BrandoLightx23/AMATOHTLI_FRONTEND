@@ -10,7 +10,7 @@ import "./style.css";
 import "./responsive.css";
 import "./polish.css";
 import { I18nProvider, useI18n, LANGS } from "./i18n/index.jsx";
-import { loadCatalog, loadCollections, blockCenturies, catalogPins } from "./catalog.js";
+import { loadCatalog, loadCollections, blockCenturies, catalogPins, apiBase } from "./catalog.js";
 
 const views = [
   ["inicio", "nav.home"],
@@ -559,7 +559,7 @@ function App() {
             <iframe
               key={lang}
               title={t("nav.map")}
-              src={`/mapa/index.html?lang=${lang}&embed=1`}
+              src={`/mapa/index.html?lang=${lang}&embed=1&api=${encodeURIComponent(apiBase)}`}
               loading="lazy"
               style={{ display: "block", width: "100%", height: "calc(100dvh - var(--header-height) - env(safe-area-inset-top))", border: 0 }}
             />

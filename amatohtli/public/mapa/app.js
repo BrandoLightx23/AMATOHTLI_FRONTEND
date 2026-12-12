@@ -2,28 +2,30 @@ import * as THREE from './vendor/three.module.min.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { americaPolygons, worldPolygons, lakePolygons, worldWaterPolygons, riverPaths } from './map-data.js';
 
-const data=[
-{id:1,title:'Panel con mujer noble maya',culture:'Maya',zone:'Mesoamérica',origin:'Petén, Guatemala',lat:17.2,lon:-89.6,date:'600–800 d.C.',material:'Piedra caliza',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Maya',shape:'panel',tone:'#b87951'},
-{id:2,title:'Figura de Chupícuaro',culture:'Chupícuaro',zone:'Mesoamérica',origin:'Guanajuato, México',lat:20.9,lon:-101.2,date:'400 a.C.–200 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'figure',tone:'#b76c4a'},
-{id:3,title:'Vasija trípode maya',culture:'Maya',zone:'Mesoamérica',origin:'Tierras bajas mayas',lat:17.5,lon:-89.0,date:'600–900 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'vase',tone:'#a87053'},
-{id:4,title:'Figura de un señor de Jaina',culture:'Maya',zone:'Mesoamérica',origin:'Isla de Jaina, Campeche',lat:20.2,lon:-90.5,date:'c. 750 d.C.',material:'Arcilla',museum:'Birmingham Museum of Art',city:'Birmingham',collection:'Birmingham',shape:'figure',tone:'#bc835e'},
-{id:5,title:'Vaso pintado con gobernante y escriba',culture:'Maya',zone:'Mesoamérica',origin:'Petén, Guatemala',lat:17.0,lon:-89.8,date:'600–900 d.C.',material:'Cerámica policroma',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Maya',shape:'vase',tone:'#986647'},
-{id:6,title:'Espátula ritual taína',culture:'Taíno',zone:'Caribe',origin:'Puerto Rico',lat:18.2,lon:-66.5,date:'1000–1500 d.C.',material:'Madera',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland',shape:'spatula',tone:'#976b4b'},
-{id:7,title:'Pectoral de oro',culture:'Calima-Yotoco',zone:'Área Intermedia',origin:'Valle del Cauca, Colombia',lat:3.8,lon:-76.5,date:'200 a.C.–1300 d.C.',material:'Oro martillado',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c6a65d'},
-{id:8,title:'Nariguera de oro',culture:'Sinú',zone:'Área Intermedia',origin:'Córdoba, Colombia',lat:8.8,lon:-75.9,date:'500–1000 d.C.',material:'Oro',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c5a154'},
-{id:9,title:'Orejera de jade y oro',culture:'Coclé',zone:'Área Intermedia',origin:'Panamá',lat:8.5,lon:-80.4,date:'700–1000 d.C.',material:'Jade y oro',museum:'LACMA',city:'Los Ángeles',collection:'LACMA',shape:'jade',tone:'#648c78'},
-{id:10,title:'Cabeza de jaguar',culture:'Tumaco-La Tolita',zone:'Área Intermedia',origin:'Costa de Ecuador-Colombia',lat:1.8,lon:-78.8,date:'350 a.C.–400 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'jaguar',tone:'#a66d4c'},
-{id:11,title:'Figura Valdivia',culture:'Valdivia',zone:'Andes',origin:'Costa de Ecuador',lat:-2.2,lon:-80.9,date:'c. 2300–2000 a.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'figure',tone:'#b77c58'},
-{id:12,title:'Adorno frontal de oro',culture:'Nasca',zone:'Andes',origin:'Nazca, Perú',lat:-14.7,lon:-75.1,date:'100 a.C.–700 d.C.',material:'Oro',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c4a153'},
-{id:13,title:'Tejido con motivos animales',culture:'Chancay',zone:'Andes',origin:'Costa central de Perú',lat:-11.5,lon:-77.3,date:'1000–1470 d.C.',material:'Fibra natural',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'textile',tone:'#b68763'},
-{id:14,title:'Vasija chimú',culture:'Chimú',zone:'Andes',origin:'Costa norte de Perú',lat:-8.1,lon:-79.0,date:'900–1470 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'vase',tone:'#aa7653'},
-{id:15,title:'Cinturón textil',culture:'Desconocida',zone:'Andes',origin:'Costa de Perú',lat:-12.0,lon:-77.0,date:'200 a.C.–600 d.C.',material:'Fibra natural',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'textile',tone:'#aa8b70'}
+const sampleData=[
+{id:1,title:'Panel con mujer noble maya',culture:'Maya',zone:'Mesoamérica',origin:'Petén, Guatemala',lat:17.2,lon:-89.6,date:'600–800 d.C.',year:700,material:'Piedra caliza',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Maya',shape:'panel',tone:'#b87951'},
+{id:2,title:'Figura de Chupícuaro',culture:'Chupícuaro',zone:'Mesoamérica',origin:'Guanajuato, México',lat:20.9,lon:-101.2,date:'400 a.C.–200 d.C.',year:-100,material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'figure',tone:'#b76c4a'},
+{id:3,title:'Vasija trípode maya',culture:'Maya',zone:'Mesoamérica',origin:'Tierras bajas mayas',lat:17.5,lon:-89.0,date:'600–900 d.C.',year:750,material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'vase',tone:'#a87053'},
+{id:4,title:'Figura de un señor de Jaina',culture:'Maya',zone:'Mesoamérica',origin:'Isla de Jaina, Campeche',lat:20.2,lon:-90.5,date:'c. 750 d.C.',year:750,material:'Arcilla',museum:'Birmingham Museum of Art',city:'Birmingham',collection:'Birmingham',shape:'figure',tone:'#bc835e'},
+{id:5,title:'Vaso pintado con gobernante y escriba',culture:'Maya',zone:'Mesoamérica',origin:'Petén, Guatemala',lat:17.0,lon:-89.8,date:'600–900 d.C.',year:750,material:'Cerámica policroma',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Maya',shape:'vase',tone:'#986647'},
+{id:6,title:'Espátula ritual taína',culture:'Taíno',zone:'Caribe',origin:'Puerto Rico',lat:18.2,lon:-66.5,date:'1000–1500 d.C.',year:1250,material:'Madera',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland',shape:'spatula',tone:'#976b4b'},
+{id:7,title:'Pectoral de oro',culture:'Calima-Yotoco',zone:'Área Intermedia',origin:'Valle del Cauca, Colombia',lat:3.8,lon:-76.5,date:'200 a.C.–1300 d.C.',year:550,material:'Oro martillado',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c6a65d'},
+{id:8,title:'Nariguera de oro',culture:'Sinú',zone:'Área Intermedia',origin:'Córdoba, Colombia',lat:8.8,lon:-75.9,date:'500–1000 d.C.',year:750,material:'Oro',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c5a154'},
+{id:9,title:'Orejera de jade y oro',culture:'Coclé',zone:'Área Intermedia',origin:'Panamá',lat:8.5,lon:-80.4,date:'700–1000 d.C.',year:850,material:'Jade y oro',museum:'LACMA',city:'Los Ángeles',collection:'LACMA',shape:'jade',tone:'#648c78'},
+{id:10,title:'Cabeza de jaguar',culture:'Tumaco-La Tolita',zone:'Área Intermedia',origin:'Costa de Ecuador-Colombia',lat:1.8,lon:-78.8,date:'350 a.C.–400 d.C.',year:25,material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'jaguar',tone:'#a66d4c'},
+{id:11,title:'Figura Valdivia',culture:'Valdivia',zone:'Andes',origin:'Costa de Ecuador',lat:-2.2,lon:-80.9,date:'c. 2300–2000 a.C.',year:-2150,material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'figure',tone:'#b77c58'},
+{id:12,title:'Adorno frontal de oro',culture:'Nasca',zone:'Andes',origin:'Nazca, Perú',lat:-14.7,lon:-75.1,date:'100 a.C.–700 d.C.',year:350,material:'Oro',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c4a153'},
+{id:13,title:'Tejido con motivos animales',culture:'Chancay',zone:'Andes',origin:'Costa central de Perú',lat:-11.5,lon:-77.3,date:'1000–1470 d.C.',year:1235,material:'Fibra natural',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'textile',tone:'#b68763'},
+{id:14,title:'Vasija chimú',culture:'Chimú',zone:'Andes',origin:'Costa norte de Perú',lat:-8.1,lon:-79.0,date:'900–1470 d.C.',year:1185,material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'vase',tone:'#aa7653'},
+{id:15,title:'Cinturón textil',culture:'Desconocida',zone:'Andes',origin:'Costa de Perú',lat:-12.0,lon:-77.0,date:'200 a.C.–600 d.C.',year:200,material:'Fibra natural',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'textile',tone:'#aa8b70'}
 ];
 const zones=['Mesoamérica','Caribe','Área Intermedia','Andes','Amazonía'];
-const counts={'Mesoamérica':5,'Caribe':1,'Área Intermedia':4,'Andes':5,'Amazonía':0};
-const collections=[['Museum Rietberg',681],['Metropolitan Museum of Art',255],['Cleveland · Maya',47],['LACMA',33],['Cleveland · Metalurgia',27],['Birmingham Museum of Art',12],['Bernisches Historisches Museum',9]];
-const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',samplePieces:'piezas de muestra',clear:'Limpiar',sampleNote:'Muestra curada · 15 de 1,064 piezas',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',overviewBlurb:'1,064 piezas · 7 colecciones participantes',demoMapNote:'piezas visibles en esta experiencia de muestra',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta muestra',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',illustrative:'IMAGEN ILUSTRATIVA',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta muestra'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',samplePieces:'sample pieces',clear:'Clear',sampleNote:'Curated sample · 15 of 1,064 pieces',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',overviewBlurb:'1,064 objects · 7 participating collections',demoMapNote:'objects visible in this sample experience',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this sample',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',illustrative:'ILLUSTRATIVE IMAGE',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this sample'}};
-let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es', selectedId=null, activeZone='all', labelsOn=true, overviewMode=false, autoRotate=false, filterText='';
+let data=sampleData;
+let counts={'Mesoamérica':5,'Caribe':1,'Área Intermedia':4,'Andes':5,'Amazonía':0};
+let usingRealData=false, dataStats=null, filterMaterial='all', filterCollection='all';
+let collections=[['Museum Rietberg',681],['Metropolitan Museum of Art',255],['Cleveland · Maya',47],['LACMA',33],['Cleveland · Metalurgia',27],['Birmingham Museum of Art',12],['Bernisches Historisches Museum',9]];
+const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',samplePieces:'piezas de muestra',clear:'Limpiar',sampleNote:'Muestra curada · 15 de 1,064 piezas',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',overviewBlurb:'1,064 piezas · 7 colecciones participantes',demoMapNote:'piezas visibles en esta experiencia de muestra',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta muestra',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',illustrative:'IMAGEN ILUSTRATIVA',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta muestra',epoch:'ÉPOCA',allEpochs:'Todas las épocas',epochOrigins:'Orígenes · antes de 100 d.C.',epochUndated:'Sin fecha confirmada',epochNote:'Los intervalos son una guía de navegación, no periodos históricos universales.',pieces:'piezas',loadingPieces:'Cargando piezas del museo…',fallbackNote:'Sin conexión con el catálogo · muestra curada de 15 piezas',locatedNote:'{located} de {total} piezas con ubicación en el mapa · {approx} aproximadas por país',approxLocation:'Ubicación aproximada: centroide del país de origen, no el sitio exacto.',noLocation:'Esta pieza no tiene ubicación registrada; se muestra solo en la lista.',inventory:'INVENTARIO',showingCap:'Mostrando {shown} de {total} · afina los filtros para ver el resto'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',samplePieces:'sample pieces',clear:'Clear',sampleNote:'Curated sample · 15 of 1,064 pieces',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',overviewBlurb:'1,064 objects · 7 participating collections',demoMapNote:'objects visible in this sample experience',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this sample',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',illustrative:'ILLUSTRATIVE IMAGE',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this sample',epoch:'EPOCH',allEpochs:'All epochs',epochOrigins:'Origins · before 100 CE',epochUndated:'No confirmed date',epochNote:'The intervals are navigation aids, not universal historical periods.',pieces:'objects',loadingPieces:'Loading museum objects…',fallbackNote:'Catalogue unreachable · curated sample of 15 objects',locatedNote:'{located} of {total} objects located on the map · {approx} approximate by country',approxLocation:'Approximate location: origin-country centroid, not the exact site.',noLocation:'This object has no recorded location; it appears in the list only.',inventory:'INVENTORY',showingCap:'Showing {shown} of {total} · refine filters to see the rest'}};
+let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es', selectedId=null, activeZone='all', activeEpoch='all', labelsOn=true, overviewMode=false, autoRotate=false, filterText='';
 const t=k=>i18n[lang][k]||k;
 const zoneName=z=>lang==='en'?({'Mesoamérica':'Mesoamerica','Caribe':'Caribbean','Área Intermedia':'Intermediate Area','Amazonía':'Amazonia'}[z]||z):z;
 const $=s=>document.querySelector(s);
@@ -467,9 +469,43 @@ for(let i=0;i<76;i++) {
 }
 mapGroup.add(dots);
 
-// piece markers
-const markerGroup=new THREE.Group();mapGroup.add(markerGroup);const markers={};
-for(const item of data){const p=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.06,.25,6),mat('#a66c4c'));stem.position.y=.19;p.add(stem);const orb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:item.tone,roughness:.35,metalness:item.tone==='#c6a65d'||item.tone==='#c5a154'?.35:.02,emissive:item.tone,emissiveIntensity:.12}));orb.position.y=.37;orb.castShadow=true;p.add(orb);const halo=new THREE.Mesh(new THREE.CircleGeometry(.22,16),new THREE.MeshBasicMaterial({color:'#fff4c6',transparent:true,opacity:.7,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.095;p.add(halo);{const [x,z]=mapPoint(item.lat,item.lon);p.position.set(x,.25,z)}p.userData.item=item;markerGroup.add(p);markers[item.id]=p;}
+// piece markers: geometrías y materiales compartidos para escalar a 1,064 piezas
+const markerGroup=new THREE.Group();mapGroup.add(markerGroup);
+let markers={}, pieceLabels={};
+const markerStemGeo=new THREE.CylinderGeometry(.028,.048,.2,6);
+const markerOrbGeo=new THREE.SphereGeometry(.095,10,8);
+const markerHaloGeo=new THREE.CircleGeometry(.16,16);
+const markerStemMat=mat('#a66c4c');
+const markerHaloMat=new THREE.MeshBasicMaterial({color:'#fff4c6',transparent:true,opacity:.55,depthWrite:false});
+const markerOrbMats={};
+function markerOrbMat(tone){
+  if(!markerOrbMats[tone])markerOrbMats[tone]=new THREE.MeshStandardMaterial({color:tone,roughness:.35,metalness:.08,emissive:tone,emissiveIntensity:.12});
+  return markerOrbMats[tone];
+}
+function buildMarkers(){
+  while(markerGroup.children.length)markerGroup.remove(markerGroup.children[0]);
+  markers={};
+  for(const el of Object.values(pieceLabels))el.remove();
+  pieceLabels={};
+  for(const item of data){
+    if(item.lat==null||item.lon==null)continue;
+    const g=new THREE.Group();
+    const stem=new THREE.Mesh(markerStemGeo,markerStemMat);stem.position.y=.15;g.add(stem);
+    const orb=new THREE.Mesh(markerOrbGeo,markerOrbMat(item.tone||zoneColors[item.zone]||'#a66c4c'));
+    orb.position.y=.3;orb.castShadow=true;g.add(orb);
+    const halo=new THREE.Mesh(markerHaloGeo,markerHaloMat);
+    halo.rotation.x=-Math.PI/2;halo.position.y=.02;g.add(halo);
+    const [x,z]=mapPoint(item.displayLat??item.lat,item.displayLon??item.lon);
+    g.position.set(x,.3,z);g.userData.item=item;
+    markerGroup.add(g);markers[item.id]=g;
+  }
+}
+function ensurePieceLabel(d){
+  if(pieceLabels[d.id])return pieceLabels[d.id];
+  const el=document.createElement('div');el.className='world-label piece-label';
+  el.textContent=shortTitle(d.title);el.dataset.id=d.id;el.onclick=()=>selectPiece(d.id);
+  el.style.display='none';labelRoot.appendChild(el);pieceLabels[d.id]=el;return el;
+}
 // fly arc from object origin toward museum city marker. Dynamic line geometry.
 // Real museum locations on the same projection; the elevated arc is symbolic,
 // but its two endpoints are the attributed origin and the museum's actual city.
@@ -477,7 +513,9 @@ const museumPlaces={
   'Cleveland Museum of Art':[41.508,-81.609],
   'Museum Rietberg':[47.359,8.530],
   'Birmingham Museum of Art':[33.522,-86.810],
-  'LACMA':[34.062,-118.359]
+  'LACMA':[34.062,-118.359],
+  'Metropolitan Museum of Art':[40.779,-73.963],
+  'Bernisches Historisches Museum':[46.942,7.449]
 };
 let arcLine=null,arcDot=null,arcEnd=null,arcCurve=null,arcItem=null;
 function removeArc(){
@@ -490,7 +528,7 @@ function removeArc(){
 }
 function showArc(item){
   removeArc();arcItem=item;
-  const [originX,originZ]=mapPoint(item.lat,item.lon);
+  const [originX,originZ]=mapPoint(item.displayLat??item.lat,item.displayLon??item.lon);
   const [museumLat,museumLon]=museumPlaces[item.museum]||[item.lat,item.lon];
   const [museumX,museumZ]=mapPoint(museumLat,museumLon);
   const a=new THREE.Vector3(originX,.68,originZ);
@@ -516,9 +554,18 @@ const zoneLabelOffset={'Mesoamérica':[-84,-52],'Caribe':[72,-46],'Área Interme
 for(const z of zones){
   const leader=document.createElement('div');leader.className='zone-leader';labelRoot.appendChild(leader);zoneLeaders[z]=leader;
   const anchor=document.createElement('div');anchor.className='zone-anchor';anchor.style.background=zoneColors[z];labelRoot.appendChild(anchor);zoneAnchors[z]=anchor;
-  const el=document.createElement('div');el.className='world-label';el.dataset.zone=z;el.innerHTML=z==='Amazonía'?`${zoneName(z)}<span class="zone-count">0</span><small class="zone-note">${t('emptyAmazon')}</small>`:`${zoneName(z)}<span class="zone-count">${counts[z]}</span>`;el.onclick=()=>selectZone(z);labelRoot.appendChild(el);zoneLabels[z]=el;
+  const el=document.createElement('div');el.className='world-label';el.dataset.zone=z;el.onclick=()=>selectZone(z);labelRoot.appendChild(el);zoneLabels[z]=el;
 }
-const pieceLabels={};data.forEach(d=>{const el=document.createElement('div');el.className='world-label piece-label';el.textContent=shortTitle(d.title);el.dataset.id=d.id;el.onclick=()=>selectPiece(d.id);labelRoot.appendChild(el);pieceLabels[d.id]=el});
+function refreshZoneLabels(){
+  counts={};for(const z of zones)counts[z]=0;
+  for(const d of data)if(d.zone&&counts[d.zone]!=null)counts[d.zone]++;
+  for(const z of zones){
+    const empty=counts[z]===0;
+    zoneLabels[z].innerHTML=`${zoneName(z)}<span class="zone-count">${counts[z].toLocaleString('en-US')}</span>`+
+      (empty?`<small class="zone-note">${t('emptyAmazon')}</small>`:'');
+    zoneLabels[z].title=empty?t('emptyAmazon'):'';
+  }
+}
 function shortTitle(s){return s.replace('Panel con mujer noble maya','Mujer noble').replace('Vaso pintado con gobernante y escriba','Vaso pintado').replace('Figura de un señor de Jaina','Señor de Jaina').replace('Espátula ritual taína','Espátula taína').replace('Tejido con motivos animales','Tejido animal').replace('Adorno frontal de oro','Adorno frontal').replace('Figura de ','Figura ').replace('Pectoral de oro','Pectoral').replace('Nariguera de oro','Nariguera').replace('Orejera de jade y oro','Orejera jade-oro').replace('Cabeza de jaguar','Jaguar').replace('Vasija trípode maya','Vasija trípode').replace('Cinturón textil','Cinturón').replace('Vasija chimú','Vasija chimú')}
 function updateLabels(){const w=innerWidth,h=innerHeight;const placed=[];
 for(const z of zones){const [lat,lon]=zoneCoords[z],[x,zpos]=mapPoint(lat,lon),v=new THREE.Vector3(x,.5,zpos);v.project(camera);const el=zoneLabels[z],anchor=zoneAnchors[z],leader=zoneLeaders[z];const visible=v.z<1&&v.z>-1&&v.x>-1.2&&v.x<1.2&&v.y>-1.2&&v.y<1.2;const show=labelsOn&&(!overviewMode||activeZone==='all')&&visible;el.style.display=show?'block':'none';anchor.style.display=show?'block':'none';leader.style.display=show?'block':'none';
@@ -529,8 +576,27 @@ placed.push({x:px,y:py,w:pw,h:ph});
 el.style.left=px+'px';el.style.top=py+'px';anchor.style.left=ax+'px';anchor.style.top=ay+'px';
 const len=Math.hypot(px-ax,py-ay),ang=Math.atan2(py-ay,px-ax);
 leader.style.width=Math.max(0,len-8)+'px';leader.style.left=ax+'px';leader.style.top=ay+'px';leader.style.transform=`rotate(${ang}rad)`;}
-el.classList.toggle('empty',z==='Amazonía');el.classList.toggle('active',activeZone===z&&!overviewMode);if(z==='Amazonía')el.title=t('emptyAmazon');}
-for(const d of data){const el=pieceLabels[d.id],[x,zpos]=mapPoint(d.lat,d.lon),v=new THREE.Vector3(x,.95,zpos);v.project(camera);const visible=v.z<1&&v.z>-1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1;const zonePass=activeZone==='all'||activeZone===d.zone;const nearEnough=camera.position.distanceTo(controls.target)<10.5;const show=labelsOn&&!overviewMode&&zonePass&&visible&&(selectedId===d.id||(nearEnough&&(activeZone!=='all'||filterText.length>0)));el.style.display=show?'block':'none';el.classList.toggle('active',selectedId===d.id);if(show&&visible){let px=(v.x+1)*w/2,py=(-v.y+1)*h/2;const pw=el.offsetWidth||90,ph=el.offsetHeight||24;for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+4&&Math.abs(py-q.y)<(ph+q.h)/2+3)py=q.y+(ph+q.h)/2+6;}el.style.left=px+'px';el.style.top=py+'px'}}
+el.classList.toggle('empty',counts[z]===0);el.classList.toggle('active',activeZone===z&&!overviewMode);}
+const nearEnough=camera.position.distanceTo(controls.target)<10.5;
+const labelCandidates=labelsOn&&!overviewMode&&(selectedId!=null||(nearEnough&&(activeZone!=='all'||activeEpoch!=='all'||filterText.length>0)));
+let labelsShown=0;const shownLabelIds=new Set();
+if(labelCandidates){
+  for(const d of data){
+    if(labelsShown>=40)break;
+    if(d.lat==null||!passesFilters(d))continue;
+    if(selectedId!==d.id&&!(nearEnough&&(activeZone!=='all'||activeEpoch!=='all'||filterText.length>0)))continue;
+    const [x,zpos]=mapPoint(d.displayLat??d.lat,d.displayLon??d.lon),v=new THREE.Vector3(x,.95,zpos);v.project(camera);
+    if(!(v.z<1&&v.z>-1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1))continue;
+    const el=ensurePieceLabel(d);
+    let px=(v.x+1)*w/2,py=(-v.y+1)*h/2;
+    const pw=el.offsetWidth||90,ph=el.offsetHeight||24;
+    for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+4&&Math.abs(py-q.y)<(ph+q.h)/2+3)py=q.y+(ph+q.h)/2+6;}
+    el.style.display='block';el.classList.toggle('active',selectedId===d.id);
+    el.style.left=px+'px';el.style.top=py+'px';
+    shownLabelIds.add(String(d.id));labelsShown++;
+  }
+}
+for(const [id,el] of Object.entries(pieceLabels))if(!shownLabelIds.has(id))el.style.display='none';
 if(arcItem&&arcEnd){const v=arcEnd.position.clone().add(new THREE.Vector3(0,.5,0));v.project(camera);const el=$('#arc-label');const visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.92&&Math.abs(v.y)<.92;el.style.display=visible?'block':'none';if(visible){el.style.left=((v.x+1)*w/2)+'px';el.style.top=((-v.y+1)*h/2)+'px';}}}
 
 // lightweight object illustration thumbnails (clearly identified as illustrative)
@@ -544,23 +610,225 @@ else if(item.shape==='panel')obj=`<path d="M64 39h62v73H64z" fill="${c}" stroke=
 else obj=`<path d="M94 30 115 48l-5 18 12 22-6 25H69l-7-25 13-22-5-18Z" fill="${c}" stroke="#755b43" stroke-width="3"/><path d="M80 49q14 12 29 0M79 68h8m17 0h8m-27 19q10 7 20 0m-24 11h27" stroke="#e2c395" stroke-width="3" fill="none"/><circle cx="84" cy="69" r="2.5" fill="#34352d"/><circle cx="108" cy="69" r="2.5" fill="#34352d"/>`;
 return `<svg viewBox="0 0 190 145" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg${item.id}" x2="0" y2="1"><stop stop-color="#eee8d9"/><stop offset="1" stop-color="#ddd2bd"/></linearGradient></defs><rect width="190" height="145" rx="12" fill="url(#bg${item.id})"/><ellipse cx="95" cy="115" rx="47" ry="8" fill="#665842" opacity=".16"/><path d="M0 120 Q48 105 95 119t95 0v25H0z" fill="#c9bfa9" opacity=".5"/>${obj}</svg>`}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function populateList(){const list=$('#pieceList');const zone=$('#zoneSelect').value,material=$('#materialSelect').value,collection=$('#collectionSelect').value;let shown=data.filter(d=>(zone==='all'||d.zone===zone)&&(material==='all'||d.material===material)&&(collection==='all'||d.collection===collection)&&(!filterText||[d.title,d.culture,d.zone,d.museum,d.origin].join(' ').toLowerCase().includes(filterText.toLowerCase())));$('#resultCount').textContent=shown.length;list.innerHTML=shown.length?shown.map(d=>`<article class="piece-card ${selectedId===d.id?'selected':''}" data-id="${d.id}"><div class="thumb">${artSvg(d)}</div><div class="card-copy"><div class="card-title">${esc(d.title)}</div><div class="card-meta">${esc(d.culture)}<span class="sep">·</span>${esc(zoneName(d.zone))}</div><div class="card-meta">${esc(d.museum)} · ${esc(d.city)}</div></div></article>`).join(''):`<div style="padding:25px 8px;color:#969287;font-size:11px">${zone==='Amazonía'?t('emptyAmazon'):t('noResults')}</div>`;list.querySelectorAll('.piece-card').forEach(el=>el.onclick=()=>selectPiece(+el.dataset.id));}
-function populateSelects(){const zs=$('#zoneSelect');zs.innerHTML=`<option value="all">${t('allZones')}</option>`+zones.map(z=>`<option value="${z}">${zoneName(z)}</option>`).join('');const mats=[...new Set(data.map(d=>d.material))];$('#materialSelect').innerHTML=`<option value="all">${t('allMaterials')}</option>`+mats.map(x=>`<option>${x}</option>`).join('');const cols=[['Museum Rietberg','Museum Rietberg'],['Metropolitan','Metropolitan Museum of Art'],['Cleveland Maya','Cleveland · Maya'],['LACMA','LACMA'],['Cleveland Metalurgia','Cleveland · Metalurgia'],['Birmingham','Birmingham Museum of Art'],['Bern','Bernisches Historisches Museum']];$('#collectionSelect').innerHTML=`<option value="all">${t('allCollections')}</option>`+cols.map(([value,label])=>`<option value="${value}">${label}</option>`).join('');}
+// Épocas como guía de navegación (mismo criterio de bloques por siglo que la
+// línea de tiempo de la app; no son periodos históricos universales).
+const epochs=[
+  ['all',()=>t('allEpochs')],
+  ['origins',()=>t('epochOrigins')],
+  ['first',()=>'100–499 '+(lang==='en'?'CE':'d.C.')],
+  ['second',()=>'500–999 '+(lang==='en'?'CE':'d.C.')],
+  ['third',()=>'1000–1299 '+(lang==='en'?'CE':'d.C.')],
+  ['fourth',()=>(lang==='en'?'From 1300 CE':'Desde 1300 d.C.')],
+  ['undated',()=>t('epochUndated')],
+];
+function epochOf(d){
+  if(d._epoch)return d._epoch;
+  const e=epochOfRaw(d);d._epoch=e;return e;
+}
+function epochOfRaw(d){
+  if(d.year!=null){
+    if(d.year<100)return 'origins';
+    if(d.year<500)return 'first';
+    if(d.year<1000)return 'second';
+    if(d.year<1300)return 'third';
+    return 'fourth';
+  }
+  // La API devuelve year=null para fechas puramente a.C.: son orígenes, no "sin fecha".
+  if(/a\.\s*c\.|antes de cristo|\bbce\b|\bbc\b/i.test(d.date||''))return 'origins';
+  return 'undated';
+}
+function passesFilters(d){
+  if(activeZone!=='all'&&d.zone!==activeZone)return false;
+  if(activeEpoch!=='all'&&epochOf(d)!==activeEpoch)return false;
+  if(filterMaterial!=='all'&&d.material!==filterMaterial)return false;
+  if(filterCollection!=='all'&&d.collection!==filterCollection)return false;
+  if(filterText&&![d.title,d.culture,d.zone||'',d.museum,d.origin,d.inventory||''].join(' ').toLowerCase().includes(filterText.toLowerCase()))return false;
+  return true;
+}
+function populateList(){
+  const list=$('#pieceList');
+  const shown=data.filter(passesFilters);
+  $('#resultCount').textContent=shown.length.toLocaleString('en-US');
+  $('#resultLabel').textContent=usingRealData?t('pieces'):t('samplePieces');
+  const CAP=90, page=shown.slice(0,CAP);
+  list.innerHTML=page.length?page.map(d=>`<article class="piece-card ${selectedId===d.id?'selected':''}" data-id="${d.id}"><div class="thumb">${d.image?`<img src="${esc(d.image)}" alt="" loading="lazy">`:artSvg(d)}</div><div class="card-copy"><div class="card-title">${esc(d.title)}</div><div class="card-meta">${esc(d.culture)}<span class="sep">·</span>${esc(d.zone?zoneName(d.zone):(d.origin||''))}</div><div class="card-meta">${esc(d.museum)} · ${esc(d.city)}</div></div></article>`).join('')
+    +(shown.length>CAP?`<div class="list-cap">${t('showingCap').replace('{shown}',CAP).replace('{total}',shown.length.toLocaleString('en-US'))}</div>`:'')
+    :`<div style="padding:25px 8px;color:#969287;font-size:11px">${activeZone==='Amazonía'&&counts['Amazonía']===0?t('emptyAmazon'):t('noResults')}</div>`;
+  list.querySelectorAll('.piece-card').forEach(el=>el.onclick=()=>selectPiece(isNaN(+el.dataset.id)?el.dataset.id:+el.dataset.id));
+}
+
+function populateSelects(){
+  const zs=$('#zoneSelect');
+  zs.innerHTML=`<option value="all">${t('allZones')}</option>`+zones.map(z=>`<option value="${z}">${zoneName(z)}</option>`).join('');
+  const epochCounts={};for(const d of data){const e=epochOf(d);epochCounts[e]=(epochCounts[e]||0)+1;}
+  $('#epochSelect').innerHTML=epochs.map(([id,label])=>`<option value="${id}">${label()}${id==='all'?'':' ('+(epochCounts[id]||0).toLocaleString('en-US')+')'}</option>`).join('');
+  $('#epochSelect').title=t('epochNote');
+  const matFreq={};for(const d of data)if(d.material)matFreq[d.material]=(matFreq[d.material]||0)+1;
+  const mats=Object.entries(matFreq).sort((a,b)=>b[1]-a[1]).slice(0,28).map(([m])=>m);
+  $('#materialSelect').innerHTML=`<option value="all">${t('allMaterials')}</option>`+mats.map(x=>`<option>${esc(x)}</option>`).join('');
+  const cols=[...new Set(data.map(d=>d.collection).filter(Boolean))];
+  $('#collectionSelect').innerHTML=`<option value="all">${t('allCollections')}</option>`+cols.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+}
+
 function collectionStats(){const el=$('#collectionStats');el.innerHTML=collections.map(([name,n])=>`<div class="stat-row"><i class="stat-dot"></i><span>${name}</span><strong>${n.toLocaleString('en-US')}</strong></div>`).join('')}
-function detailHtml(d){const tlabel=t('materialLabel');const q=encodeURIComponent(d.title+' '+d.culture+' '+d.museum);return `<div class="detail-eyebrow">${esc(zoneName(d.zone).toUpperCase())}</div><div class="detail-culture">${esc(d.culture)}</div><h2 class="detail-title">${esc(d.title)}</h2><div class="artifact-image">${artSvg(d)}</div><div class="detail-origin">${t('origin')}: ${esc(d.origin)}</div><div class="detail-grid"><div class="detail-item"><span>${t('date')}</span><strong>${esc(d.date)}</strong></div><div class="detail-item"><span>${tlabel}</span><strong>${esc(d.material)}</strong></div><div class="detail-item"><span>${t('dimensions')}</span><strong>${t('notRecorded')}</strong></div><div class="detail-item"><span>${t('collection')}</span><strong>${esc(d.collection)}</strong></div></div><div class="museum-box"><div class="museum-icon">⌂</div><div><span>${t('currentMuseum')}</span><strong>${esc(d.museum)}</strong><div class="museum-city">${esc(d.city)}</div></div></div><p class="detail-note">${t('provenance')}</p><div class="detail-actions"><a class="museum-link" href="https://www.google.com/search?q=${encodeURIComponent(d.museum+' '+d.title)}" target="_blank" rel="noreferrer">${t('museumLink')} ↗</a><a class="commons-link" href="https://commons.wikimedia.org/w/index.php?search=${q}&title=Special:MediaSearch&type=image" target="_blank" rel="noreferrer">${t('commonsLink')} ↗</a></div>`}
-function selectPiece(id){const d=data.find(x=>x.id===id);if(!d)return;selectedId=id;activeZone=d.zone;$('#zoneSelect').value=d.zone;overviewMode=false;$('#overviewCard').classList.remove('open');$('#detailContent').innerHTML=detailHtml(d);$('#detailPanel').classList.add('open');$('#explorePanel').classList.remove('mobile-open');showArc(d);populateList();{const [x,z]=mapPoint(d.lat,d.lon);flyTo(x,z,9.8,2.1)}updateLabels()}
+function detailHtml(d){
+  const q=encodeURIComponent(d.title+' '+d.culture+' '+d.museum);
+  const museumHref=d.museumUrl||('https://www.google.com/search?q='+encodeURIComponent(d.museum+' '+d.title));
+  const commonsHref=d.commonsUrl||('https://commons.wikimedia.org/w/index.php?search='+q+'&title=Special:MediaSearch&type=image');
+  return `<div class="detail-eyebrow">${esc((d.zone?zoneName(d.zone):(d.origin||'')).toUpperCase())}</div><div class="detail-culture">${esc(d.culture)}</div><h2 class="detail-title">${esc(d.title)}</h2><div class="artifact-image${d.image?' real':''}">${d.image?`<img src="${esc(d.image)}" alt="${esc(d.title)}">`:artSvg(d)}</div><div class="detail-origin">${t('origin')}: ${esc(d.origin||t('notRecorded'))}</div>${d.approx?`<p class="detail-note">${t('approxLocation')}</p>`:''}${d.lat==null?`<p class="detail-note">${t('noLocation')}</p>`:''}<div class="detail-grid"><div class="detail-item"><span>${t('date')}</span><strong>${esc(d.date||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('materialLabel')}</span><strong>${esc(d.material||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('dimensions')}</span><strong>${esc(d.dimensions||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('collection')}</span><strong>${esc(d.collection||t('notRecorded'))}</strong></div>${d.inventory?`<div class="detail-item"><span>${t('inventory')}</span><strong>${esc(d.inventory)}</strong></div>`:''}</div>${d.desc?`<p class="detail-desc">${esc(d.desc.slice(0,420))}${d.desc.length>420?'…':''}</p>`:''}<div class="museum-box"><div class="museum-icon">⌂</div><div><span>${t('currentMuseum')}</span><strong>${esc(d.museum)}</strong><div class="museum-city">${esc(d.city)}</div></div></div><p class="detail-note">${t('provenance')}</p><div class="detail-actions"><a class="museum-link" href="${esc(museumHref)}" target="_blank" rel="noreferrer">${t('museumLink')} ↗</a><a class="commons-link" href="${esc(commonsHref)}" target="_blank" rel="noreferrer">${t('commonsLink')} ↗</a></div>`;
+}
+
+function selectPiece(id){
+  const d=data.find(x=>String(x.id)===String(id));if(!d)return;
+  selectedId=d.id;
+  if(d.zone){activeZone=d.zone;$('#zoneSelect').value=d.zone;}
+  overviewMode=false;$('#overviewCard').classList.remove('open');
+  $('#detailContent').innerHTML=detailHtml(d);$('#detailPanel').classList.add('open');
+  $('#explorePanel').classList.remove('mobile-open');
+  populateList();
+  if(d.lat!=null&&d.lon!=null){
+    showArc(d);
+    const [x,z]=mapPoint(d.displayLat??d.lat,d.displayLon??d.lon);flyTo(x,z,9.8,2.1);
+  }else{removeArc();toast(t('noLocation'));}
+  updateLabels();
+}
+
 function closeDetail(){selectedId=null;$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
-function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía')toast(t('emptyAmazon'));updateLabels()}
+function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía'&&counts['Amazonía']===0)toast(t('emptyAmazon'));updateLabels()}
 function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?46:28,1.5);updateLabels()}
 let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=(innerWidth<=760?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
 function updateFlight(now){if(!flight)return;let t0=Math.min(1,(now-flight.start)/flight.duration);let e=t0<.5?4*t0*t0*t0:1-Math.pow(-2*t0+2,3)/2;camera.position.lerpVectors(flight.fromPos,flight.toPos,e);controls.target.lerpVectors(flight.fromTarget,flight.toTarget,e);if(t0>=1)flight=null;}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
-function setLanguage(next){const oldZone=$('#zoneSelect').value,oldMaterial=$('#materialSelect').value,oldCollection=$('#collectionSelect').value;lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key)});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('#langToggle').innerHTML=lang==='es'?'<span class="active">ES</span><span>/</span><span>EN</span>':'<span>ES</span><span>/</span><span class="active">EN</span>';populateSelects();$('#zoneSelect').value=oldZone;$('#materialSelect').value=oldMaterial;$('#collectionSelect').value=oldCollection;collectionStats();populateList();if(selectedId)$('#detailContent').innerHTML=detailHtml(data.find(d=>d.id===selectedId));$('#mapStamp').title=t('mapTooltip');for(const z of zones)zoneLabels[z].innerHTML=z==='Amazonía'?`${zoneName(z)}<span class="zone-count">0</span><small class="zone-note">${t('emptyAmazon')}</small>`:`${zoneName(z)}<span class="zone-count">${counts[z]}</span>`;updateLabels()}
-$('#langToggle').onclick=()=>setLanguage(lang==='es'?'en':'es');$('#overviewBtn').onclick=setOverview;$('#closeOverview').onclick=()=>$('#overviewCard').classList.remove('open');$('#detailClose').onclick=closeDetail;$('#zoneSelect').onchange=()=>{activeZone=$('#zoneSelect').value;selectedId=null;closeDetail();populateList();if(activeZone==='all')setOverview();else selectZone(activeZone)};$('#materialSelect').onchange=populateList;$('#collectionSelect').onchange=populateList;$('#searchInput').oninput=e=>{filterText=e.target.value;populateList();if(filterText)overviewMode=false;updateLabels()};$('#clearFilters').onclick=()=>{$('#searchInput').value='';filterText='';$('#zoneSelect').value='all';$('#materialSelect').value='all';$('#collectionSelect').value='all';activeZone='all';populateList();updateLabels()};$('#hidePanel').onclick=()=>{$('#explorePanel').classList.add('collapsed');$('#revealPanel').style.display='flex'};$('#revealPanel').onclick=()=>{$('#explorePanel').classList.remove('collapsed');$('#revealPanel').style.display='none'};$('#mobileClose').onclick=()=>$('#explorePanel').classList.remove('mobile-open');$('#mobileHandle').onclick=()=>$('#explorePanel').classList.toggle('mobile-open');
-$('#resetView').onclick=()=>{closeDetail();activeZone='all';overviewMode=false;$('#overviewCard').classList.remove('open');$('#zoneSelect').value='all';flyTo(innerWidth<=760?-.9:0,0,innerWidth<=760?17:19,1.5);populateList();toast(t('reset'))};function zoomBy(factor){const offset=camera.position.clone().sub(controls.target);const next=THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset.setLength(next));controls.update()}$('#zoomIn').onclick=()=>zoomBy(.84);$('#zoomOut').onclick=()=>zoomBy(1.19);$('#autoRotate').onclick=()=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;$('#autoRotate').classList.toggle('on',autoRotate)};$('#labelsToggle').onclick=()=>{labelsOn=!labelsOn;$('#labelsToggle').style.opacity=labelsOn?'1':'.5';updateLabels()};$('#brandHome').onclick=e=>{e.preventDefault();$('#resetView').click()};
-// Dropdown changes (including initial values) preserve active filters in the list.
+function setLanguage(next){const oldZone=$('#zoneSelect').value,oldMaterial=$('#materialSelect').value,oldCollection=$('#collectionSelect').value,oldEpoch=$('#epochSelect').value;lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key)});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('#langToggle').innerHTML=lang==='es'?'<span class="active">ES</span><span>/</span><span>EN</span>':'<span>ES</span><span>/</span><span class="active">EN</span>';populateSelects();$('#zoneSelect').value=oldZone;$('#materialSelect').value=oldMaterial;$('#collectionSelect').value=oldCollection;$('#epochSelect').value=oldEpoch;activeEpoch=oldEpoch;filterMaterial=$('#materialSelect').value;filterCollection=$('#collectionSelect').value;collectionStats();populateList();if(selectedId){const sel=data.find(d=>d.id===selectedId);if(sel)$('#detailContent').innerHTML=detailHtml(sel);}$('#mapStamp').title=t('mapTooltip');refreshZoneLabels();updatePanelFoot();updateLabels();if(dataLoadStarted)loadRealData();}
+$('#langToggle').onclick=()=>setLanguage(lang==='es'?'en':'es');$('#overviewBtn').onclick=setOverview;$('#closeOverview').onclick=()=>$('#overviewCard').classList.remove('open');$('#detailClose').onclick=closeDetail;$('#zoneSelect').onchange=()=>{activeZone=$('#zoneSelect').value;selectedId=null;closeDetail();populateList();if(activeZone==='all')setOverview();else selectZone(activeZone)};$('#epochSelect').onchange=()=>{activeEpoch=$('#epochSelect').value;overviewMode=false;$('#overviewCard').classList.remove('open');populateList();updateLabels()};$('#materialSelect').onchange=e=>{filterMaterial=e.target.value;populateList();updateLabels()};$('#collectionSelect').onchange=e=>{filterCollection=e.target.value;populateList();updateLabels()};$('#searchInput').oninput=e=>{filterText=e.target.value;populateList();if(filterText)overviewMode=false;updateLabels()};$('#clearFilters').onclick=()=>{$('#searchInput').value='';filterText='';$('#zoneSelect').value='all';$('#materialSelect').value='all';$('#collectionSelect').value='all';$('#epochSelect').value='all';activeZone='all';activeEpoch='all';filterMaterial='all';filterCollection='all';populateList();updateLabels()};$('#hidePanel').onclick=()=>{$('#explorePanel').classList.add('collapsed');$('#revealPanel').style.display='flex'};$('#revealPanel').onclick=()=>{$('#explorePanel').classList.remove('collapsed');$('#revealPanel').style.display='none'};$('#mobileClose').onclick=()=>$('#explorePanel').classList.remove('mobile-open');$('#mobileHandle').onclick=()=>$('#explorePanel').classList.toggle('mobile-open');
+$('#resetView').onclick=()=>{closeDetail();activeZone='all';activeEpoch='all';$('#epochSelect').value='all';overviewMode=false;$('#overviewCard').classList.remove('open');$('#zoneSelect').value='all';flyTo(innerWidth<=760?-.9:0,0,innerWidth<=760?17:19,1.5);populateList();toast(t('reset'))};function zoomBy(factor){const offset=camera.position.clone().sub(controls.target);const next=THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset.setLength(next));controls.update()}$('#zoomIn').onclick=()=>zoomBy(.84);$('#zoomOut').onclick=()=>zoomBy(1.19);$('#autoRotate').onclick=()=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;$('#autoRotate').classList.toggle('on',autoRotate)};$('#labelsToggle').onclick=()=>{labelsOn=!labelsOn;$('#labelsToggle').style.opacity=labelsOn?'1':'.5';updateLabels()};$('#brandHome').onclick=e=>{e.preventDefault();$('#resetView').click()};
+// ---- Datos reales del museo (con muestra curada como respaldo) ----
+const apiBase=(new URLSearchParams(location.search).get('api')||'').replace(/\/$/,'');
+let dataLoadStarted=false, dataLoadSeq=0;
+// Centroides de país que la API usa cuando la pieza no tiene lat/lon propios
+// (lib/geography.js del backend): se detectan para marcar la ubicación
+// como aproximada en vez de fingir precisión.
+const countryCentroids=[[-75.0152,-9.19],[-74.2973,4.5709],[-78.1834,-1.8312],[-63.5887,-16.2902],[-51.9253,-14.235],[-83.7534,9.7489],[-90.2308,15.7835],[-88.4976,17.1899],[-86.2419,15.1999],[-88.8965,13.7942],[-85.2072,12.8654],[-80.7821,8.538],[-102.5528,23.6345]];
+const museumByCollection=[
+  [/rietberg/i,'Museum Rietberg','Zúrich'],
+  [/metropolitan|\bmet\b/i,'Metropolitan Museum of Art','Nueva York'],
+  [/cleveland/i,'Cleveland Museum of Art','Cleveland'],
+  [/lacma|los angeles|los ángeles/i,'LACMA','Los Ángeles'],
+  [/birmingham/i,'Birmingham Museum of Art','Birmingham'],
+  [/bern/i,'Bernisches Historisches Museum','Berna'],
+];
+function pointInPolygon(lat,lon,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const [yi,xi]=poly[i],[yj,xj]=poly[j];
+    if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+const zoneAreas=Object.fromEntries(zones.map(z=>[z,polygonAreaDeg(zonePolygons[z])]));
+function zoneFor(lat,lon,country,culture){
+  if(lat!=null&&lon!=null){
+    const hits=zones.filter(z=>pointInPolygon(lat,lon,zonePolygons[z]));
+    if(hits.length)return hits.sort((a,b)=>zoneAreas[a]-zoneAreas[b])[0];
+  }
+  const c=(country||'').toLowerCase(),cu=(culture||'').toLowerCase();
+  if(/puerto rico|cuba|dominicana|hait|jamaica|bahamas|trinidad|caribe/.test(c)||/ta[ií]no/.test(cu))return 'Caribe';
+  if(/mexico|méxico|guatemala|belize|belice|honduras|el salvador|nicaragua/.test(c))return 'Mesoamérica';
+  if(/costa rica|panama|panamá|colombia|ecuador/.test(c))return 'Área Intermedia';
+  if(/peru|perú|bolivia|chile|argentina/.test(c))return 'Andes';
+  if(/brazil|brasil/.test(c))return 'Amazonía';
+  return null;
+}
+function mediaUrl(value){
+  if(!value||typeof value!=='string')return '';
+  if(/^https?:\/\//i.test(value))return value;
+  if(value.startsWith('/images/'))return apiBase.replace(/\/api$/,'')+value;
+  return '';
+}
+function hashCode(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return Math.abs(h);}
+function mapRealPiece(o){
+  const coords=Array.isArray(o.coordinates)&&o.coordinates.length===2?o.coordinates:null;
+  let lon=coords?Number(coords[0]):null, lat=coords?Number(coords[1]):null;
+  if(lat!=null&&(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)){lat=null;lon=null;}
+  const approx=lat!=null&&countryCentroids.some(([clon,clat])=>Math.abs(clon-lon)<1e-4&&Math.abs(clat-lat)<1e-4);
+  let displayLat=lat,displayLon=lon;
+  if(approx){
+    // Dispersión determinista alrededor del centroide: se lee como densidad
+    // aproximada por país, no como sitios exactos inventados.
+    const h=hashCode(String(o.id)),ang=(h%628)/100,rad=.35+((h>>4)%65)/100;
+    displayLat=lat+Math.sin(ang)*rad*.7;displayLon=lon+Math.cos(ang)*rad;
+  }
+  const collection=o.coleccion_nombre||'';
+  const museumHit=museumByCollection.find(([re])=>re.test(collection)||re.test(o.coleccion_slug||''));
+  const zone=zoneFor(lat,lon,o.pais,o.estilo_cultura);
+  return {
+    id:o.id,title:o.titulo||(lang==='en'?'Untitled':'Sin título'),
+    culture:o.estilo_cultura||(lang==='en'?'Unknown':'Desconocida'),zone,
+    origin:o.lugar_origen||o.region||'',lat,lon,displayLat,displayLon,approx,
+    date:o.fecha||o.yearRaw||'',year:(o.year==null||o.year==='')?null:Number(o.year),
+    material:o.material_tecnica||'',dimensions:(o.dimensiones&&o.dimensiones!=='N/A')?o.dimensiones:'',
+    museum:museumHit?museumHit[1]:(collection||t('museum')),city:museumHit?museumHit[2]:'',
+    collection:collection||(museumHit?museumHit[1]:''),
+    image:mediaUrl(o.thumbnail)||mediaUrl(o.localImage)||mediaUrl(o.url),
+    museumUrl:o.urlMuseo||o.url_objeto||'',commonsUrl:o.commonsPageUrl||'',
+    inventory:(o.numero_inventario&&o.numero_inventario!=='N/A')?o.numero_inventario:'',
+    desc:o.descripcionCompleta||'',tone:zoneColors[zone]||'#a66c4c',shape:'figure',
+  };
+}
+function updatePanelFoot(){
+  const el=$('#panelFootNote');if(!el)return;
+  if(usingRealData&&dataStats){
+    el.removeAttribute('data-i18n');
+    el.textContent=t('locatedNote')
+      .replace('{located}',dataStats.located.toLocaleString('en-US'))
+      .replace('{total}',dataStats.total.toLocaleString('en-US'))
+      .replace('{approx}',dataStats.approx.toLocaleString('en-US'));
+  }else if(dataLoadStarted&&!usingRealData){
+    el.removeAttribute('data-i18n');el.textContent=t('fallbackNote');
+  }
+}
+async function loadRealData(){
+  if(!apiBase)return;
+  dataLoadStarted=true;
+  const seq=++dataLoadSeq;
+  if(!usingRealData){const el=$('#panelFootNote');if(el){el.removeAttribute('data-i18n');el.textContent=t('loadingPieces');}}
+  try{
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+    const resp=await fetch(`${apiBase}/objects?idioma=${encodeURIComponent(lang)}`,{signal:ctrl.signal});
+    clearTimeout(timer);
+    if(!resp.ok)throw new Error('API HTTP '+resp.status);
+    const payload=await resp.json();
+    const rows=Array.isArray(payload.archivos)?payload.archivos:(Array.isArray(payload)?payload:null);
+    if(!rows||!rows.length)throw new Error('API sin piezas');
+    if(seq!==dataLoadSeq)return; // llegó una carga más nueva (cambio de idioma)
+    const keep={zone:$('#zoneSelect').value,epoch:$('#epochSelect').value,material:$('#materialSelect').value,collection:$('#collectionSelect').value};
+    data=rows.map(mapRealPiece);
+    usingRealData=true;
+    dataStats={total:data.length,located:data.filter(d=>d.lat!=null).length,approx:data.filter(d=>d.approx).length};
+    const byCollection={};for(const d of data)if(d.collection)byCollection[d.collection]=(byCollection[d.collection]||0)+1;
+    collections=Object.entries(byCollection).sort((a,b)=>b[1]-a[1]);
+    buildMarkers();refreshZoneLabels();populateSelects();
+    $('#zoneSelect').value=keep.zone;$('#epochSelect').value=keep.epoch;
+    if([...$('#materialSelect').options].some(o=>o.value===keep.material))$('#materialSelect').value=keep.material;
+    if([...$('#collectionSelect').options].some(o=>o.value===keep.collection))$('#collectionSelect').value=keep.collection;
+    filterMaterial=$('#materialSelect').value;filterCollection=$('#collectionSelect').value;
+    collectionStats();populateList();updatePanelFoot();
+    const blurb=$('#overviewBlurb');if(blurb){blurb.removeAttribute('data-i18n');blurb.textContent=`${dataStats.total.toLocaleString('en-US')} ${t('pieces')} · ${collections.length} ${lang==='en'?'participating collections':'colecciones participantes'}`;}
+    const oc=$('#overviewCount');if(oc)oc.textContent=dataStats.located.toLocaleString('en-US');
+    const on=$('#overviewNote');if(on){on.removeAttribute('data-i18n');on.textContent=lang==='en'?'objects located on the map':'piezas con ubicación en el mapa';}
+    if(selectedId){const sel=data.find(d=>String(d.id)===String(selectedId));if(sel)$('#detailContent').innerHTML=detailHtml(sel);}
+    updateLabels();
+  }catch(err){
+    if(seq!==dataLoadSeq)return;
+    // Respaldo honesto: muestra curada de 15 piezas, nunca un mapa vacío.
+    if(!usingRealData){data=sampleData;buildMarkers();refreshZoneLabels();populateSelects();collectionStats();populateList();}
+    updatePanelFoot();toast(t('fallbackNote'));updateLabels();
+  }
+}
+buildMarkers();refreshZoneLabels();
 populateSelects();collectionStats();populateList();if(lang==='en')setLanguage('en');
-let last=performance.now(),frame=0;function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;updateFlight(now);controls.autoRotate=autoRotate;controls.update();for(const [id,m] of Object.entries(markers)){const active=selectedId===+id;m.scale.setScalar(active?1.18+Math.sin(now/170)*.08:1);const d=m.userData.item;m.visible=!overviewMode&&(activeZone==='all'||activeZone===d.zone)&&(!filterText||[d.title,d.culture,d.zone,d.museum,d.origin].join(' ').toLowerCase().includes(filterText.toLowerCase()));}
+loadRealData();
+let last=performance.now(),frame=0;function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;updateFlight(now);controls.autoRotate=autoRotate;controls.update();for(const m of Object.values(markers)){const d=m.userData.item;const active=selectedId===d.id;m.scale.setScalar(active?1.35+Math.sin(now/170)*.1:1);m.visible=!overviewMode&&passesFilters(d);}
 for(const [z,o] of Object.entries(zoneMeshes)){const active=activeZone===z&&!overviewMode,pulse=.5+.5*Math.sin(now/520+z.length);o.fill.material.opacity=active ? .38 : .17;o.glow.material.opacity=active ? .28 : .13+pulse*.04;o.edge.material.opacity=active ? .85 : .46;}
 if(arcItem&&arcDot&&arcCurve){arcDot.position.copy(arcCurve.getPoint((now%2800)/2800));if(arcLine)arcLine.material.dashOffset=-(now/850)%1}
 updateLabels();renderer.render(scene,camera);}
