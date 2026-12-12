@@ -515,13 +515,14 @@ function ensurePieceLabel(d){
 // fly arc from object origin toward museum city marker. Dynamic line geometry.
 // Real museum locations on the same projection; the elevated arc is symbolic,
 // but its two endpoints are the attributed origin and the museum's actual city.
+// Coordinates: Wikidata/Wikipedia consensus, verified 2026-12-12.
 const museumPlaces={
-  'Cleveland Museum of Art':[41.508,-81.609],
-  'Museum Rietberg':[47.359,8.530],
-  'Birmingham Museum of Art':[33.522,-86.810],
-  'LACMA':[34.062,-118.359],
-  'Metropolitan Museum of Art':[40.779,-73.963],
-  'Bernisches Historisches Museum':[46.942,7.449]
+  'Cleveland Museum of Art':[41.50889,-81.61167],
+  'Museum Rietberg':[47.35892,8.53025],
+  'Birmingham Museum of Art':[33.52222,-86.81007],
+  'LACMA':[34.06393,-118.35923],
+  'Metropolitan Museum of Art':[40.77944,-73.96324],
+  'Bernisches Historisches Museum':[46.94297,7.44930]
 };
 let arcLine=null,arcDot=null,arcEnd=null,arcCurve=null,arcItem=null;
 function removeArc(){
