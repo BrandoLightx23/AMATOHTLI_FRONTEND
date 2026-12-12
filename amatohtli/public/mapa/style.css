@@ -99,3 +99,8 @@ html.embedded .toast{top:16px}
   .artifact-image{height:220px}
   .overview-card{width:min(320px,calc(100vw - 24px))}
 }
+/* Estado de carga / error del catálogo en el panel Explorar */
+.load-state{padding:28px 10px;text-align:center;color:#6f6a5c;font-size:12px;line-height:1.55}
+.load-state p{margin:0 0 14px}
+.retry-btn{border:0;background:#343a32;color:#fffdf5;border-radius:10px;padding:10px 18px;font-size:12px;font-weight:600;cursor:pointer}
+.retry-btn:hover{background:#454d42}
