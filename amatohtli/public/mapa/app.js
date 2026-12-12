@@ -1,0 +1,527 @@
+import * as THREE from './vendor/three.module.min.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { americaPolygons, worldPolygons, lakePolygons, worldWaterPolygons, riverPaths } from './map-data.js';
+
+const data=[
+{id:1,title:'Panel con mujer noble maya',culture:'Maya',zone:'Mesoamérica',origin:'Petén, Guatemala',lat:17.2,lon:-89.6,date:'600–800 d.C.',material:'Piedra caliza',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Maya',shape:'panel',tone:'#b87951'},
+{id:2,title:'Figura de Chupícuaro',culture:'Chupícuaro',zone:'Mesoamérica',origin:'Guanajuato, México',lat:20.9,lon:-101.2,date:'400 a.C.–200 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'figure',tone:'#b76c4a'},
+{id:3,title:'Vasija trípode maya',culture:'Maya',zone:'Mesoamérica',origin:'Tierras bajas mayas',lat:17.5,lon:-89.0,date:'600–900 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'vase',tone:'#a87053'},
+{id:4,title:'Figura de un señor de Jaina',culture:'Maya',zone:'Mesoamérica',origin:'Isla de Jaina, Campeche',lat:20.2,lon:-90.5,date:'c. 750 d.C.',material:'Arcilla',museum:'Birmingham Museum of Art',city:'Birmingham',collection:'Birmingham',shape:'figure',tone:'#bc835e'},
+{id:5,title:'Vaso pintado con gobernante y escriba',culture:'Maya',zone:'Mesoamérica',origin:'Petén, Guatemala',lat:17.0,lon:-89.8,date:'600–900 d.C.',material:'Cerámica policroma',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Maya',shape:'vase',tone:'#986647'},
+{id:6,title:'Espátula ritual taína',culture:'Taíno',zone:'Caribe',origin:'Puerto Rico',lat:18.2,lon:-66.5,date:'1000–1500 d.C.',material:'Madera',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland',shape:'spatula',tone:'#976b4b'},
+{id:7,title:'Pectoral de oro',culture:'Calima-Yotoco',zone:'Área Intermedia',origin:'Valle del Cauca, Colombia',lat:3.8,lon:-76.5,date:'200 a.C.–1300 d.C.',material:'Oro martillado',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c6a65d'},
+{id:8,title:'Nariguera de oro',culture:'Sinú',zone:'Área Intermedia',origin:'Córdoba, Colombia',lat:8.8,lon:-75.9,date:'500–1000 d.C.',material:'Oro',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c5a154'},
+{id:9,title:'Orejera de jade y oro',culture:'Coclé',zone:'Área Intermedia',origin:'Panamá',lat:8.5,lon:-80.4,date:'700–1000 d.C.',material:'Jade y oro',museum:'LACMA',city:'Los Ángeles',collection:'LACMA',shape:'jade',tone:'#648c78'},
+{id:10,title:'Cabeza de jaguar',culture:'Tumaco-La Tolita',zone:'Área Intermedia',origin:'Costa de Ecuador-Colombia',lat:1.8,lon:-78.8,date:'350 a.C.–400 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'jaguar',tone:'#a66d4c'},
+{id:11,title:'Figura Valdivia',culture:'Valdivia',zone:'Andes',origin:'Costa de Ecuador',lat:-2.2,lon:-80.9,date:'c. 2300–2000 a.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'figure',tone:'#b77c58'},
+{id:12,title:'Adorno frontal de oro',culture:'Nasca',zone:'Andes',origin:'Nazca, Perú',lat:-14.7,lon:-75.1,date:'100 a.C.–700 d.C.',material:'Oro',museum:'Cleveland Museum of Art',city:'Cleveland',collection:'Cleveland Metalurgia',shape:'gold',tone:'#c4a153'},
+{id:13,title:'Tejido con motivos animales',culture:'Chancay',zone:'Andes',origin:'Costa central de Perú',lat:-11.5,lon:-77.3,date:'1000–1470 d.C.',material:'Fibra natural',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'textile',tone:'#b68763'},
+{id:14,title:'Vasija chimú',culture:'Chimú',zone:'Andes',origin:'Costa norte de Perú',lat:-8.1,lon:-79.0,date:'900–1470 d.C.',material:'Cerámica',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'vase',tone:'#aa7653'},
+{id:15,title:'Cinturón textil',culture:'Desconocida',zone:'Andes',origin:'Costa de Perú',lat:-12.0,lon:-77.0,date:'200 a.C.–600 d.C.',material:'Fibra natural',museum:'Museum Rietberg',city:'Zúrich',collection:'Museum Rietberg',shape:'textile',tone:'#aa8b70'}
+];
+const zones=['Mesoamérica','Caribe','Área Intermedia','Andes','Amazonía'];
+const counts={'Mesoamérica':5,'Caribe':1,'Área Intermedia':4,'Andes':5,'Amazonía':0};
+const collections=[['Museum Rietberg',681],['Metropolitan Museum of Art',255],['Cleveland · Maya',47],['LACMA',33],['Cleveland · Metalurgia',27],['Birmingham Museum of Art',12],['Bernisches Historisches Museum',9]];
+const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',samplePieces:'piezas de muestra',clear:'Limpiar',sampleNote:'Muestra curada · 15 de 1,064 piezas',search:'Buscar piezas, culturas…',heroDesc:'Un atlas vivo para seguir las huellas<br class="desktop-only"> del arte y sus viajes.',start:'Empezar a explorar',curatedSample:'MUESTRA CURADA',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',overviewBlurb:'1,064 piezas · 7 colecciones participantes',demoMapNote:'piezas visibles en esta experiencia de muestra',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta muestra',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',illustrative:'IMAGEN ILUSTRATIVA',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta muestra'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',samplePieces:'sample pieces',clear:'Clear',sampleNote:'Curated sample · 15 of 1,064 pieces',search:'Search objects, cultures…',heroDesc:'A living atlas to trace the paths<br class="desktop-only"> of art and its journeys.',start:'Start exploring',curatedSample:'CURATED SAMPLE',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',overviewBlurb:'1,064 objects · 7 participating collections',demoMapNote:'objects visible in this sample experience',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this sample',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',illustrative:'ILLUSTRATIVE IMAGE',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this sample'}};
+let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es', selectedId=null, activeZone='all', labelsOn=true, overviewMode=false, autoRotate=false, filterText='';
+const t=k=>i18n[lang][k]||k;
+const zoneName=z=>lang==='en'?({'Mesoamérica':'Mesoamerica','Caribe':'Caribbean','Área Intermedia':'Intermediate Area','Amazonía':'Amazonia'}[z]||z):z;
+const $=s=>document.querySelector(s);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f4f0e6');
+scene.fog = new THREE.Fog('#f4f0e6', 55, 110);
+
+const isMobile = innerWidth <= 760;
+const camera = new THREE.PerspectiveCamera(isMobile ? 49 : 40, innerWidth / innerHeight, .1, 140);
+camera.position.set(isMobile ? -.9 : 0, isMobile ? 14.3 : 16.7, isMobile ? -7.4 : -10.5);
+const renderer = new THREE.WebGLRenderer({ canvas: $('#mapCanvas'), antialias: true, powerPreference: 'low-power' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.4 : 1.6));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = !isMobile; // preserve a light Android GPU budget
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+scene.add(new THREE.HemisphereLight(0xfff5e5, 0x786b56, 1.55));
+const sun = new THREE.DirectionalLight(0xfff2d4, 2.08);
+sun.position.set(-8, 18, 9);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9fc6b9, .42);
+fill.position.set(9, 7, -9);
+scene.add(fill);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .07;
+// Left-drag rotates; right-drag or two fingers pans across the complete world.
+controls.enablePan = true;
+controls.screenSpacePanning = false;
+controls.minDistance = 6.5; controls.maxDistance = 58;
+controls.minPolarAngle = .24; controls.maxPolarAngle = 1.16;
+controls.target.set(isMobile ? -.9 : 0, .1, 0);
+controls.autoRotateSpeed = .32;
+const mapGroup = new THREE.Group();
+scene.add(mapGroup);
+const labelRoot = $('#world-labels');
+const mat = (color, roughness = .96) => new THREE.MeshStandardMaterial({ color, roughness, flatShading: true });
+
+// Equal Earth: a global equal-area projection centered at 90°W. The eastern
+// cartographic seam is at 90°E; the Natural Earth geometries are split there
+// before projection. All objects, rivers, labels and museum routes share this formula.
+const WORLD_SCALE = 3.85, LON0 = -90, DEG = Math.PI / 180;
+const A1 = 1.340264, A2 = -.081106, A3 = .000893, A4 = .003796;
+function mapPoint(lat, lon) {
+  const theta = Math.asin(Math.sqrt(3) / 2 * Math.sin(lat * DEG));
+  const t2 = theta * theta, t6 = t2 * t2 * t2;
+  const denom = A1 + 3 * A2 * t2 + 7 * A3 * t6 + 9 * A4 * t6 * t2;
+  const x = (2 * Math.sqrt(3) / 3) * ((lon - LON0) * DEG) * Math.cos(theta) / denom;
+  const z = A1 * theta + A2 * theta ** 3 + A3 * theta ** 7 + A4 * theta ** 9;
+  // Camera looks north from the south edge of the slab: negate map X so east
+  // appears on the viewer's right (without mirroring any geographic data).
+  return [-x * WORLD_SCALE, z * WORLD_SCALE];
+}
+function geoFromMap(x, z) {
+  const y = z / WORLD_SCALE;
+  let theta = y / A1;
+  for (let n = 0; n < 7; n++) {
+    const t2 = theta * theta, t6 = t2 * t2 * t2;
+    const f = A1 * theta + A2 * theta ** 3 + A3 * theta ** 7 + A4 * theta ** 9 - y;
+    const df = A1 + 3 * A2 * t2 + 7 * A3 * t6 + 9 * A4 * t6 * t2;
+    theta -= f / df;
+  }
+  const lat = Math.asin(THREE.MathUtils.clamp(2 / Math.sqrt(3) * Math.sin(theta), -1, 1)) / DEG;
+  const t2 = theta * theta, t6 = t2 * t2 * t2;
+  const denom = A1 + 3 * A2 * t2 + 7 * A3 * t6 + 9 * A4 * t6 * t2;
+  const lon = LON0 - (x / WORLD_SCALE * 3 * denom / (2 * Math.sqrt(3) * Math.cos(theta))) / DEG;
+  return [lat, lon];
+}
+function shapeFromGeography(coords) {
+  const shape = new THREE.Shape();
+  coords.forEach(([lat, lon], i) => {
+    const [x, z] = mapPoint(lat, lon);
+    if (!i) shape.moveTo(x, -z); else shape.lineTo(x, -z);
+  });
+  shape.closePath();
+  return shape;
+}
+function flatMapMesh(polygons, y, material) {
+  const shape = new THREE.ShapeGeometry(polygons.map(shapeFromGeography));
+  const mesh = new THREE.Mesh(shape, material);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  mapGroup.add(mesh);
+  return mesh;
+}
+
+// Cream museum slab, with a desaturated sea under the global coastlines.
+const plate = new THREE.Mesh(new THREE.BoxGeometry(22.85, .9, 11.85), mat('#d9cfb9'));
+plate.position.y = -.44; plate.castShadow = true; plate.receiveShadow = true;
+mapGroup.add(plate);
+const top = new THREE.Mesh(new THREE.BoxGeometry(22.67, .035, 11.67), mat('#e9e0ce'));
+top.position.y = .027; top.receiveShadow = true; mapGroup.add(top);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(22.45, 11.43),
+  new THREE.MeshBasicMaterial({ color: '#bccac3' }));
+water.rotation.x = -Math.PI / 2; water.position.y = .064; mapGroup.add(water);
+
+// Soft museum spotlight on the American corridor, not on the background world.
+const glowCanvas = document.createElement('canvas');
+glowCanvas.width = glowCanvas.height = 256;
+const ctx = glowCanvas.getContext('2d');
+const grad = ctx.createRadialGradient(128, 128, 14, 128, 128, 125);
+grad.addColorStop(0, 'rgba(208,239,210,0.62)');
+grad.addColorStop(.54, 'rgba(191,226,202,0.40)');
+grad.addColorStop(1, 'rgba(182,218,194,0)');
+ctx.fillStyle = grad; ctx.fillRect(0, 0, 256, 256);
+const glowTexture = new THREE.CanvasTexture(glowCanvas);
+glowTexture.colorSpace = THREE.SRGBColorSpace;
+const [glowX, glowZ] = mapPoint(-10, -79);
+const glowPlane = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 10.3),
+  new THREE.MeshBasicMaterial({ map: glowTexture, transparent: true, depthWrite: false, opacity: .86 }));
+glowPlane.rotation.x = -Math.PI / 2;
+glowPlane.position.set(glowX, .078, glowZ);
+mapGroup.add(glowPlane);
+
+// Thin, geometrically projected graticule. Like coastlines, its position is data,
+// not a painted texture that could warp independently of object markers.
+const graticuleMat = new THREE.LineBasicMaterial({ color: '#f3f5e9', transparent: true, opacity: .32, depthWrite: false });
+for (let lon = -240; lon <= 60; lon += 30) {
+  const pts = [];
+  for (let lat = -84; lat <= 84; lat += 3) {
+    const [x, z] = mapPoint(lat, lon); pts.push(new THREE.Vector3(x, .09, z));
+  }
+  mapGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), graticuleMat));
+}
+for (let lat = -60; lat <= 60; lat += 30) {
+  const pts = [];
+  for (let lon = -270; lon <= 90; lon += 3) {
+    const [x, z] = mapPoint(lat, lon); pts.push(new THREE.Vector3(x, .09, z));
+  }
+  mapGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), graticuleMat));
+}
+
+// 1:50m Natural Earth land outside America is intentionally matte and subdued.
+// No lights, relief, cultural pins or fictitious objects are placed there.
+const worldGeometry = new THREE.ExtrudeGeometry(worldPolygons.map(shapeFromGeography),
+  { depth: .095, bevelEnabled: false, steps: 1 });
+const worldLand = new THREE.Mesh(worldGeometry, new THREE.MeshBasicMaterial({ color: '#9aa69f' }));
+worldLand.rotation.x = -Math.PI / 2; worldLand.position.y = .095;
+mapGroup.add(worldLand);
+// The Caspian Sea is a hole in the Eurasian mainland, not an invented lake.
+flatMapMesh(worldWaterPolygons, .197, new THREE.MeshBasicMaterial({ color: '#b9c8c0' }));
+
+// 1:10m coastlines throughout the Americas; the focus fades north of the
+// southern United States without clipping or inventing a coast at that latitude.
+const northColor = new THREE.Color('#9daaa0');
+const focusColor = new THREE.Color('#bdac87');
+const focusStartZ = mapPoint(33, -90)[1];
+const focusEndZ = mapPoint(44, -90)[1];
+const americaMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, flatShading: true });
+americaMat.onBeforeCompile = shader => {
+  shader.vertexShader = shader.vertexShader.replace('void main() {',
+    'varying float vMapLatitude;\nvoid main() {');
+  shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nvMapLatitude = -position.y;');
+  shader.fragmentShader = shader.fragmentShader.replace('void main() {',
+    'varying float vMapLatitude;\nvoid main() {');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+    `#include <color_fragment>\nfloat focus = 1.0 - smoothstep(${focusStartZ.toFixed(4)},${focusEndZ.toFixed(4)},vMapLatitude);\n` +
+    `diffuseColor.rgb = mix(vec3(${northColor.r.toFixed(5)},${northColor.g.toFixed(5)},${northColor.b.toFixed(5)}),` +
+    `vec3(${focusColor.r.toFixed(5)},${focusColor.g.toFixed(5)},${focusColor.b.toFixed(5)}),focus);`);
+};
+const americaGeometry = new THREE.ExtrudeGeometry(americaPolygons.map(shapeFromGeography),
+  { depth: .19, bevelEnabled: false, steps: 1 });
+const americaLand = new THREE.Mesh(americaGeometry, americaMat);
+americaLand.rotation.x = -Math.PI / 2; americaLand.position.y = .104;
+americaLand.receiveShadow = true; mapGroup.add(americaLand);
+
+// Keep the major real lakes visible instead of filling them as land.
+flatMapMesh(lakePolygons, .333, new THREE.MeshBasicMaterial({ color: '#87aaa3', side: THREE.DoubleSide }));
+
+// Triangular color facets form subtle low-poly texture INSIDE the real continent.
+// Heights and palettes are artistic; the underlying coast and projection are not.
+const outlineXZ = americaPolygons[0].map(([lat, lon]) => mapPoint(lat, lon));
+function insideOutline(x, z) {
+  let inside = false;
+  for (let i = 0, j = outlineXZ.length - 1; i < outlineXZ.length; j = i++) {
+    const [xi, zi] = outlineXZ[i], [xj, zj] = outlineXZ[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi + 1e-12) + xi) inside = !inside;
+  }
+  return inside;
+}
+function regionColor(lat, lon) {
+  if (lat < -40) return '#b0af94'; // Patagonia
+  if (lat < -18 && lon > -66 && lon < -48) return '#aeaa80'; // southern grassland
+  if (lat > -16 && lat < 6 && lon > -78 && lon < -49) return '#699063'; // Amazonian lowlands
+  if (lat > 6 && lat < 23 && lon > -96 && lon < -76) return '#79956c'; // humid Mesoamerica
+  if (lat > -54 && lat < 10 && lon > -83 && lon < -65) return '#b29470'; // Andean belt
+  if (lat > 22 && lat < 39 && lon > -120 && lon < -100) return '#c08f68'; // arid north
+  if (lat > -36 && lon > -65 && lon < -34) return '#879e72'; // Atlantic forests
+  return '#b5ad82';
+}
+function buildTerrainFacets() {
+  const xs = outlineXZ.map(p => p[0]), zs = outlineXZ.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minZ = Math.min(...zs), maxZ = Math.max(...zs), step = .29;
+  const nx = Math.ceil((maxX - minX) / step), nz = Math.ceil((maxZ - minZ) / step);
+  const inside = new Uint8Array((nx + 1) * (nz + 1));
+  const heights = new Float32Array(inside.length);
+  const index = (i, j) => j * (nx + 1) + i;
+  const rand = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = minX + i * step, z = minZ + j * step, k = index(i, j);
+    inside[k] = insideOutline(x, z) ? 1 : 0;
+    heights[k] = .301 + rand(i, j) * .012;
+  }
+  const positions = [], colors = [];
+  const addTri = (pts, base, shade) => {
+    const c = base.clone().multiplyScalar(shade);
+    for (const [x, z, k] of pts) {
+      positions.push(x, heights[k], z); colors.push(c.r, c.g, c.b);
+    }
+  };
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const ia = index(i, j), ib = index(i + 1, j), ic = index(i + 1, j + 1), id = index(i, j + 1);
+    if (!(inside[ia] && inside[ib] && inside[ic] && inside[id])) continue;
+    const x = minX + i * step, z = minZ + j * step;
+    const [lat, lon] = geoFromMap(x + step * .5, z + step * .5);
+    const fade = THREE.MathUtils.smoothstep(lat, 33, 44);
+    const color = new THREE.Color(regionColor(lat, lon)).lerp(northColor, fade);
+    addTri([[x, z, ia], [x + step, z, ib], [x + step, z + step, ic]], color, .94 + rand(i, j) * .12);
+    addTri([[x, z, ia], [x + step, z + step, ic], [x, z + step, id]], color, .94 + rand(i + 7, j + 3) * .12);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
+  mesh.receiveShadow = true; mapGroup.add(mesh);
+}
+buildTerrainFacets();
+
+// Real hydrography from Natural Earth 1:50m, simplified for a tiny scale.
+// Rivers stay on the bright American part, not on the opaque backdrop.
+const riverMaterial = new THREE.MeshBasicMaterial({ color: '#69ada5', transparent: true, opacity: .85 });
+for (const [name, coords] of riverPaths) {
+  if (name === 'Missouri' || name === 'Mississippi') continue;
+  const points = coords.map(([lat, lon]) => {
+    const [x, z] = mapPoint(lat, lon); return new THREE.Vector3(x, .405, z);
+  });
+  if (points.length < 3) continue;
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+  const geom = new THREE.TubeGeometry(curve, Math.max(18, points.length * 2), .011, 3, false);
+  mapGroup.add(new THREE.Mesh(geom, riverMaterial));
+}
+
+// Small modeled topography, deliberately not a DEM. South America now extends
+// physically from Colombia to Tierra del Fuego, including the southern Andes.
+function coneAt(lat, lon, radius, height, color = '#9f8067', snow = false) {
+  const [x, z] = mapPoint(lat, lon);
+  const mountain = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 5), mat(color));
+  mountain.position.set(x, .29 + height / 2, z);
+  mountain.rotation.y = (lat * lon) % 1;
+  mapGroup.add(mountain);
+  if (snow) {
+    const capH = Math.min(.24, height * .28);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(radius * .57, capH, 5), mat('#eee8db'));
+    cap.position.set(x, .29 + height - capH * .48, z);
+    cap.rotation.y = mountain.rotation.y; mapGroup.add(cap);
+  }
+}
+[[22,-106],[20,-103],[19,-99],[17,-97],[16,-92],[15,-90],[19,-88]]
+  .forEach(([lat,lon],i) => coneAt(lat,lon,.13,.32+(i%3)*.09,i%2?'#a7896b':'#b59a75'));
+[[19.02,-98.62],[19.03,-97.27],[15.04,-91.90]]
+  .forEach(([lat,lon],i) => coneAt(lat,lon,.085,i===1?.65:.54,'#a77b61',i<2));
+[[9,-72],[6,-74],[3,-76],[0,-78],[-3,-78],[-6,-78],[-9,-77],[-12,-75],
+  [-15,-72],[-18,-69],[-21,-68],[-24,-67],[-27,-69],[-30,-70],[-33,-70],
+  [-36,-71],[-39,-71],[-42,-72],[-45,-72],[-48,-73],[-51,-73],[-53,-71]]
+  .forEach(([lat,lon],i) => coneAt(lat,lon,.12+(i%3)*.013,.48+(i%5)*.07,
+    i%2?'#a18162':'#b39473',i%3!==0));
+[[22,-83],[19,-71],[18.2,-66.5],[14,-61]]
+  .forEach(([lat,lon]) => coneAt(lat,lon,.07,.17,'#a48f72'));
+
+// Architectural motifs signify a region, not a specific documented site.
+function modelAt(lat, lon) {
+  const g = new THREE.Group(), [x,z] = mapPoint(lat, lon);
+  g.position.set(x, .335, z); g.scale.setScalar(.55); mapGroup.add(g); return g;
+}
+const pyramid = modelAt(18.5, -89.8);
+[[.76,.2],[.61,.18],[.46,.16],[.31,.2]].forEach(([w,h],i) => {
+  const tier = new THREE.Mesh(new THREE.BoxGeometry(w,h,w),mat(i===3?'#c58b60':'#a96746'));
+  tier.position.y = h/2+i*.18; pyramid.add(tier);
+});
+for(let i=0;i<4;i++) {
+  const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(.12,.065,.12),mat('#d1a176'));
+  stepMesh.position.set(0,.08+i*.12,.38-i*.075); pyramid.add(stepMesh);
+}
+const terraces = modelAt(-13.5,-72.5);
+for(let i=0;i<5;i++) {
+  const band = new THREE.Mesh(new THREE.BoxGeometry(.9-i*.12,.1,.28),mat(i%2?'#a58a5d':'#c0a16b'));
+  band.position.set(0,i*.12,0); terraces.add(band);
+}
+const bohio = modelAt(18.2,-66.5);
+const walls = new THREE.Mesh(new THREE.CylinderGeometry(.27,.31,.25,7),mat('#a7895f'));
+walls.position.y=.13; bohio.add(walls);
+const roof = new THREE.Mesh(new THREE.ConeGeometry(.43,.38,7),mat('#c29b62'));
+roof.position.y=.44;bohio.add(roof);
+const doorway = new THREE.Mesh(new THREE.BoxGeometry(.09,.15,.03),mat('#594832'));
+doorway.position.set(0,.09,.29);bohio.add(doorway);
+
+// Dense but inexpensive instanced forest, restricted to the Amazon basin.
+function buildAmazonForest() {
+  const points = [];
+  const rand = (a,b) => { const v = Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
+  for(let j=0;j<15;j++) for(let i=0;i<24;i++) {
+    if(rand(i,j)>.39)continue;
+    const lat = -15+j*1.35+(rand(i+17,j+4)-.5)*.7;
+    const lon = -76+i*1.3+(rand(i+8,j+19)-.5)*.65;
+    // Geographic basin envelope: avoids arbitrarily filling the Andes or coast.
+    if((lat<-11&&lon<-66)||(lat>1&&lon<-67)||(lat<-10&&lon>-57))continue;
+    const[x,z]=mapPoint(lat,lon);
+    if(!insideOutline(x,z))continue;
+    points.push({x,z,s:.54+rand(i+33,j+7)*.5,c:rand(i+9,j+38)});
+  }
+  if(!points.length)return;
+  const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.013,.022,.12,5),mat('#735c42'),points.length);
+  const cone=new THREE.InstancedMesh(new THREE.ConeGeometry(.075,.2,5),mat('#ffffff'),points.length);
+  const canopy=new THREE.InstancedMesh(new THREE.SphereGeometry(.055,5,4),mat('#ffffff'),points.length);
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<points.length;i++) {
+    const p=points[i],s=p.s;
+    dummy.scale.setScalar(s);
+    dummy.position.set(p.x,.36+.07*s,p.z);dummy.updateMatrix();trunk.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(p.x,.36+.22*s,p.z);dummy.updateMatrix();cone.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(p.x+.042*s,.36+.29*s,p.z+.008*s);dummy.updateMatrix();canopy.setMatrixAt(i,dummy.matrix);
+    cone.setColorAt(i,new THREE.Color(p.c>.5?'#548058':'#467352'));
+    canopy.setColorAt(i,new THREE.Color(p.c>.5?'#86a46e':'#6c975f'));
+  }
+  for(const mesh of [trunk,cone,canopy]) {
+    mesh.instanceMatrix.needsUpdate=true;
+    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+    mesh.computeBoundingSphere();mapGroup.add(mesh);
+  }
+}
+buildAmazonForest();
+
+// These five cultural areas are editorial approximations, never geographic borders.
+const zoneCoords = {
+  'Mesoamérica':[21,-100], 'Caribe':[19.5,-69], 'Área Intermedia':[7,-78],
+  'Andes':[-15,-74], 'Amazonía':[-5,-56]
+};
+const zoneColors = {
+  'Mesoamérica':'#ba6c4b', 'Caribe':'#51aea6', 'Área Intermedia':'#55a17f',
+  'Andes':'#d0ab62', 'Amazonía':'#9cc892'
+};
+const zonePolygons = {
+  'Mesoamérica':[[25,-108],[26,-104],[24,-99],[23,-94],[22,-90],[21,-86],[18,-86],
+    [16,-89],[13,-88],[11,-86],[9,-84],[10,-88],[11,-92],[13,-96],[17,-103],[21,-108]],
+  'Caribe':[[25,-87],[25,-83],[24,-79],[23,-75],[22,-72],[20,-67],[19,-63],
+    [16,-60],[13,-60],[11,-64],[11,-70],[13,-76],[16,-82],[21,-86]],
+  'Área Intermedia':[[14,-89],[14,-85],[12,-82],[10,-80],[8,-78],[6,-77],[4,-79],
+    [1,-80],[-2,-81],[-4,-80],[-3,-77],[0,-74],[4,-72],[8,-71],[11,-73],[13,-78]],
+  'Andes':[[9,-78],[6,-77],[3,-79],[-1,-81],[-7,-81],[-12,-79],[-18,-76],
+    [-24,-72],[-30,-72],[-36,-73],[-43,-75],[-50,-76],[-54,-73],
+    [-53,-68],[-46,-68],[-40,-68],[-34,-67],[-29,-64],[-24,-63],
+    [-18,-64],[-13,-65],[-7,-68],[-2,-71],[3,-73],[7,-75]],
+  'Amazonía':[[5,-79],[4,-75],[2,-72],[3,-67],[4,-61],[3,-55],[2,-49],
+    [-2,-48],[-5,-49],[-8,-51],[-11,-54],[-14,-57],[-17,-60],[-17,-65],
+    [-13,-69],[-9,-74],[-4,-77],[0,-79]]
+};
+const zoneMeshes = {};
+function addCulturalZone(name) {
+  const coords=zonePolygons[name];
+  const raw=coords.map(([lat,lon]) => {const[x,z]=mapPoint(lat,lon);return new THREE.Vector3(x,-z,0)});
+  const curve=new THREE.CatmullRomCurve3(raw,true,'centripetal');
+  const smooth=curve.getPoints(coords.length*5);
+  const shape=new THREE.Shape();shape.moveTo(smooth[0].x,smooth[0].y);
+  for(let i=1;i<smooth.length;i++)shape.lineTo(smooth[i].x,smooth[i].y);
+  shape.closePath();
+  const fill=new THREE.Mesh(new THREE.ShapeGeometry(shape),
+    new THREE.MeshBasicMaterial({color:zoneColors[name],transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));
+  fill.rotation.x=-Math.PI/2;fill.position.y=.365;fill.userData.zone=name;mapGroup.add(fill);
+  const linePoints=smooth.map(p=>new THREE.Vector3(p.x,.387,-p.y));
+  const glowCurve=new THREE.CatmullRomCurve3(linePoints,true,'centripetal');
+  const glow=new THREE.Mesh(new THREE.TubeGeometry(glowCurve,Math.max(40,smooth.length),.024,3,true),
+    new THREE.MeshBasicMaterial({color:zoneColors[name],transparent:true,opacity:.11,depthWrite:false}));
+  mapGroup.add(glow);
+  const edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(linePoints),
+    new THREE.LineBasicMaterial({color:zoneColors[name],transparent:true,opacity:.42}));
+  mapGroup.add(edge);
+  zoneMeshes[name]={fill,glow,edge};
+}
+zones.forEach(addCulturalZone);
+
+// Cultural fills and the 15 actual sample markers can both be selected directly.
+const zoneRay = new THREE.Raycaster(), zoneMouse = new THREE.Vector2();
+let zonePointerStart = null;
+renderer.domElement.addEventListener('pointerdown', e => { zonePointerStart=[e.clientX,e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if(!zonePointerStart)return;
+  const moved=Math.hypot(e.clientX-zonePointerStart[0],e.clientY-zonePointerStart[1]);
+  zonePointerStart=null;if(moved>7)return;
+  zoneMouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);
+  zoneRay.setFromCamera(zoneMouse,camera);
+  const markerHit=overviewMode?null:zoneRay.intersectObjects(markerGroup.children,true).find(h=>h.object.parent?.userData?.item&&h.object.parent.visible);
+  if(markerHit){selectPiece(markerHit.object.parent.userData.item.id);return;}
+  const hit=zoneRay.intersectObjects(zones.map(z=>zoneMeshes[z].fill),false)[0];
+  if(hit?.object?.userData?.zone)selectZone(hit.object.userData.zone);
+});
+
+// Border dots run along the physical museum slab, not a clipped map crop.
+const dots = new THREE.Group();
+for(let i=0;i<76;i++) {
+  const a=i/76*Math.PI*2;
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(.022,5,4),mat('#c5b99f'));
+  dot.position.set(Math.cos(a)*11.12,.065,Math.sin(a)*5.68);
+  dots.add(dot);
+}
+mapGroup.add(dots);
+
+// piece markers
+const markerGroup=new THREE.Group();mapGroup.add(markerGroup);const markers={};
+for(const item of data){const p=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.06,.25,6),mat('#a66c4c'));stem.position.y=.19;p.add(stem);const orb=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:item.tone,roughness:.35,metalness:item.tone==='#c6a65d'||item.tone==='#c5a154'?.35:.02,emissive:item.tone,emissiveIntensity:.12}));orb.position.y=.37;orb.castShadow=true;p.add(orb);const halo=new THREE.Mesh(new THREE.CircleGeometry(.22,16),new THREE.MeshBasicMaterial({color:'#fff4c6',transparent:true,opacity:.7,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.095;p.add(halo);{const [x,z]=mapPoint(item.lat,item.lon);p.position.set(x,.25,z)}p.userData.item=item;markerGroup.add(p);markers[item.id]=p;}
+// fly arc from object origin toward museum city marker. Dynamic line geometry.
+// Real museum locations on the same projection; the elevated arc is symbolic,
+// but its two endpoints are the attributed origin and the museum's actual city.
+const museumPlaces={
+  'Cleveland Museum of Art':[41.508,-81.609],
+  'Museum Rietberg':[47.359,8.530],
+  'Birmingham Museum of Art':[33.522,-86.810],
+  'LACMA':[34.062,-118.359]
+};
+let arcLine=null,arcDot=null,arcEnd=null,arcCurve=null,arcItem=null;
+function removeArc(){
+  for(const obj of [arcLine,arcDot,arcEnd]){
+    if(!obj)continue;
+    mapGroup.remove(obj);obj.geometry.dispose();obj.material.dispose();
+  }
+  arcLine=arcDot=arcEnd=arcCurve=arcItem=null;
+  $('#arc-label').classList.remove('show');
+}
+function showArc(item){
+  removeArc();arcItem=item;
+  const [originX,originZ]=mapPoint(item.lat,item.lon);
+  const [museumLat,museumLon]=museumPlaces[item.museum]||[item.lat,item.lon];
+  const [museumX,museumZ]=mapPoint(museumLat,museumLon);
+  const a=new THREE.Vector3(originX,.68,originZ);
+  const b=new THREE.Vector3(museumX,.5,museumZ);
+  const span=a.distanceTo(b);
+  const c=new THREE.Vector3((a.x+b.x)/2,Math.min(5.2,2.1+span*.46),(a.z+b.z)/2);
+  arcCurve=new THREE.QuadraticBezierCurve3(a,c,b);
+  const geom=new THREE.BufferGeometry().setFromPoints(arcCurve.getPoints(96));
+  const material=new THREE.LineDashedMaterial({color:'#c39557',dashSize:.13,gapSize:.075,transparent:true,opacity:.9});
+  arcLine=new THREE.Line(geom,material);arcLine.computeLineDistances();mapGroup.add(arcLine);
+  arcDot=new THREE.Mesh(new THREE.SphereGeometry(.075,9,7),
+    new THREE.MeshBasicMaterial({color:'#f3d791'}));mapGroup.add(arcDot);
+  arcEnd=new THREE.Mesh(new THREE.SphereGeometry(.09,9,7),
+    new THREE.MeshBasicMaterial({color:'#b7884d'}));
+  arcEnd.position.copy(b);mapGroup.add(arcEnd);
+  $('#arc-label').innerHTML=`<b>${item.city}</b> · ${item.museum}`;
+  $('#arc-label').classList.add('show');
+}
+const zoneLabels={};for(const z of zones){const el=document.createElement('div');el.className='world-label';el.dataset.zone=z;el.innerHTML=z==='Amazonía'?`${zoneName(z)}<span class="zone-count">0</span><small class="zone-note">${t('emptyAmazon')}</small>`:`${zoneName(z)}<span class="zone-count">${counts[z]}</span>`;el.onclick=()=>selectZone(z);labelRoot.appendChild(el);zoneLabels[z]=el;}
+const pieceLabels={};data.forEach(d=>{const el=document.createElement('div');el.className='world-label piece-label';el.textContent=shortTitle(d.title);el.dataset.id=d.id;el.onclick=()=>selectPiece(d.id);labelRoot.appendChild(el);pieceLabels[d.id]=el});
+function shortTitle(s){return s.replace('Panel con mujer noble maya','Mujer noble').replace('Vaso pintado con gobernante y escriba','Vaso pintado').replace('Figura de un señor de Jaina','Señor de Jaina').replace('Espátula ritual taína','Espátula taína').replace('Tejido con motivos animales','Tejido animal').replace('Adorno frontal de oro','Adorno frontal').replace('Figura de ','Figura ').replace('Pectoral de oro','Pectoral').replace('Nariguera de oro','Nariguera').replace('Orejera de jade y oro','Orejera jade-oro').replace('Cabeza de jaguar','Jaguar').replace('Vasija trípode maya','Vasija trípode').replace('Cinturón textil','Cinturón').replace('Vasija chimú','Vasija chimú')}
+function updateLabels(){const w=innerWidth,h=innerHeight;for(const z of zones){const [lat,lon]=zoneCoords[z],[x,zpos]=mapPoint(lat,lon),v=new THREE.Vector3(x,1.2,zpos);v.project(camera);const el=zoneLabels[z];const visible=v.z<1&&v.z>-1&&v.x>-1.2&&v.x<1.2&&v.y>-1.2&&v.y<1.2;el.style.display=labelsOn&&$('#heroCopy').classList.contains('hidden')&&(!overviewMode||activeZone==='all')&&visible?'block':'none';if(visible){el.style.left=((v.x+1)*w/2)+'px';el.style.top=((-v.y+1)*h/2)+'px'}el.classList.toggle('empty',z==='Amazonía');el.classList.toggle('active',activeZone===z&&!overviewMode);if(z==='Amazonía')el.title=t('emptyAmazon');}
+for(const d of data){const el=pieceLabels[d.id],[x,zpos]=mapPoint(d.lat,d.lon),v=new THREE.Vector3(x,.95,zpos);v.project(camera);const visible=v.z<1&&v.z>-1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1;const zonePass=activeZone==='all'||activeZone===d.zone;const nearEnough=camera.position.distanceTo(controls.target)<10.5;const show=labelsOn&&!overviewMode&&zonePass&&visible&&(selectedId===d.id||(nearEnough&&(activeZone!=='all'||filterText.length>0)));el.style.display=show?'block':'none';el.classList.toggle('active',selectedId===d.id);if(visible){el.style.left=((v.x+1)*w/2)+'px';el.style.top=((-v.y+1)*h/2)+'px'}}
+if(arcItem&&arcEnd){const v=arcEnd.position.clone().add(new THREE.Vector3(0,.5,0));v.project(camera);const el=$('#arc-label');const visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.92&&Math.abs(v.y)<.92;el.style.display=visible?'block':'none';if(visible){el.style.left=((v.x+1)*w/2)+'px';el.style.top=((-v.y+1)*h/2)+'px';}}}
+
+// lightweight object illustration thumbnails (clearly identified as illustrative)
+function artSvg(item){const c=item.tone;let obj='';if(item.shape==='vase')obj=`<path d="M70 38 Q78 48 73 67 L67 95 Q95 108 123 95 L117 67 Q112 48 120 38 L108 34 Q98 42 88 35Z" fill="${c}" stroke="#72563e" stroke-width="2"/><ellipse cx="95" cy="38" rx="25" ry="7" fill="#d8c6a4" stroke="#72563e" stroke-width="2"/><path d="M74 71h42M70 90q25 12 50 0" stroke="#e6c68a" stroke-width="3" fill="none"/><path d="M78 99l-5 13m40-13 5 13m-22-9v10" stroke="#755a40" stroke-width="4"/>`;
+else if(item.shape==='gold')obj=`<path d="M95 31 C69 32 59 50 63 70 C68 91 81 104 95 112 C109 104 122 91 127 70 C131 50 121 32 95 31Z" fill="${c}" stroke="#927441" stroke-width="3"/><path d="M95 43v57M72 66h46M77 51l36 39M113 51 77 90" stroke="#f0d890" stroke-width="3"/><circle cx="95" cy="68" r="10" fill="#e5cb80"/>`;
+else if(item.shape==='textile')obj=`<path d="M55 43h80v64H55z" fill="${c}" stroke="#765d48" stroke-width="2"/><path d="M60 49h70M60 60h70M60 72h70M60 84h70M60 96h70" stroke="#e8d5b7" stroke-width="3"/><path d="m67 54 10 8 10-8 10 8 10-8 10 8 10-8M67 77l10 9 10-9 10 9 10-9 10 9 10-9" fill="none" stroke="#7b6250" stroke-width="3"/>`;
+else if(item.shape==='spatula')obj=`<path d="M95 26 C71 32 66 52 80 65 L88 72 86 110h18l-2-38 8-7c14-13 9-33-15-39Z" fill="${c}" stroke="#73553e" stroke-width="3"/><path d="M85 48q10-12 20 0M89 59h12" fill="none" stroke="#e0bd8b" stroke-width="3"/>`;
+else if(item.shape==='jaguar')obj=`<path d="M60 52 73 37l17 8 12-8 19 9 10 18-8 22-19 15-24-3-18-18Z" fill="${c}" stroke="#75533e" stroke-width="3"/><path d="m73 59 10 3-5 8m35-11-10 3 5 8M82 79q13 10 26 0m-31-30-8-9m53 8 9-9" fill="none" stroke="#edca9e" stroke-width="4"/><circle cx="81" cy="67" r="3" fill="#38372d"/><circle cx="109" cy="67" r="3" fill="#38372d"/>`;
+else if(item.shape==='jade')obj=`<circle cx="95" cy="72" r="35" fill="${c}" stroke="#476e5e" stroke-width="4"/><circle cx="95" cy="72" r="21" fill="#e2b85f"/><circle cx="95" cy="72" r="10" fill="#5b8772"/><path d="M95 36v-9m0 91v-10M59 72h-8m88 0h-8" stroke="#dfbd70" stroke-width="5"/>`;
+else if(item.shape==='panel')obj=`<path d="M64 39h62v73H64z" fill="${c}" stroke="#795b41" stroke-width="3"/><path d="M77 92q-4-26 8-37 16-10 26 6 5 11 1 31l-12 10H82Z" fill="#d5b18a" stroke="#785942" stroke-width="2"/><path d="M80 56q13-15 29 0m-22 13h5m12 0h4m-14 16q7 5 14 0" stroke="#564b3c" stroke-width="3" fill="none"/><path d="M73 47h44" stroke="#e0c580" stroke-width="4"/>`;
+else obj=`<path d="M94 30 115 48l-5 18 12 22-6 25H69l-7-25 13-22-5-18Z" fill="${c}" stroke="#755b43" stroke-width="3"/><path d="M80 49q14 12 29 0M79 68h8m17 0h8m-27 19q10 7 20 0m-24 11h27" stroke="#e2c395" stroke-width="3" fill="none"/><circle cx="84" cy="69" r="2.5" fill="#34352d"/><circle cx="108" cy="69" r="2.5" fill="#34352d"/>`;
+return `<svg viewBox="0 0 190 145" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg${item.id}" x2="0" y2="1"><stop stop-color="#eee8d9"/><stop offset="1" stop-color="#ddd2bd"/></linearGradient></defs><rect width="190" height="145" rx="12" fill="url(#bg${item.id})"/><ellipse cx="95" cy="115" rx="47" ry="8" fill="#665842" opacity=".16"/><path d="M0 120 Q48 105 95 119t95 0v25H0z" fill="#c9bfa9" opacity=".5"/>${obj}</svg>`}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function populateList(){const list=$('#pieceList');const zone=$('#zoneSelect').value,material=$('#materialSelect').value,collection=$('#collectionSelect').value;let shown=data.filter(d=>(zone==='all'||d.zone===zone)&&(material==='all'||d.material===material)&&(collection==='all'||d.collection===collection)&&(!filterText||[d.title,d.culture,d.zone,d.museum,d.origin].join(' ').toLowerCase().includes(filterText.toLowerCase())));$('#resultCount').textContent=shown.length;list.innerHTML=shown.length?shown.map(d=>`<article class="piece-card ${selectedId===d.id?'selected':''}" data-id="${d.id}"><div class="thumb">${artSvg(d)}</div><div class="card-copy"><div class="card-title">${esc(d.title)}</div><div class="card-meta">${esc(d.culture)}<span class="sep">·</span>${esc(zoneName(d.zone))}</div><div class="card-meta">${esc(d.museum)} · ${esc(d.city)}</div></div></article>`).join(''):`<div style="padding:25px 8px;color:#969287;font-size:11px">${zone==='Amazonía'?t('emptyAmazon'):t('noResults')}</div>`;list.querySelectorAll('.piece-card').forEach(el=>el.onclick=()=>selectPiece(+el.dataset.id));}
+function populateSelects(){const zs=$('#zoneSelect');zs.innerHTML=`<option value="all">${t('allZones')}</option>`+zones.map(z=>`<option value="${z}">${zoneName(z)}</option>`).join('');const mats=[...new Set(data.map(d=>d.material))];$('#materialSelect').innerHTML=`<option value="all">${t('allMaterials')}</option>`+mats.map(x=>`<option>${x}</option>`).join('');const cols=[['Museum Rietberg','Museum Rietberg'],['Metropolitan','Metropolitan Museum of Art'],['Cleveland Maya','Cleveland · Maya'],['LACMA','LACMA'],['Cleveland Metalurgia','Cleveland · Metalurgia'],['Birmingham','Birmingham Museum of Art'],['Bern','Bernisches Historisches Museum']];$('#collectionSelect').innerHTML=`<option value="all">${t('allCollections')}</option>`+cols.map(([value,label])=>`<option value="${value}">${label}</option>`).join('');}
+function collectionStats(){const el=$('#collectionStats');el.innerHTML=collections.map(([name,n])=>`<div class="stat-row"><i class="stat-dot"></i><span>${name}</span><strong>${n.toLocaleString('en-US')}</strong></div>`).join('')}
+function detailHtml(d){const tlabel=t('materialLabel');const q=encodeURIComponent(d.title+' '+d.culture+' '+d.museum);return `<div class="detail-eyebrow">${esc(zoneName(d.zone).toUpperCase())}</div><div class="detail-culture">${esc(d.culture)}</div><h2 class="detail-title">${esc(d.title)}</h2><div class="artifact-image">${artSvg(d)}</div><div class="detail-origin">${t('origin')}: ${esc(d.origin)}</div><div class="detail-grid"><div class="detail-item"><span>${t('date')}</span><strong>${esc(d.date)}</strong></div><div class="detail-item"><span>${tlabel}</span><strong>${esc(d.material)}</strong></div><div class="detail-item"><span>${t('dimensions')}</span><strong>${t('notRecorded')}</strong></div><div class="detail-item"><span>${t('collection')}</span><strong>${esc(d.collection)}</strong></div></div><div class="museum-box"><div class="museum-icon">⌂</div><div><span>${t('currentMuseum')}</span><strong>${esc(d.museum)}</strong><div class="museum-city">${esc(d.city)}</div></div></div><p class="detail-note">${t('provenance')}</p><div class="detail-actions"><a class="museum-link" href="https://www.google.com/search?q=${encodeURIComponent(d.museum+' '+d.title)}" target="_blank" rel="noreferrer">${t('museumLink')} ↗</a><a class="commons-link" href="https://commons.wikimedia.org/w/index.php?search=${q}&title=Special:MediaSearch&type=image" target="_blank" rel="noreferrer">${t('commonsLink')} ↗</a></div>`}
+function selectPiece(id){const d=data.find(x=>x.id===id);if(!d)return;selectedId=id;activeZone=d.zone;$('#zoneSelect').value=d.zone;overviewMode=false;$('#overviewCard').classList.remove('open');$('#detailContent').innerHTML=detailHtml(d);$('#detailPanel').classList.add('open');$('#heroCopy').classList.add('hidden');$('#explorePanel').classList.remove('mobile-open');showArc(d);populateList();{const [x,z]=mapPoint(d.lat,d.lon);flyTo(x,z,9.8,2.1)}updateLabels()}
+function closeDetail(){selectedId=null;$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
+function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();$('#heroCopy').classList.add('hidden');const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía')toast(t('emptyAmazon'));updateLabels()}
+function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#heroCopy').classList.add('hidden');$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?46:28,1.5);updateLabels()}
+let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=(innerWidth<=760?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
+function updateFlight(now){if(!flight)return;let t0=Math.min(1,(now-flight.start)/flight.duration);let e=t0<.5?4*t0*t0*t0:1-Math.pow(-2*t0+2,3)/2;camera.position.lerpVectors(flight.fromPos,flight.toPos,e);controls.target.lerpVectors(flight.fromTarget,flight.toTarget,e);if(t0>=1)flight=null;}
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
+function setLanguage(next){const oldZone=$('#zoneSelect').value,oldMaterial=$('#materialSelect').value,oldCollection=$('#collectionSelect').value;lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(key==='heroDesc')el.innerHTML=t(key);else el.textContent=t(key)});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('#langToggle').innerHTML=lang==='es'?'<span class="active">ES</span><span>/</span><span>EN</span>':'<span>ES</span><span>/</span><span class="active">EN</span>';populateSelects();$('#zoneSelect').value=oldZone;$('#materialSelect').value=oldMaterial;$('#collectionSelect').value=oldCollection;collectionStats();populateList();if(selectedId)$('#detailContent').innerHTML=detailHtml(data.find(d=>d.id===selectedId));$('#mapStamp').title=t('mapTooltip');for(const z of zones)zoneLabels[z].innerHTML=z==='Amazonía'?`${zoneName(z)}<span class="zone-count">0</span><small class="zone-note">${t('emptyAmazon')}</small>`:`${zoneName(z)}<span class="zone-count">${counts[z]}</span>`;updateLabels()}
+$('#langToggle').onclick=()=>setLanguage(lang==='es'?'en':'es');$('#startBtn').onclick=setOverview;$('#overviewBtn').onclick=setOverview;$('#closeOverview').onclick=()=>$('#overviewCard').classList.remove('open');$('#detailClose').onclick=closeDetail;$('#zoneSelect').onchange=()=>{activeZone=$('#zoneSelect').value;selectedId=null;closeDetail();populateList();if(activeZone==='all')setOverview();else selectZone(activeZone)};$('#materialSelect').onchange=populateList;$('#collectionSelect').onchange=populateList;$('#searchInput').oninput=e=>{filterText=e.target.value;populateList();if(filterText)overviewMode=false;updateLabels()};$('#clearFilters').onclick=()=>{$('#searchInput').value='';filterText='';$('#zoneSelect').value='all';$('#materialSelect').value='all';$('#collectionSelect').value='all';activeZone='all';populateList();updateLabels()};$('#hidePanel').onclick=()=>{$('#explorePanel').classList.add('collapsed');$('#revealPanel').style.display='flex'};$('#revealPanel').onclick=()=>{$('#explorePanel').classList.remove('collapsed');$('#revealPanel').style.display='none'};$('#mobileClose').onclick=()=>$('#explorePanel').classList.remove('mobile-open');$('#mobileHandle').onclick=()=>$('#explorePanel').classList.toggle('mobile-open');
+$('#resetView').onclick=()=>{closeDetail();activeZone='all';overviewMode=false;$('#overviewCard').classList.remove('open');$('#zoneSelect').value='all';$('#heroCopy').classList.remove('hidden');flyTo(innerWidth<=760?-.9:0,0,innerWidth<=760?17:19,1.5);populateList();toast(t('reset'))};function zoomBy(factor){const offset=camera.position.clone().sub(controls.target);const next=THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset.setLength(next));controls.update()}$('#zoomIn').onclick=()=>zoomBy(.84);$('#zoomOut').onclick=()=>zoomBy(1.19);$('#autoRotate').onclick=()=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;$('#autoRotate').classList.toggle('on',autoRotate)};$('#labelsToggle').onclick=()=>{labelsOn=!labelsOn;$('#labelsToggle').style.opacity=labelsOn?'1':'.5';updateLabels()};$('#brandHome').onclick=e=>{e.preventDefault();$('#resetView').click()};
+// Dropdown changes (including initial values) preserve active filters in the list.
+populateSelects();collectionStats();populateList();if(lang==='en')setLanguage('en');
+let last=performance.now(),frame=0;function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;updateFlight(now);controls.autoRotate=autoRotate;controls.update();for(const [id,m] of Object.entries(markers)){const active=selectedId===+id;m.scale.setScalar(active?1.18+Math.sin(now/170)*.08:1);const d=m.userData.item;m.visible=!overviewMode&&(activeZone==='all'||activeZone===d.zone)&&(!filterText||[d.title,d.culture,d.zone,d.museum,d.origin].join(' ').toLowerCase().includes(filterText.toLowerCase()));}
+for(const [z,o] of Object.entries(zoneMeshes)){const active=activeZone===z&&!overviewMode,pulse=.5+.5*Math.sin(now/520+z.length);o.fill.material.opacity=active ? .36 : .13;o.glow.material.opacity=active ? .26 : .10+pulse*.035;o.edge.material.opacity=active ? .82 : .34;}
+if(arcItem&&arcDot&&arcCurve){arcDot.position.copy(arcCurve.getPoint((now%2800)/2800));if(arcLine)arcLine.material.dashOffset=-(now/850)%1}
+updateLabels();renderer.render(scene,camera);}
+requestAnimationFrame(animate);
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<=760?49:40;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.4:1.6));updateLabels()},100)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
+// Mobile sheet opens on the first exploration tap; map remains directly manipulable.
+$('#startBtn').addEventListener('click',()=>{if(innerWidth<=760)$('#explorePanel').classList.add('mobile-open')});
+// keyboard convenience
+window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.key==='Escape'){closeDetail();$('#overviewCard').classList.remove('open')}});

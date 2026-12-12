@@ -554,90 +554,16 @@ function App() {
           </div>
         </section>
 
-        <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef}>
-          <div className="map-editorial">
-            <div className="eyebrow light">{t("map.eyebrow")}</div>
-            <h2>{t("map.h2a")}<br /><em>{t("map.h2b")}</em></h2>
-            <p>{t("map.lead")}</p>
-            <span className="map-legend-title">{t("map.legendTitle")}</span>
-            <div className="map-culture-list">
-              {mapRegions.map((x, i) => (
-                <button key={x.key} className={mapPiece?.region === x.piece.region ? "chosen" : ""} aria-pressed={mapPiece?.region === x.piece.region} onClick={() => setMapPieceId(x.piece.id)}>
-                  <span>0{i + 1}</span>{t(x.key)}<ArrowUpRight size={17} />
-                </button>
-              ))}
-            </div>
-            {!mapPiece && <p className="map-hint">{t("info.empty")}</p>}
-            <span className="map-note"><MapPin size={13} /> {t("map.note")}</span>
-          </div>
-          <div className="map-visual">
-            <div className="map-top">
-              <span><span className="live-dot" /> {t("map.atlas")}</span>
-              <div className="map-switch" role="group" aria-label={t("map.mode")}>
-                <button className={mapMode === "2d" ? "selected" : ""} aria-pressed={mapMode === "2d"} onClick={() => setMapMode("2d")}>2D</button>
-                <button className={mapMode === "3d" ? "selected" : ""} aria-pressed={mapMode === "3d"} onClick={() => { setMapError(false); setMapAttempt((n) => n + 1); setMapReady(true); setMapMode("3d"); }}>
-                  3D <Layers size={12} />
-                </button>
-              </div>
-            </div>
-            <div className="map-surface" style={{ transform: `translateX(-50%) scale(${mapZoom})` }}>
-              <SafeImg className="map-base" src="/images/americas.jpg" alt={t("map.baseAlt")} loading="lazy" />
-              {active === "mapa" && mapReady && mapMode === "3d" && (
-                <MapReliefBoundary key={mapAttempt} onFail={failMap}>
-                  <Suspense fallback={<MapLoading onFail={failMap} />}>
-                    <Relief onFail={failMap} />
-                  </Suspense>
-                </MapReliefBoundary>
-              )}
-              {pins.map((m) => {
-                const p = byId[m.id];
-                return (
-                  <button
-                    key={p.id}
-                    data-piece-id={p.id}
-                    className={"map-pin " + (mapPieceId === p.id ? "selected" : "")}
-                    style={{ left: m.x + "%", top: m.y + "%", "--pin-dx": m.dx + "px", "--pin-dy": m.dy + "px", "--leader-length": Math.hypot(m.dx, m.dy) + "px", "--leader-angle": Math.atan2(-m.dy, -m.dx) + "rad" }}
-                    onClick={() => setMapPieceId(p.id)}
-                    aria-pressed={mapPieceId === p.id}
-                    aria-label={t("map.pinAria", { culture: p.culture, country: label(t, "country", p.country) })}
-                  >
-                    <span />
-                    <b className="pin-label">{label(t, "country", p.country)} · {m.count}</b>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="map-compass" aria-hidden="true">
-              <span>{t("compass.north")}</span>
-              <svg viewBox="0 0 30 45" width="27" height="40">
-                <path d="M15 0L25 35L15 27L5 35Z" fill="none" stroke="currentColor" />
-                <path d="M15 0V27L5 35Z" fill="currentColor" />
-              </svg>
-            </div>
-            <div className="map-zoom" role="group" aria-label={t("map.zoomGroup")}>
-              <button aria-label={t("zoom.in")} disabled={mapZoom >= 1.7} onClick={() => setMapZoom(Math.min(1.7, mapZoom + 0.2))}><Plus size={18} /></button>
-              <button aria-label={t("zoom.out")} disabled={mapZoom <= 1} onClick={() => setMapZoom(Math.max(1, mapZoom - 0.2))}><Minus size={18} /></button>
-              <button aria-label={t("zoom.reset")} onClick={() => setMapZoom(1)}><RotateCcw size={15} /></button>
-            </div>
-            {mapPiece && (
-              <div className="map-preview">
-                <SafeImg src={imgSrc(mapPiece)} alt={mapPiece.title} />
-                <button className="map-preview-copy" onClick={() => setSelectedId(mapPiece.id)}>
-                  <span>{mapPiece.culture} · {label(t, "country", mapPiece.country)}</span>
-                  <h3>{mapPiece.title}</h3>
-                  <small>{t("map.viewPiece")} <ArrowUpRight size={13} /></small>
-                </button>
-                <button className="close-preview" onClick={() => setMapPieceId(null)} aria-label={t("map.closeCard")}><X size={15} /></button>
-              </div>
-            )}
-            {mapError && (
-              <div className="map-error" role="status"><Info size={15} /><span>{t("map.error")}</span></div>
-            )}
-            <div className="map-foot">
-              <span>{mapMode === "3d" ? <Box size={13} /> : <Layers size={13} />} {mapMode === "3d" ? t("map.relief3d") : t("map.relief2d")}</span>
-              <span>{t("map.tapHint")}</span>
-            </div>
-          </div>
+        <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef} style={{ padding: 0 }}>
+          {active === "mapa" && (
+            <iframe
+              key={lang}
+              title={t("nav.map")}
+              src={`/mapa/index.html?lang=${lang}`}
+              loading="lazy"
+              style={{ display: "block", width: "100%", height: "calc(100dvh - 88px)", minHeight: "560px", border: 0 }}
+            />
+          )}
         </section>
 
         <section className="timeline-section section-pad" id="tiempo" hidden={active !== "tiempo"} tabIndex={-1}>
