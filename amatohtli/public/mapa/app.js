@@ -335,21 +335,21 @@ function coneAt(lat, lon, radius, height, color = '#9f8067', snow = false) {
   }
 }
 [[22,-106],[20,-103],[19,-99],[17,-97],[16,-92],[15,-90],[19,-88]]
-  .forEach(([lat,lon],i) => coneAt(lat,lon,.13,.32+(i%3)*.09,i%2?'#a7896b':'#b59a75'));
+  .forEach(([lat,lon],i) => coneAt(lat,lon,.095,.24+(i%3)*.07,i%2?'#a7896b':'#b59a75'));
 [[19.02,-98.62],[19.03,-97.27],[15.04,-91.90]]
-  .forEach(([lat,lon],i) => coneAt(lat,lon,.085,i===1?.65:.54,'#a77b61',i<2));
+  .forEach(([lat,lon],i) => coneAt(lat,lon,.07,i===1?.5:.42,'#a77b61',i<2));
 [[9,-72],[6,-74],[3,-76],[0,-78],[-3,-78],[-6,-78],[-9,-77],[-12,-75],
   [-15,-72],[-18,-69],[-21,-68],[-24,-67],[-27,-69],[-30,-70],[-33,-70],
   [-36,-71],[-39,-71],[-42,-72],[-45,-72],[-48,-73],[-51,-73],[-53,-71]]
-  .forEach(([lat,lon],i) => coneAt(lat,lon,.12+(i%3)*.013,.48+(i%5)*.07,
+  .forEach(([lat,lon],i) => coneAt(lat,lon,.085+(i%3)*.009,.35+(i%5)*.05,
     lat < -24 ? '#9aa69f' : (i%2?'#a18162':'#b39473'), lat >= -24 && i%3!==0));
 [[22,-83],[19,-71],[18.2,-66.5],[14,-61]]
-  .forEach(([lat,lon]) => coneAt(lat,lon,.07,.17,'#a48f72'));
+  .forEach(([lat,lon]) => coneAt(lat,lon,.055,.13,'#a48f72'));
 
 // Architectural motifs signify a region, not a specific documented site.
 function modelAt(lat, lon) {
   const g = new THREE.Group(), [x,z] = mapPoint(lat, lon);
-  g.position.set(x, .335, z); g.scale.setScalar(.55); mapGroup.add(g); return g;
+  g.position.set(x, .335, z); g.scale.setScalar(.46); mapGroup.add(g); return g;
 }
 const pyramid = modelAt(18.5, -89.8);
 [[.76,.2],[.61,.18],[.46,.16],[.31,.2]].forEach(([w,h],i) => {
@@ -372,7 +372,7 @@ const roof = new THREE.Mesh(new THREE.ConeGeometry(.43,.38,7),mat('#c29b62'));
 roof.position.y=.44;bohio.add(roof);
 const doorway = new THREE.Mesh(new THREE.BoxGeometry(.09,.15,.03),mat('#594832'));
 doorway.position.set(0,.09,.29);bohio.add(doorway);
-bohio.scale.setScalar(.34); // a escala de la pirámide, no más grande que su isla
+bohio.scale.setScalar(.3); // a escala de la pirámide, no más grande que su isla
 // Motivo del Área Intermedia: disco de oro martillado (pectoral).
 const goldDisc = modelAt(7.5, -77.5);
 const disc = new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.07,18),
@@ -387,19 +387,19 @@ function buildAmazonForest() {
   const points = [];
   const rand = (a,b) => { const v = Math.sin(a*127.1+b*311.7)*43758.5453; return v-Math.floor(v); };
   for(let j=0;j<15;j++) for(let i=0;i<24;i++) {
-    if(rand(i,j)>.39)continue;
+    if(rand(i,j)>.55)continue;
     const lat = -15+j*1.35+(rand(i+17,j+4)-.5)*.7;
     const lon = -76+i*1.3+(rand(i+8,j+19)-.5)*.65;
     // Geographic basin envelope: avoids arbitrarily filling the Andes or coast.
     if((lat<-11&&lon<-66)||(lat>1&&lon<-67)||(lat<-10&&lon>-57))continue;
     const[x,z]=mapPoint(lat,lon);
     if(!insideOutline(x,z))continue;
-    points.push({x,z,s:.54+rand(i+33,j+7)*.5,c:rand(i+9,j+38)});
+    points.push({x,z,s:.38+rand(i+33,j+7)*.34,c:rand(i+9,j+38)});
   }
   if(!points.length)return;
   const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.013,.022,.12,5),mat('#735c42'),points.length);
-  const cone=new THREE.InstancedMesh(new THREE.ConeGeometry(.075,.2,5),mat('#ffffff'),points.length);
-  const canopy=new THREE.InstancedMesh(new THREE.SphereGeometry(.055,5,4),mat('#ffffff'),points.length);
+  const cone=new THREE.InstancedMesh(new THREE.ConeGeometry(.06,.16,5),mat('#ffffff'),points.length);
+  const canopy=new THREE.InstancedMesh(new THREE.SphereGeometry(.045,5,4),mat('#ffffff'),points.length);
   const dummy=new THREE.Object3D();
   for(let i=0;i<points.length;i++) {
     const p=points[i],s=p.s;
@@ -495,9 +495,9 @@ mapGroup.add(dots);
 // piece markers: geometrías y materiales compartidos para escalar a 1,064 piezas
 const markerGroup=new THREE.Group();mapGroup.add(markerGroup);
 let markers={}, pieceLabels={};
-const markerStemGeo=new THREE.CylinderGeometry(.028,.048,.2,6);
+const markerStemGeo=new THREE.CylinderGeometry(.028,.048,.26,6);
 const markerOrbGeo=new THREE.SphereGeometry(.095,10,8);
-const markerHaloGeo=new THREE.CircleGeometry(.16,16);
+const markerHaloGeo=new THREE.CircleGeometry(.18,16);
 const markerStemMat=mat('#a66c4c');
 const markerHaloMat=new THREE.MeshBasicMaterial({color:'#fff4c6',transparent:true,opacity:.55,depthWrite:false});
 const markerOrbMats={};
@@ -513,9 +513,9 @@ function buildMarkers(){
   for(const item of data){
     if(item.lat==null||item.lon==null)continue;
     const g=new THREE.Group();
-    const stem=new THREE.Mesh(markerStemGeo,markerStemMat);stem.position.y=.15;g.add(stem);
+    const stem=new THREE.Mesh(markerStemGeo,markerStemMat);stem.position.y=.17;g.add(stem);
     const orb=new THREE.Mesh(markerOrbGeo,markerOrbMat(item.tone||zoneColors[item.zone]||'#a66c4c'));
-    orb.position.y=.3;orb.castShadow=true;g.add(orb);
+    orb.position.y=.36;orb.castShadow=true;g.add(orb);
     const halo=new THREE.Mesh(markerHaloGeo,markerHaloMat);
     halo.rotation.x=-Math.PI/2;halo.position.y=.02;g.add(halo);
     const [x,z]=mapPoint(item.displayLat??item.lat,item.displayLon??item.lon);
@@ -573,7 +573,7 @@ function showArc(item){
 const zoneLabels={},zoneAnchors={},zoneLeaders={};
 // Desplazamiento fijo de cada píldora respecto a su ancla: las separa de los
 // modelos (pirámide, bohío, terrazas) y entre sí en la vista general.
-const zoneLabelOffset={'Mesoamérica':[-84,-52],'Caribe':[72,-46],'Área Intermedia':[92,10],'Andes':[-76,30],'Amazonía':[26,-58]};
+const zoneLabelOffset={'Mesoamérica':[-84,-52],'Caribe':[72,-46],'Área Intermedia':[92,10],'Andes':[-84,18],'Amazonía':[26,-58]};
 for(const z of zones){
   const leader=document.createElement('div');leader.className='zone-leader';labelRoot.appendChild(leader);zoneLeaders[z]=leader;
   const anchor=document.createElement('div');anchor.className='zone-anchor';anchor.style.background=zoneColors[z];labelRoot.appendChild(anchor);zoneAnchors[z]=anchor;
@@ -807,7 +807,7 @@ function mapRealPiece(o){
   if(approx){
     // Dispersión determinista alrededor del centroide: se lee como densidad
     // aproximada por país, no como sitios exactos inventados.
-    const h=hashCode(String(o.id)),ang=(h%628)/100,rad=.35+((h>>4)%65)/100;
+    const h=hashCode(String(o.id)),ang=(h%628)/100,rad=.5+((h>>4)%85)/100;
     displayLat=lat+Math.sin(ang)*rad*.7;displayLon=lon+Math.cos(ang)*rad;
   }
   const collection=o.coleccion_nombre||'';
