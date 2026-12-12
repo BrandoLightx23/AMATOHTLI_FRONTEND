@@ -595,23 +595,23 @@ el.style.left=px+'px';el.style.top=py+'px';anchor.style.left=ax+'px';anchor.styl
 const len=Math.hypot(px-ax,py-ay),ang=Math.atan2(py-ay,px-ax);
 leader.style.width=Math.max(0,len-8)+'px';leader.style.left=ax+'px';leader.style.top=ay+'px';leader.style.transform=`rotate(${ang}rad)`;}
 el.classList.toggle('empty',counts[z]===0);el.classList.toggle('active',activeZone===z&&!overviewMode);}
-const nearEnough=camera.position.distanceTo(controls.target)<10.5;
-const labelCandidates=labelsOn&&!overviewMode&&(selectedId!=null||(nearEnough&&(activeZone!=='all'||activeEpoch!=='all'||filterText.length>0)));
-let labelsShown=0;const shownLabelIds=new Set();
-if(labelCandidates){
-  for(const d of data){
-    if(labelsShown>=40)break;
-    if(d.lat==null||!passesFilters(d))continue;
-    if(selectedId!==d.id&&!(nearEnough&&(activeZone!=='all'||activeEpoch!=='all'||filterText.length>0)))continue;
+// El nombre de una pieza solo se muestra cuando está seleccionada; al
+// filtrar, el mapa muestra únicamente los conteos por región (píldoras de
+// zona), sin saturar de nombres.
+const shownLabelIds=new Set();
+if(labelsOn&&!overviewMode&&selectedId!=null){
+  const d=data.find(x=>x.id===selectedId);
+  if(d&&d.lat!=null&&passesFilters(d)){
     const [x,zpos]=mapPoint(d.displayLat??d.lat,d.displayLon??d.lon),v=new THREE.Vector3(x,.95,zpos);v.project(camera);
-    if(!(v.z<1&&v.z>-1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1))continue;
-    const el=ensurePieceLabel(d);
-    let px=(v.x+1)*w/2,py=(-v.y+1)*h/2;
-    const pw=el.offsetWidth||90,ph=el.offsetHeight||24;
-    for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+4&&Math.abs(py-q.y)<(ph+q.h)/2+3)py=q.y+(ph+q.h)/2+6;}
-    el.style.display='block';el.classList.toggle('active',selectedId===d.id);
-    el.style.left=px+'px';el.style.top=py+'px';
-    shownLabelIds.add(String(d.id));labelsShown++;
+    if(v.z<1&&v.z>-1&&v.x>-1&&v.x<1&&v.y>-1&&v.y<1){
+      const el=ensurePieceLabel(d);
+      let px=(v.x+1)*w/2,py=(-v.y+1)*h/2;
+      const pw=el.offsetWidth||90,ph=el.offsetHeight||24;
+      for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+4&&Math.abs(py-q.y)<(ph+q.h)/2+3)py=q.y+(ph+q.h)/2+6;}
+      el.style.display='block';el.classList.add('active');
+      el.style.left=px+'px';el.style.top=py+'px';
+      shownLabelIds.add(String(d.id));
+    }
   }
 }
 for(const [id,el] of Object.entries(pieceLabels))if(!shownLabelIds.has(id))el.style.display='none';
