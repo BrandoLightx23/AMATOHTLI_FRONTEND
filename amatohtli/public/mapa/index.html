@@ -16,7 +16,7 @@
   <div id="scene-wrap"><canvas id="mapCanvas"></canvas><div id="world-labels"></div><div class="map-stamp" id="mapStamp" title="Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.">
     <div class="stamp-heading"><span class="stamp-star">✳</span><span data-i18n="mapStamp">CARTOGRAFÍA · NATURAL EARTH</span><a class="stamp-link" href="https://www.naturalearthdata.com/downloads/" target="_blank" rel="noopener noreferrer" aria-label="Natural Earth, datos cartográficos">↗</a></div>
     <span class="stamp-source" data-i18n="mapScale">1:10m Américas · 1:50m mundo · Equal Earth</span>
-    <div class="stamp-key"><span><i class="key-swatch focus"></i><span data-i18n="focusKey">AMÉRICA EN FOCO</span></span><span><i class="key-swatch muted"></i><span data-i18n="mutedKey">MUNDO ATENUADO</span></span></div>
+    <div class="stamp-key"><span><i class="key-swatch focus"></i><span data-i18n="focusKey">AMÉRICA EN FOCO</span></span><span><i class="key-swatch muted"></i><span data-i18n="mutedKey">MUNDO ATENUADO</span></span><span class="north-mark" title="Norte">↑ N</span></div>
     <small class="stamp-note" data-i18n="culturalApprox">Zonas culturales aproximadas y variables · relieve ilustrativo</small>
     <small class="stamp-compact" data-i18n="stampCompact">Zonas aprox. · límites variables</small>
   </div><div id="arc-label" class="arc-label"></div></div>
@@ -36,7 +36,6 @@
     <div class="panel-foot"><span class="foot-dot"></span><span data-i18n="sampleNote">Muestra curada · 15 de 1,064 piezas</span></div>
   </aside>
   <button class="panel-reveal" id="revealPanel">☷ <span data-i18n="explore">Explorar</span></button>
-  <main class="hero-copy" id="heroCopy"><div class="hero-kicker"><span class="kicker-line"></span><span data-i18n="topline">AMÉRICA · ARTE PRECOLOMBINO</span></div><h1>Amatohtli</h1><p data-i18n="heroDesc">Un atlas vivo para seguir las huellas<br class="desktop-only"> del arte y sus viajes.</p><button class="start-btn" id="startBtn"><span data-i18n="start">Empezar a explorar</span><span>↗</span></button><div class="hero-meta"><span>01 — 15</span><span class="meta-line"></span><span data-i18n="curatedSample">MUESTRA CURADA</span></div></main>
   <div class="overview-card" id="overviewCard"><div class="overview-card-head"><div><span class="eyebrow" data-i18n="atlasOverview">EL ATLAS</span><h3 data-i18n="catalog">Un catálogo en movimiento</h3></div><button id="closeOverview" aria-label="Cerrar">×</button></div><p data-i18n="overviewBlurb">1,064 piezas · 7 colecciones participantes</p><div class="collection-stats" id="collectionStats"></div><div class="overview-foot"><span>15</span><span data-i18n="demoMapNote">piezas visibles en esta experiencia de muestra</span></div></div>
   <section class="detail-panel" id="detailPanel"><button class="detail-close" id="detailClose" aria-label="Cerrar ficha">×</button><div class="detail-scroll" id="detailContent"></div></section>
   <div class="map-hint" id="mapHint"><span class="hint-icon">↔</span><span data-i18n="dragHint">Arrastra para explorar</span><span class="hint-divider"></span><span data-i18n="zoomHint">Desliza para acercar</span></div>
@@ -45,16 +44,12 @@
   <div class="toast" id="toast"></div>
 </div>
 <script>
+  // Sin pantalla inicial: el mapa abre directo en la vista de exploración.
+  // La carga sigue diferida un instante para no bloquear el primer pintado.
   (() => {
-    let ready = false, pending;
-    const loadMap = () => pending || (pending = import('./app.js').then(() => { ready = true; }));
-    const start = document.getElementById('startBtn');
-    start.addEventListener('click', () => { if (!ready) loadMap().then(() => start.click()); }, { once: true });
-    window.addEventListener('load', () => {
-      const warm = () => { if (!ready) loadMap(); };
-      if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 1600 });
-      else setTimeout(warm, 500);
-    }, { once: true });
+    const loadMap = () => import('./app.js');
+    if ('requestIdleCallback' in window) requestIdleCallback(loadMap, { timeout: 700 });
+    else setTimeout(loadMap, 60);
   })();
 </script>
 </body>
