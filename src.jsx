@@ -554,14 +554,14 @@ function App() {
           </div>
         </section>
 
-        <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef} style={{ padding: 0 }}>
+        <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef} style={{ padding: 0, display: "block" }}>
           {active === "mapa" && (
             <iframe
               key={lang}
               title={t("nav.map")}
-              src={`/mapa/index.html?lang=${lang}`}
+              src={`/mapa/index.html?lang=${lang}&embed=1`}
               loading="lazy"
-              style={{ display: "block", width: "100%", height: "calc(100dvh - 88px)", minHeight: "560px", border: 0 }}
+              style={{ display: "block", width: "100%", height: "calc(100dvh - var(--header-height) - env(safe-area-inset-top))", border: 0 }}
             />
           )}
         </section>
@@ -679,7 +679,7 @@ function App() {
           </Suspense>}
         </section>
       </main>
-      <footer>
+      <footer hidden={active === "mapa"}>
         <a className="brand" href="#inicio">
           <Mark small />
           <span>AMATOHTLI<small>{t("brand.footerTag")}</small></span>

@@ -34,3 +34,19 @@
   .stamp-source{font-size:7.5px}
   .map-stamp .stamp-compact{font-size:7px}
 }
+
+/* Modo embebido (iframe en la sección Mapa de AMATOHTLI): sin topbar propia;
+   el encabezado y el selector de idioma los pone la app anfitriona, y los
+   paneles suben al espacio que la topbar dejaba libre. */
+html.embedded .topbar{display:none}
+html.embedded .explore-panel,html.embedded .detail-panel{top:18px}
+html.embedded .panel-reveal{top:19px}
+html.embedded .map-stamp{top:14px}
+html.embedded .overview-card{top:20px}
+html.embedded .toast{top:16px}
+@media(max-width:760px){
+  /* En móvil explorar/ficha son hojas inferiores: no llevan top. */
+  html.embedded .explore-panel,html.embedded .detail-panel{top:auto}
+  html.embedded .map-stamp{top:12px}
+  html.embedded .overview-card{top:14px}
+}
