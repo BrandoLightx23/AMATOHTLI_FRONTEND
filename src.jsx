@@ -208,6 +208,7 @@ function App() {
     [zoomOpen, setZoomOpen] = useState(false);
   // Ficha abierta desde el mapa: nota de ubicación (aproximada / sin ubicación).
   const [mapNote, setMapNote] = useState(null);
+  const [mapFrameReady, setMapFrameReady] = useState(false);
   const mapFrameRef = useRef(null);
   const pendingMapPiece = useRef(null);
   const Relief = useMemo(createRelief, [mapAttempt]);
@@ -375,7 +376,13 @@ function App() {
       if (e.origin !== window.location.origin) return;
       if (!mapFrameRef.current || e.source !== mapFrameRef.current.contentWindow) return;
       const data = e.data;
-      if (!data || data.type !== "amatohtli:open-piece" || data.id == null) return;
+      if (!data) return;
+      if (data.type === "amatohtli:map-ready") { setMapFrameReady(true); return; }
+      if (data.type === "amatohtli:select-piece-ok") {
+        setMapPieceId((cur) => (String(cur) === String(data.id) ? null : cur));
+        return;
+      }
+      if (data.type !== "amatohtli:open-piece" || data.id == null) return;
       const request = { id: String(data.id), approx: data.approx, noLocation: data.noLocation };
       if (byId[request.id]) openFromMap(request);
       else if (catalogStatus === "loading") pendingMapPiece.current = request;
@@ -384,6 +391,16 @@ function App() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [byId, catalogStatus]);
+  useEffect(() => { setMapFrameReady(false); }, [lang]);
+  useEffect(() => { if (active !== "mapa") setMapFrameReady(false); }, [active]);
+  useEffect(() => {
+    if (active === "mapa" && mapPieceId && mapFrameReady) {
+      mapFrameRef.current?.contentWindow?.postMessage(
+        { type: "amatohtli:select-piece", id: String(mapPieceId) },
+        window.location.origin,
+      );
+    }
+  }, [active, mapPieceId, mapFrameReady, lang]);
   const reset = () => { setQuery(""); setCollectionId(null); setCulture(ALL); setMaterial(ALL); setRegion(ALL); setOnlySaved(false); };
   const countLabel = (n) => t(n === 1 ? "home.countOne" : "home.countMany", { n });
 

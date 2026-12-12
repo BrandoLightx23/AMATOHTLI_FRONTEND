@@ -40,6 +40,11 @@ window.addEventListener('message',e=>{
   }else if(msg.type==='amatohtli:open-piece-failed'&&pendingParentOpen&&String(msg.id)===String(pendingParentOpen.id)){
     clearTimeout(pendingParentOpen.timer);const d=pendingParentOpen.piece;pendingParentOpen=null;
     if(selectedId===d.id)openOwnDetail(d);
+  }else if(msg.type==='amatohtli:select-piece'&&msg.id!=null){
+    // «Ver territorio» desde Colección: acuse inmediato y selección en el
+    // mapa (se encola si los datos reales aún no llegan).
+    window.parent.postMessage({type:'amatohtli:select-piece-ok',id:String(msg.id)},location.origin);
+    selectPieceFromParent(msg.id);
   }else if(msg.type==='amatohtli:piece-closed'){
     const canvas=$('#mapCanvas');if(canvas){canvas.tabIndex=-1;canvas.focus({preventScroll:true});}
   }
@@ -696,26 +701,50 @@ function detailHtml(d){
   return `<div class="detail-eyebrow">${esc((d.zone?zoneName(d.zone):(d.origin||'')).toUpperCase())}</div><div class="detail-culture">${esc(d.culture)}</div><h2 class="detail-title">${esc(d.title)}</h2><div class="artifact-image${d.image?' real':''}">${d.image?`<img src="${esc(d.image)}" alt="${esc(d.title)}">`:artSvg(d)}</div><div class="detail-origin">${t('origin')}: ${esc(d.origin||t('notRecorded'))}</div>${d.approx?`<p class="detail-note">${t('approxLocation')}</p>`:''}${d.lat==null?`<p class="detail-note">${t('noLocation')}</p>`:''}<div class="detail-grid"><div class="detail-item"><span>${t('date')}</span><strong>${esc(d.date||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('materialLabel')}</span><strong>${esc(d.material||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('dimensions')}</span><strong>${esc(d.dimensions||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('collection')}</span><strong>${esc(d.collection||t('notRecorded'))}</strong></div>${d.inventory?`<div class="detail-item"><span>${t('inventory')}</span><strong>${esc(d.inventory)}</strong></div>`:''}</div>${d.desc?`<p class="detail-desc">${esc(d.desc.slice(0,420))}${d.desc.length>420?'…':''}</p>`:''}<div class="museum-box"><div class="museum-icon">⌂</div><div><span>${t('currentMuseum')}</span><strong>${esc(d.museum)}</strong><div class="museum-city">${esc(d.city)}</div></div></div><p class="detail-note">${t('provenance')}</p><div class="detail-actions"><a class="museum-link" href="${esc(museumHref)}" target="_blank" rel="noreferrer">${t('museumLink')} ↗</a><a class="commons-link" href="${esc(commonsHref)}" target="_blank" rel="noreferrer">${t('commonsLink')} ↗</a></div>`;
 }
 
-function selectPiece(id){
+function selectPiece(id,opts={}){
   const d=data.find(x=>String(x.id)===String(id));if(!d)return;
   selectedId=d.id;
   if(d.zone){activeZone=d.zone;$('#zoneSelect').value=d.zone;}
+  else{activeZone='all';$('#zoneSelect').value='all';}
   overviewMode=false;$('#overviewCard').classList.remove('open');
-  if(embedded&&usingRealData){
+  if(opts.openDetail!==false&&embedded&&usingRealData){
     $('#detailPanel').classList.remove('open');
     if(pendingParentOpen)clearTimeout(pendingParentOpen.timer);
     pendingParentOpen={id:d.id,piece:d,timer:setTimeout(()=>{pendingParentOpen=null;if(selectedId===d.id)openOwnDetail(d);},2500)};
     window.parent.postMessage({type:'amatohtli:open-piece',id:String(d.id),approx:!!d.approx,noLocation:d.lat==null},location.origin);
-  }else openOwnDetail(d);
+  }else if(opts.openDetail!==false)openOwnDetail(d);
   $('#explorePanel').classList.remove('mobile-open');
   populateList();
   if(d.lat!=null&&d.lon!=null){
     showArc(d);
     const [x,z]=mapPoint(d.displayLat??d.lat,d.displayLon??d.lon);flyTo(x,z,9.8,2.1);
-  }else{removeArc();toast(t('noLocation'));}
+  }else{
+    removeArc();toast(t('noLocation'));
+    if(d.zone){const [zx,zz]=mapPoint(...zoneCoords[d.zone]);flyTo(zx,zz,12,1.6);}
+  }
   updateLabels();
 }
 
+// Selección pedida por el front («Ver territorio»): limpia los filtros que
+// ocultarían la pieza y la selecciona sin reabrir la ficha del padre.
+let pendingSelectId=null;
+function selectPieceFromParent(id,force=false){
+  const d=data.find(x=>String(x.id)===String(id));
+  if(!d){
+    if(!force&&!usingRealData&&apiBase){pendingSelectId=id;return;}
+    pendingSelectId=null;toast(t('noResults'));return;
+  }
+  pendingSelectId=null;
+  filterText='';$('#searchInput').value='';
+  activeEpoch='all';$('#epochSelect').value='all';
+  filterMaterial='all';$('#materialSelect').value='all';
+  filterCollection='all';$('#collectionSelect').value='all';
+  activeZone='all';
+  overviewMode=false;$('#overviewCard').classList.remove('open');
+  selectPiece(d.id,{openDetail:false});
+  const card=document.querySelector('.piece-card[data-id="'+CSS.escape(String(d.id))+'"]');
+  if(card)card.scrollIntoView({block:'nearest'});
+}
 function closeDetail(){selectedId=null;if(pendingParentOpen){clearTimeout(pendingParentOpen.timer);pendingParentOpen=null;}$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
 function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía'&&counts['Amazonía']===0)toast(t('emptyAmazon'));updateLabels()}
 function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?46:28,1.5);updateLabels()}
@@ -841,11 +870,13 @@ async function loadRealData(){
     const on=$('#overviewNote');if(on){on.removeAttribute('data-i18n');on.textContent=lang==='en'?'objects located on the map':'piezas con ubicación en el mapa';}
     if(selectedId){const sel=data.find(d=>String(d.id)===String(selectedId));if(sel)$('#detailContent').innerHTML=detailHtml(sel);}
     updateLabels();
+    if(pendingSelectId!=null)selectPieceFromParent(pendingSelectId);
   }catch(err){
     if(seq!==dataLoadSeq)return;
     // Respaldo honesto: muestra curada de 15 piezas, nunca un mapa vacío.
     if(!usingRealData){data=sampleData;buildMarkers();refreshZoneLabels();populateSelects();collectionStats();populateList();}
     updatePanelFoot();toast(t('fallbackNote'));updateLabels();
+    if(pendingSelectId!=null)selectPieceFromParent(pendingSelectId,true);
   }
 }
 buildMarkers();refreshZoneLabels();
@@ -856,6 +887,7 @@ for(const [z,o] of Object.entries(zoneMeshes)){const active=activeZone===z&&!ove
 if(arcItem&&arcDot&&arcCurve){arcDot.position.copy(arcCurve.getPoint((now%2800)/2800));if(arcLine)arcLine.material.dashOffset=-(now/850)%1}
 updateLabels();renderer.render(scene,camera);}
 requestAnimationFrame(animate);
+if(embedded)window.parent.postMessage({type:'amatohtli:map-ready'},location.origin);
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<=760?49:40;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.4:1.6));updateLabels()},100)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
 // keyboard convenience
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.key==='Escape'){closeDetail();$('#overviewCard').classList.remove('open')}});
