@@ -62,3 +62,40 @@ html.embedded .toast{top:16px}
 .artifact-image.real:after{content:none}
 .detail-desc{font-size:10px;color:#77786e;line-height:1.55;margin:0 0 14px}
 .list-cap{padding:10px 8px;color:#969287;font-size:10px;text-align:center}
+
+/* Contenedores a la escala del front: panel Explorar y ficha de respaldo
+   más anchos, tarjetas con miniatura y texto que respiran (antes 324/360px
+   con títulos truncados a una línea). La ficha principal al ir embebido es
+   el contenedor de objeto de Colección; esta es el respaldo autónomo. */
+.explore-panel{width:min(408px,calc(100vw - 46px));padding:26px 24px 16px}
+.panel-head h2{font-size:28px}
+.searchbox{height:45px}
+.searchbox input{font-size:12.5px}
+.overview-link{font-size:12px;padding:12px 13px}
+.filter-row label>span,.collection-row label>span{font-size:9px}
+.filter-row select,.collection-row select{height:40px;font-size:11.5px;padding:0 10px}
+.results-line{font-size:11px}
+.results-line b{font-size:13px}
+.piece-card{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:11px 9px;min-height:94px;border-radius:14px}
+.thumb{width:84px;height:72px;border-radius:11px}
+.card-title{font-size:15px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-bottom:6px}
+.card-meta{font-size:10.5px;line-height:1.55;white-space:normal}
+.panel-foot{font-size:10px}
+.overview-card{width:min(320px,calc(100vw - 54px));padding:20px 21px}
+.detail-panel{width:min(440px,calc(100vw - 46px))}
+.detail-scroll{padding:26px 25px 22px}
+.detail-title{font-size:32px}
+.artifact-image{height:238px}
+.detail-item strong{font-size:12px}
+.detail-note,.detail-desc{font-size:10.5px}
+@media(max-width:760px){
+  .explore-panel{width:auto;height:min(80vh,720px);padding:20px 19px max(14px,env(safe-area-inset-bottom))}
+  .panel-head h2{font-size:25px}
+  .piece-card{grid-template-columns:76px minmax(0,1fr)}
+  .thumb{width:76px;height:66px}
+  .detail-panel{width:100%;height:min(86vh,780px)}
+  .detail-scroll{padding:26px 21px max(22px,env(safe-area-inset-bottom))}
+  .detail-title{font-size:29px}
+  .artifact-image{height:220px}
+  .overview-card{width:min(320px,calc(100vw - 24px))}
+}

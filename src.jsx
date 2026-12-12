@@ -206,6 +206,10 @@ function App() {
     [mapAttempt, setMapAttempt] = useState(0),
     [toast, setToast] = useState(""),
     [zoomOpen, setZoomOpen] = useState(false);
+  // Ficha abierta desde el mapa: nota de ubicación (aproximada / sin ubicación).
+  const [mapNote, setMapNote] = useState(null);
+  const mapFrameRef = useRef(null);
+  const pendingMapPiece = useRef(null);
   const Relief = useMemo(createRelief, [mapAttempt]);
   const failMap = useCallback(() => { setMapError(true); setMapMode("2d"); }, []);
 
@@ -323,6 +327,7 @@ function App() {
       document.body.style.overflow = "";
       document.querySelectorAll("header,main,footer").forEach((e) => (e.inert = false));
       document.removeEventListener("keydown", handler);
+      mapFrameRef.current?.contentWindow?.postMessage({ type: "amatohtli:piece-closed" }, window.location.origin);
       lastFocus.current?.focus?.();
     };
   }, [!!selected]);
@@ -350,6 +355,35 @@ function App() {
       return on ? [...v, id] : v.filter((x) => x !== id);
     });
   }, [t]);
+  // El mapa embebido pide abrir la ficha del front (el contenedor de objeto
+  // de Colección) por id; si el catálogo aún carga, la petición se encola.
+  useEffect(() => {
+    const reply = (type, id) =>
+      mapFrameRef.current?.contentWindow?.postMessage({ type, id }, window.location.origin);
+    const openFromMap = ({ id, approx, noLocation }) => {
+      setMapNote({ id, approx: !!approx, noLocation: !!noLocation });
+      setZoomOpen(false);
+      setSelectedId(id);
+      reply("amatohtli:open-piece-ok", id);
+    };
+    if (pendingMapPiece.current) {
+      const pending = pendingMapPiece.current;
+      if (byId[pending.id]) { pendingMapPiece.current = null; openFromMap(pending); }
+      else if (catalogStatus !== "loading") { pendingMapPiece.current = null; reply("amatohtli:open-piece-failed", pending.id); }
+    }
+    const onMessage = (e) => {
+      if (e.origin !== window.location.origin) return;
+      if (!mapFrameRef.current || e.source !== mapFrameRef.current.contentWindow) return;
+      const data = e.data;
+      if (!data || data.type !== "amatohtli:open-piece" || data.id == null) return;
+      const request = { id: String(data.id), approx: data.approx, noLocation: data.noLocation };
+      if (byId[request.id]) openFromMap(request);
+      else if (catalogStatus === "loading") pendingMapPiece.current = request;
+      else reply("amatohtli:open-piece-failed", request.id);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [byId, catalogStatus]);
   const reset = () => { setQuery(""); setCollectionId(null); setCulture(ALL); setMaterial(ALL); setRegion(ALL); setOnlySaved(false); };
   const countLabel = (n) => t(n === 1 ? "home.countOne" : "home.countMany", { n });
 
@@ -557,6 +591,7 @@ function App() {
         <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef} style={{ padding: 0, display: "block" }}>
           {active === "mapa" && (
             <iframe
+              ref={mapFrameRef}
               key={lang}
               title={t("nav.map")}
               src={`/mapa/index.html?lang=${lang}&embed=1&api=${encodeURIComponent(apiBase)}`}
@@ -727,6 +762,9 @@ function App() {
               </dl>
               {selected.museumUrl && <a href={selected.museumUrl} target="_blank" rel="noreferrer">{t("modal.source")} <ArrowUpRight size={14} /></a>}
               <div className="provenance-alert"><Info size={17} /><p>{t("modal.alert")}</p></div>
+              {mapNote && selected.id === mapNote.id && (mapNote.approx || mapNote.noLocation) && (
+                <div className="provenance-alert"><Info size={17} /><p>{t(mapNote.approx ? "modal.mapApprox" : "modal.mapNoLocation")}</p></div>
+              )}
               <div className="modal-actions">
                 <button className="button terracotta" aria-pressed={saved.includes(selected.id)} onClick={() => toggleSaved(selected.id)}>
                   <Bookmark size={16} fill={saved.includes(selected.id) ? "currentColor" : "none"} />

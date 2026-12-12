@@ -26,6 +26,24 @@ let usingRealData=false, dataStats=null, filterMaterial='all', filterCollection=
 let collections=[['Museum Rietberg',681],['Metropolitan Museum of Art',255],['Cleveland · Maya',47],['LACMA',33],['Cleveland · Metalurgia',27],['Birmingham Museum of Art',12],['Bernisches Historisches Museum',9]];
 const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',samplePieces:'piezas de muestra',clear:'Limpiar',sampleNote:'Muestra curada · 15 de 1,064 piezas',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',overviewBlurb:'1,064 piezas · 7 colecciones participantes',demoMapNote:'piezas visibles en esta experiencia de muestra',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta muestra',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',illustrative:'IMAGEN ILUSTRATIVA',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta muestra',epoch:'ÉPOCA',allEpochs:'Todas las épocas',epochOrigins:'Orígenes · antes de 100 d.C.',epochUndated:'Sin fecha confirmada',epochNote:'Los intervalos son una guía de navegación, no periodos históricos universales.',pieces:'piezas',loadingPieces:'Cargando piezas del museo…',fallbackNote:'Sin conexión con el catálogo · muestra curada de 15 piezas',locatedNote:'{located} de {total} piezas con ubicación en el mapa · {approx} aproximadas por país',approxLocation:'Ubicación aproximada: centroide del país de origen, no el sitio exacto.',noLocation:'Esta pieza no tiene ubicación registrada; se muestra solo en la lista.',inventory:'INVENTARIO',showingCap:'Mostrando {shown} de {total} · afina los filtros para ver el resto'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',samplePieces:'sample pieces',clear:'Clear',sampleNote:'Curated sample · 15 of 1,064 pieces',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',overviewBlurb:'1,064 objects · 7 participating collections',demoMapNote:'objects visible in this sample experience',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this sample',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',illustrative:'ILLUSTRATIVE IMAGE',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this sample',epoch:'EPOCH',allEpochs:'All epochs',epochOrigins:'Origins · before 100 CE',epochUndated:'No confirmed date',epochNote:'The intervals are navigation aids, not universal historical periods.',pieces:'objects',loadingPieces:'Loading museum objects…',fallbackNote:'Catalogue unreachable · curated sample of 15 objects',locatedNote:'{located} of {total} objects located on the map · {approx} approximate by country',approxLocation:'Approximate location: origin-country centroid, not the exact site.',noLocation:'This object has no recorded location; it appears in the list only.',inventory:'INVENTORY',showingCap:'Showing {shown} of {total} · refine filters to see the rest'}};
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es', selectedId=null, activeZone='all', activeEpoch='all', labelsOn=true, overviewMode=false, autoRotate=false, filterText='';
+// Embebido en el front: la ficha la abre el contenedor de objeto de Colección
+// (postMessage al padre con el id); la ficha propia queda como respaldo si el
+// padre no puede abrirla (catálogo caído, id desconocido) o en modo autónomo.
+const embedded=new URLSearchParams(location.search).has('embed')||window.self!==window.top;
+let pendingParentOpen=null;
+function openOwnDetail(d){$('#detailContent').innerHTML=detailHtml(d);$('#detailPanel').classList.add('open');}
+window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==window.parent)return;
+  const msg=e.data;if(!msg)return;
+  if(msg.type==='amatohtli:open-piece-ok'&&pendingParentOpen&&String(msg.id)===String(pendingParentOpen.id)){
+    clearTimeout(pendingParentOpen.timer);pendingParentOpen=null;
+  }else if(msg.type==='amatohtli:open-piece-failed'&&pendingParentOpen&&String(msg.id)===String(pendingParentOpen.id)){
+    clearTimeout(pendingParentOpen.timer);const d=pendingParentOpen.piece;pendingParentOpen=null;
+    if(selectedId===d.id)openOwnDetail(d);
+  }else if(msg.type==='amatohtli:piece-closed'){
+    const canvas=$('#mapCanvas');if(canvas){canvas.tabIndex=-1;canvas.focus({preventScroll:true});}
+  }
+});
 const t=k=>i18n[lang][k]||k;
 const zoneName=z=>lang==='en'?({'Mesoamérica':'Mesoamerica','Caribe':'Caribbean','Área Intermedia':'Intermediate Area','Amazonía':'Amazonia'}[z]||z):z;
 const $=s=>document.querySelector(s);
@@ -683,7 +701,12 @@ function selectPiece(id){
   selectedId=d.id;
   if(d.zone){activeZone=d.zone;$('#zoneSelect').value=d.zone;}
   overviewMode=false;$('#overviewCard').classList.remove('open');
-  $('#detailContent').innerHTML=detailHtml(d);$('#detailPanel').classList.add('open');
+  if(embedded&&usingRealData){
+    $('#detailPanel').classList.remove('open');
+    if(pendingParentOpen)clearTimeout(pendingParentOpen.timer);
+    pendingParentOpen={id:d.id,piece:d,timer:setTimeout(()=>{pendingParentOpen=null;if(selectedId===d.id)openOwnDetail(d);},2500)};
+    window.parent.postMessage({type:'amatohtli:open-piece',id:String(d.id),approx:!!d.approx,noLocation:d.lat==null},location.origin);
+  }else openOwnDetail(d);
   $('#explorePanel').classList.remove('mobile-open');
   populateList();
   if(d.lat!=null&&d.lon!=null){
@@ -693,7 +716,7 @@ function selectPiece(id){
   updateLabels();
 }
 
-function closeDetail(){selectedId=null;$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
+function closeDetail(){selectedId=null;if(pendingParentOpen){clearTimeout(pendingParentOpen.timer);pendingParentOpen=null;}$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
 function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía'&&counts['Amazonía']===0)toast(t('emptyAmazon'));updateLabels()}
 function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?46:28,1.5);updateLabels()}
 let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=(innerWidth<=760?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
