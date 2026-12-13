@@ -16,7 +16,7 @@
 // Natural Earth admin-0 simplificados), compartidos como archivos
 // estáticos en publicDir.
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { X, Info, ChevronDown } from "lucide-react";
+import { X, Info, ChevronDown, Maximize, Minimize } from "lucide-react";
 import "./map2d.css";
 
 const DEG = Math.PI / 180;
@@ -238,6 +238,21 @@ const FIT_BBOX = (() => {
 const EPOCHS = ["all", "origins", "first", "second", "third", "fourth", "undated"];
 const ALL = "all";
 
+// Pantalla compacta: teléfono en vertical (≤760px, mismo corte que el
+// 3D) o en horizontal con poco alto (el ancho supera 760px al rotar,
+// así que el corte por ancho solo no basta para que se vea legible).
+const COMPACT_QUERY = "(max-width: 760px), (orientation: landscape) and (max-height: 500px)";
+// Claves compartidas con el mapa 3D (amatohtli/public/mapa/app.js):
+// ocultar panel/sello en un modo se recuerda en el otro.
+const PANEL_KEY = "amatohtli-map-panel";
+const STAMP_KEY = "amatohtli-map-stamp";
+function storedBool(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v == null ? fallback : v === "1";
+  } catch { return fallback; }
+}
+
 export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCatalog, externalPieceId, onExternalConsumed }) {
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
@@ -256,12 +271,66 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   // no tapar el mapa (mismo corte móvil que el panel del 3D: 760px).
   const [legendOpen, setLegendOpen] = useState(
     () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
-  // Panel Explorar, como en el 3D: abierto en escritorio (ocultable con
-  // ‹ y recuperable con la píldora). En teléfono va debajo del mapa en
-  // flujo normal y siempre visible; este estado solo manda en escritorio
-  // (el CSS móvil anula .collapsed).
-  const [panelOpen, setPanelOpen] = useState(
-    () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
+  // Panel Explorar, como en el 3D: abierto por defecto y ocultable en
+  // ambos tamaños (‹/× y píldora «Explorar» para recuperarlo). En
+  // teléfono va debajo del mapa; al ocultarlo el mapa toma todo el
+  // alto de la sección. La elección se recuerda y se comparte con el
+  // modo 3D (misma clave en localStorage; el evento storage sincroniza
+  // el iframe y esta app sin recargar).
+  const [panelOpen, setPanelOpenState] = useState(() => storedBool(PANEL_KEY, true));
+  const setPanelOpen = useCallback((open) => {
+    setPanelOpenState(open);
+    try { localStorage.setItem(PANEL_KEY, open ? "1" : "0"); } catch { /* sin storage */ }
+  }, []);
+  // Sello cartográfico: expandido en escritorio, colapsado a un icono
+  // ⓘ en pantalla chica (en la franja móvil tapaba el diorama/mapa).
+  // Elección recordada y compartida con el 3D, igual que el panel.
+  const [stampOpen, setStampOpenState] = useState(() =>
+    storedBool(STAMP_KEY, typeof window === "undefined" || !window.matchMedia(COMPACT_QUERY).matches));
+  const setStampOpen = useCallback((open) => {
+    setStampOpenState(open);
+    try { localStorage.setItem(STAMP_KEY, open ? "1" : "0"); } catch { /* sin storage */ }
+  }, []);
+  // Pantalla completa tipo video: Fullscreen API sobre todo el
+  // componente (mapa + panel ocultable dentro); si el navegador la
+  // deniega, pseudo-pantalla completa con CSS fijo a la ventana.
+  const rootRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
+  const exitFullscreen = useCallback(() => {
+    setPseudoFullscreen(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, []);
+  const toggleFullscreen = useCallback(async () => {
+    if (document.fullscreenElement || pseudoFullscreen) { exitFullscreen(); return; }
+    const el = rootRef.current;
+    if (el?.requestFullscreen) {
+      try { await el.requestFullscreen({ navigationUI: "hide" }); return; }
+      catch { /* denegada: cae a pseudo-pantalla completa */ }
+    }
+    setPseudoFullscreen(true);
+  }, [pseudoFullscreen, exitFullscreen]);
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+  useEffect(() => {
+    if (!pseudoFullscreen) return;
+    const onKey = (e) => { if (e.key === "Escape") setPseudoFullscreen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pseudoFullscreen]);
+  // Sincronía con el modo 3D (iframe, mismo origen): si allá se oculta
+  // el panel o el sello, aquí se refleja al alternar sin recargar.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === PANEL_KEY && e.newValue != null) setPanelOpenState(e.newValue === "1");
+      if (e.key === STAMP_KEY && e.newValue != null) setStampOpenState(e.newValue === "1");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const searchRef = useRef(null);
   const pointers = useRef(new Map());
   // Hasta que el visitante mueve el mapa, la vista general se reajusta
@@ -397,13 +466,14 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   // sello, la leyenda y la pista. La barra de alternancia 2D/3D ya está
   // fuera de esta área (la sección es flex y el mapa ocupa el resto).
   const viewCenter = useCallback((w, h) => {
-    if (w > 760 && panelOpen) {
+    const compact = typeof window !== "undefined" && window.matchMedia(COMPACT_QUERY).matches;
+    if (!compact && panelOpen) {
       const left = 23 + Math.min(408, w - 46) + 20;
       const right = w - 24, top = 10, bottom = h - 14;
       return { cx: (left + right) / 2, cy: (top + bottom) / 2, availW: right - left, availH: bottom - top };
     }
-    if (w <= 760) {
-      const top = 8, bottom = h - 8; // franja del mapa; filtros debajo
+    if (compact) {
+      const top = 8, bottom = h - 8; // franja del mapa; filtros debajo o a la derecha
       return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 16, availH: bottom - top };
     }
     const top = 10, bottom = h - 14;
@@ -470,8 +540,13 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     setSelectedId(d.id);
     if (center && d.displayLat != null) centerOn(d.displayLat, d.displayLon);
     else if (center && d.zone) centerOn(...ZONE_COORDS[d.zone], 1.25);
-    if (open) onOpenPiece(d.id, { approx: d.approx, noLocation: d.lat == null });
-  }, [centerOn, onOpenPiece]);
+    if (open) {
+      // La ficha es el modal del front, fuera de este componente: en
+      // pantalla completa no se vería, así que se sale antes de abrirla.
+      exitFullscreen();
+      onOpenPiece(d.id, { approx: d.approx, noLocation: d.lat == null });
+    }
+  }, [centerOn, onOpenPiece, exitFullscreen]);
 
   // Elegir país desde la leyenda o tocándolo en el mapa: filtra la lista
   // (compone con los demás filtros) y acerca la vista a su territorio.
@@ -687,8 +762,18 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const selectedPos = selected?.displayLat != null ? toScreen(selected.displayLat, selected.displayLon) : null;
   const museumPos = selected?.museum ? toScreen(selected.museum.lat, selected.museum.lon) : null;
 
+  const fullscreenOn = isFullscreen || pseudoFullscreen;
+  // Etiquetas de pieza/museo dentro del lienzo, sin cortarse en bordes.
+  const clampLabel = (pos) => pos && size.w
+    ? [Math.min(Math.max(pos[0], 70), Math.max(70, size.w - 70)),
+       Math.min(Math.max(pos[1], 34), Math.max(34, size.h - 10))]
+    : pos;
+  const selectedLabelPos = clampLabel(selectedPos);
+  const museumLabelPos = clampLabel(museumPos);
+
   return (
-    <div className="map2d">
+    <div ref={rootRef}
+      className={"map2d" + (panelOpen ? "" : " panel-hidden") + (stampOpen ? "" : " stamp-hidden") + (pseudoFullscreen ? " map2d-pseudo-fs" : "")}>
       <div className="map-visual map2d-visual" ref={wrapRef}>
         <canvas ref={canvasRef} className="map2d-canvas" tabIndex={0} role="application"
           aria-label={t("map2d.canvasAria")}
@@ -696,22 +781,29 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
           onWheel={(e) => { const r = wrapRef.current.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top); }}
           onKeyDown={onKeyDown} />
-        <div className="map2d-stamp" title={t("map2d.stampTooltip")}>
-          <div className="map2d-stamp-heading"><span className="map2d-stamp-star">✳</span><span>{t("map2d.stamp")}</span>
-            <a className="map2d-stamp-link" href="https://www.naturalearthdata.com/downloads/" target="_blank" rel="noopener noreferrer" aria-label="Natural Earth">↗</a></div>
-          <span className="map2d-stamp-source">{t("map2d.stampScale")}</span>
-          <div className="map2d-stamp-key">
-            <span><i className="key focus" />{t("map2d.focusKey")}</span>
-            <span><i className="key muted" />{t("map2d.mutedKey")}</span>
-            <span className="map2d-north" title="Norte">↑ N</span>
+        {stampOpen ? (
+          <div className="map2d-stamp" title={t("map2d.stampTooltip")}>
+            <div className="map2d-stamp-heading"><span className="map2d-stamp-star">✳</span><span>{t("map2d.stamp")}</span>
+              <a className="map2d-stamp-link" href="https://www.naturalearthdata.com/downloads/" target="_blank" rel="noopener noreferrer" aria-label="Natural Earth">↗</a>
+              <button className="map2d-stamp-hide" aria-label={t("map2d.hideStamp")} aria-expanded={true}
+                onClick={() => setStampOpen(false)}>×</button></div>
+            <span className="map2d-stamp-source">{t("map2d.stampScale")}</span>
+            <div className="map2d-stamp-key">
+              <span><i className="key focus" />{t("map2d.focusKey")}</span>
+              <span><i className="key muted" />{t("map2d.mutedKey")}</span>
+              <span className="map2d-north" title="Norte">↑ N</span>
+            </div>
+            <small className="map2d-stamp-note">{t("map2d.stampNote")}</small>
           </div>
-          <small className="map2d-stamp-note">{t("map2d.stampNote")}</small>
-        </div>
-        {selected && selectedPos && (
-          <span className="map2d-selected-label" style={{ left: selectedPos[0], top: selectedPos[1] }}>{selected.title}</span>
+        ) : (
+          <button className="map2d-stamp-info" aria-label={t("map2d.showStamp")} aria-expanded={false}
+            title={t("map2d.stamp")} onClick={() => setStampOpen(true)}>ⓘ</button>
+        )}
+        {selected && selectedLabelPos && (
+          <span className="map2d-selected-label" style={{ left: selectedLabelPos[0], top: selectedLabelPos[1] }}>{selected.title}</span>
         )}
         {selected?.museum && museumPos && museumPos[0] > -60 && museumPos[0] < size.w + 60 && museumPos[1] > -20 && museumPos[1] < size.h + 20 && (
-          <span className="map2d-museum-label" style={{ left: museumPos[0], top: museumPos[1] }}>
+          <span className="map2d-museum-label" style={{ left: museumLabelPos[0], top: museumLabelPos[1] }}>
             <b>{lang === "en" ? selected.museum.cityEn : selected.museum.cityEs}</b> · {selected.museum.name}
           </span>
         )}
@@ -753,6 +845,11 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           <span className="map2d-hint-divider" /><span>{t("map2d.hintZoom")}</span>
         </div>
         <div className="map2d-controls" role="group" aria-label={t("map.zoomGroup")}>
+          <button onClick={toggleFullscreen} aria-pressed={fullscreenOn}
+            title={t(fullscreenOn ? "map2d.exitFullscreen" : "map2d.fullscreen")}
+            aria-label={t(fullscreenOn ? "map2d.exitFullscreen" : "map2d.fullscreen")}>
+            {fullscreenOn ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
+          </button>
           <button onClick={resetView}
             title={t("map2d.reset")} aria-label={t("map2d.reset")}>⌂</button>
           <div className="map2d-zoom-control">
@@ -778,9 +875,9 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
               <span className="map2d-eyebrow">{t("map2d.atlasEyebrow")}</span>
               <h2>{t("map2d.explore")}</h2>
             </div>
-            <button className="map2d-mobile-close" aria-label={t("map.closeCard")}
+            <button className="map2d-mobile-close" aria-label={t("map2d.hidePanel")} aria-expanded={panelOpen}
               onClick={(e) => { e.stopPropagation(); setPanelOpen(false); }}>×</button>
-            <button className="map2d-hide-panel" aria-label={t("map2d.hidePanel")}
+            <button className="map2d-hide-panel" aria-label={t("map2d.hidePanel")} aria-expanded={panelOpen}
               onClick={(e) => { e.stopPropagation(); setPanelOpen(false); }}>‹</button>
           </div>
           <div className="map2d-searchbox">
@@ -874,7 +971,8 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           </div>
         </aside>
       {!panelOpen && (
-        <button className="map2d-panel-reveal" onClick={() => setPanelOpen(true)}>
+        <button className="map2d-panel-reveal" aria-label={t("map2d.showPanel")} aria-expanded={false}
+          onClick={() => setPanelOpen(true)}>
           ☷ <span>{t("map2d.explore")}</span>
         </button>
       )}

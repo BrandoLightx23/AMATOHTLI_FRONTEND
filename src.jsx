@@ -226,6 +226,10 @@ function App() {
   // Ficha abierta desde el mapa: nota de ubicación (aproximada / sin ubicación).
   const [mapNote, setMapNote] = useState(null);
   const [mapFrameReady, setMapFrameReady] = useState(false);
+  // Pseudo-pantalla completa del mapa 3D: respaldo si el navegador
+  // deniega la Fullscreen API dentro del iframe (el mapa lo pide por
+  // postMessage y aquí el iframe pasa a fijo a toda la ventana).
+  const [mapPseudoFs, setMapPseudoFs] = useState(false);
   const mapFrameRef = useRef(null);
   const pendingMapPiece = useRef(null);
   const Relief = useMemo(createRelief, [mapAttempt]);
@@ -390,6 +394,7 @@ function App() {
       const data = e.data;
       if (!data) return;
       if (data.type === "amatohtli:map-ready") { setMapFrameReady(true); return; }
+      if (data.type === "amatohtli:map-pseudo-fullscreen") { setMapPseudoFs(!!data.on); return; }
       if (data.type === "amatohtli:select-piece-ok") {
         setMapPieceId((cur) => (String(cur) === String(data.id) ? null : cur));
         return;
@@ -403,8 +408,20 @@ function App() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [byId, catalogStatus]);
+  useEffect(() => {
+    if (!mapPseudoFs) return;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setMapPseudoFs(false);
+      mapFrameRef.current?.contentWindow?.postMessage(
+        { type: "amatohtli:map-pseudo-fullscreen-off" }, window.location.origin);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mapPseudoFs]);
   useEffect(() => { setMapFrameReady(false); }, [lang]);
   useEffect(() => { if (active !== "mapa") setMapFrameReady(false); }, [active]);
+  useEffect(() => { if (active !== "mapa" || mapMode !== "3d") setMapPseudoFs(false); }, [active, mapMode]);
   useEffect(() => {
     if (active === "mapa" && mapMode === "3d" && mapPieceId && mapFrameReady) {
       mapFrameRef.current?.contentWindow?.postMessage(
@@ -649,9 +666,13 @@ function App() {
                 key={lang}
                 title={t("nav.map")}
                 hidden={mapMode !== "3d"}
+                allowFullScreen
+                allow="fullscreen"
                 src={`/mapa/index.html?lang=${lang}&embed=1&api=${encodeURIComponent(apiBase)}`}
                 loading="lazy"
-                style={{ display: mapMode === "3d" ? "block" : "none", width: "100%", height: "100%", border: 0 }}
+                style={mapPseudoFs && mapMode === "3d"
+                  ? { display: "block", position: "fixed", inset: 0, width: "100dvw", height: "100dvh", border: 0, zIndex: 90, background: "#f4f0e6" }
+                  : { display: mapMode === "3d" ? "block" : "none", width: "100%", height: "100%", border: 0 }}
               />
             )}
           </div>

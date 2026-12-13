@@ -33,6 +33,19 @@
   touch-action: none;
   cursor: grab;
 }
+/* Pantalla completa tipo video: el componente entero (mapa + panel
+   ocultable). Pseudo-pantalla completa si la API es denegada. */
+.map2d:fullscreen { height: 100%; background: #c9ddd4; }
+.map2d-pseudo-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  height: 100dvh;
+}
+.map2d button:focus-visible, .map2d a:focus-visible {
+  outline: 2px solid #ab533b;
+  outline-offset: 2px;
+}
 .map2d-canvas:active { cursor: grabbing; }
 .map2d-canvas:focus-visible { outline: 2px solid #ab533b; outline-offset: -2px; }
 .map2d button { font: inherit; cursor: pointer; }
@@ -306,7 +319,32 @@
 .map2d-stamp-link {
   margin-left: auto; color: #a49a85; text-decoration: none;
   font-size: 11px; line-height: 1; pointer-events: auto;
+  min-width: 28px; min-height: 28px; display: grid; place-items: center;
 }
+.map2d-stamp-hide {
+  border: 0; background: none; color: #8d8b81;
+  font-size: 16px; line-height: 1; pointer-events: auto;
+  min-width: 32px; min-height: 32px; margin: -6px -8px -6px 0;
+}
+/* Sello colapsado: solo el icono ⓘ en su esquina (44px táctil). */
+.map2d-stamp-info {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  right: 27px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #e8e2d6;
+  background: rgba(255, 253, 245, .92);
+  color: #65665d;
+  box-shadow: 0 4px 14px rgba(87, 77, 50, .10);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+}
+/* Sin sello, la leyenda sube bajo el icono ⓘ. */
+.map2d.stamp-hidden .map2d-legend { top: 74px; }
 .map2d-stamp-source { display: block; margin-top: 6px; font-size: 9px; letter-spacing: .04em; color: #96947f; }
 .map2d-stamp-key {
   display: flex; gap: 14px;
@@ -420,6 +458,7 @@
   font-size: 17px;
 }
 .map2d-controls button:hover { background: #fff; }
+.map2d-controls button { display: grid; place-items: center; }
 .map2d-zoom-control { display: flex; flex-direction: column; gap: 4px; }
 .map2d-zoom-control button { height: 32px; min-width: 36px; font-size: 16px; line-height: 1; }
 
@@ -503,17 +542,32 @@
     -webkit-overflow-scrolling: touch;
     transition: none;
   }
-  /* En móvil el panel siempre está: el estado abrir/ocultar es solo
-     de escritorio. */
-  .map2d-panel.open, .map2d-panel.collapsed {
+  /* Panel ocultable también en móvil: al esconderlo, el mapa toma
+     todo el alto de la sección y queda la píldora «Explorar». */
+  .map2d-panel.open {
     transform: none; opacity: 1; pointer-events: auto;
   }
+  .map2d-panel.collapsed { display: none; }
+  .map2d .map2d-visual { transition: flex-basis .35s ease; }
+  .map2d.panel-hidden .map2d-visual { flex: 1 1 auto; }
+  .map2d-mobile-close {
+    display: grid; place-items: center;
+    min-width: 44px; min-height: 44px; font-size: 24px;
+  }
+  .map2d-panel-reveal {
+    display: flex;
+    left: 12px; top: auto; bottom: 12px;
+    min-height: 44px; z-index: 8;
+  }
+  .map2d-stamp-info { top: 10px; right: 10px; }
+  .map2d-stamp-hide { min-width: 44px; min-height: 44px; margin: -10px -12px -10px 0; }
+  .map2d.stamp-hidden .map2d-legend { top: 10px; }
   .map2d-panel > * { flex-shrink: 0; }
   .map2d-panel-handle { display: none; }
   .map2d-panel-head { margin-bottom: 10px; cursor: default; }
   .map2d-panel-head h2 { font-size: 22px; }
   .map2d-eyebrow { font-size: 8px; }
-  .map2d-mobile-close, .map2d-hide-panel, .map2d-panel-reveal { display: none; }
+  .map2d-hide-panel { display: none; }
   /* 16px en campos: Android no hace zoom al enfocar. */
   .map2d-searchbox { height: 48px; }
   .map2d-searchbox input { font-size: 16px; }
@@ -563,6 +617,74 @@
   .map2d-legend { width: 156px; }
   .map2d-filter-row { gap: 6px; }
   .map2d-panel { padding-left: 13px; padding-right: 13px; }
+}
+/* --- Teléfono en horizontal (poco alto): el mapa manda y los filtros
+       pasan a una columna a la derecha (320px), ocultable con la ×;
+       sin panel, el mapa ocupa todo. Sello colapsado por defecto
+       (JS) y leyenda compacta a la izquierda. --- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .map2d { display: flex; flex-direction: row; }
+  .map2d .map2d-visual {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-block-size: 0;
+  }
+  .map2d-panel {
+    position: relative;
+    left: auto; right: auto; top: auto; bottom: auto;
+    width: 320px; height: auto;
+    flex: 0 0 320px;
+    min-height: 0;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+    border: 0;
+    border-left: 1px solid #e8e3d7;
+    border-radius: 0;
+    background: #f8f5ee;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: -8px 0 28px rgba(86, 74, 43, .10);
+    padding: 12px 16px max(10px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    transition: none;
+  }
+  .map2d-panel.collapsed { display: none; }
+  .map2d-panel > * { flex-shrink: 0; }
+  .map2d-panel-head { margin-bottom: 8px; }
+  .map2d-panel-head h2 { font-size: 20px; }
+  .map2d-mobile-close {
+    display: grid; place-items: center;
+    min-width: 44px; min-height: 44px; font-size: 24px;
+  }
+  .map2d-hide-panel { display: none; }
+  .map2d-panel-reveal {
+    display: flex;
+    left: 12px; top: auto; bottom: 12px;
+    min-height: 44px; z-index: 8;
+  }
+  .map2d-searchbox { height: 44px; }
+  .map2d-searchbox input { font-size: 16px; }
+  .map2d-searchbox kbd { display: none; }
+  .map2d-filter-row select, .map2d-collection-row select { height: 44px; font-size: 16px; }
+  .map2d-piece-list { overflow: visible; flex: none; min-height: 0; padding-right: 0; margin-right: 0; }
+  .map2d-stamp { top: 10px; right: 10px; width: auto; max-width: 176px; padding: 8px 10px 7px; }
+  .map2d-stamp-key { display: none; }
+  .map2d-stamp-info { top: 10px; right: 10px; }
+  .map2d-stamp-hide { min-width: 44px; min-height: 44px; margin: -10px -12px -10px 0; }
+  .map2d-legend { left: 10px; right: auto; top: 10px; width: 172px; }
+  .map2d.stamp-hidden .map2d-legend { top: 10px; }
+  .map2d-legend-body { max-height: min(52dvh, 240px); }
+  .map2d-legend-body li button { min-height: 44px; }
+  .map2d-hint { display: none; }
+  .map2d-controls { right: 10px; bottom: 10px; gap: 6px; }
+  .map2d-controls button { height: 44px; min-width: 44px; }
+  .map2d-zoom-control button { height: 44px; min-width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .map2d * { transition: none !important; animation: none !important; }
