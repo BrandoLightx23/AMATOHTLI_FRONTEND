@@ -36,6 +36,16 @@
 /* Pantalla completa tipo video: el componente entero (mapa + panel
    ocultable). Pseudo-pantalla completa si la API es denegada. */
 .map2d:fullscreen { height: 100%; background: #c9ddd4; }
+/* Solo escritorio: en pantalla completa el height:100% se resuelve
+   contra la sección padre (100dvh menos encabezado y barra 2D/3D,
+   ~65% de la pantalla), así que el mapa quedaba en la franja superior
+   con una banda de océano vacía debajo. Con dvw/dvh el componente
+   llena la ventana y el ResizeObserver reajusta el encuadre. El corte
+   excluye teléfono vertical (≤760px) y horizontal de poco alto
+   (≤500px): el comportamiento móvil no cambia. */
+@media (min-width: 761px) and (min-height: 501px) {
+  .map2d:fullscreen { width: 100dvw; height: 100dvh; }
+}
 .map2d-pseudo-fs {
   position: fixed;
   inset: 0;

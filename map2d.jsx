@@ -337,6 +337,9 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   // en cada resize (la primera medición puede llegar con la sección aún
   // asentándose y dejar el encuadre cortado).
   const viewTouched = useRef(false);
+  // Último estado de pantalla completa visto por el ResizeObserver,
+  // para detectar la transición entrar/salir y reescalar en escritorio.
+  const lastFs = useRef(false);
   const pinch = useRef(null);
   const dragged = useRef(false);
 
@@ -498,10 +501,28 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       if (width < 10 || height < 10) return; // oculto al alternar a 3D
+      // Transición de pantalla completa (real o pseudo) solo en
+      // escritorio: el comportamiento móvil no se toca. Sin reescalar,
+      // una vista ya movida a mano conservaría la escala de la sección
+      // y el continente quedaría chico en la ventana completa.
+      const fsNow = document.fullscreenElement === rootRef.current ||
+        !!rootRef.current?.classList.contains("map2d-pseudo-fs");
+      const fsTransition = fsNow !== lastFs.current &&
+        !window.matchMedia(COMPACT_QUERY).matches;
+      lastFs.current = fsNow;
       setSize((prev) => {
         if (prev.w && (Math.abs(prev.w - width) > 2 || Math.abs(prev.h - height) > 2)) {
           setView((v) => {
             if (!v || !viewTouched.current) return fitView(width, height);
+            if (fsTransition) {
+              // Escala proporcional al nuevo alto (el encuadre manda
+              // por altura) conservando el punto central del área útil.
+              const k = v.k * (height / prev.h);
+              const oc = viewCenter(prev.w, prev.h);
+              const nc = viewCenter(width, height);
+              const wx = (oc.cx - v.x) / v.k, wy = (oc.cy - v.y) / v.k;
+              return { k, x: nc.cx - wx * k, y: nc.cy - wy * k };
+            }
             return { ...v, x: v.x + (width - prev.w) / 2, y: v.y + (height - prev.h) / 2 };
           });
         }
@@ -511,7 +532,20 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     });
     ro.observe(wrapRef.current);
     return () => ro.disconnect();
-  }, [fitView]);
+  }, [fitView, viewCenter]);
+
+  // En pantalla completa de escritorio, mostrar/ocultar el panel
+  // cambia el área útil: si la vista sigue en la general (sin mover),
+  // se reencuadra para el nuevo espacio libre.
+  useEffect(() => {
+    if (viewTouched.current || !size.w) return;
+    const fsNow = document.fullscreenElement === rootRef.current ||
+      !!rootRef.current?.classList.contains("map2d-pseudo-fs");
+    if (fsNow && !window.matchMedia(COMPACT_QUERY).matches)
+      setView(fitView(size.w, size.h));
+    // Solo al alternar el panel; size/fitView se leen frescos del render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panelOpen]);
 
   const toScreen = useCallback((lat, lon) => {
     if (!view) return null;
