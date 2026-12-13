@@ -150,3 +150,75 @@ html.embedded .toast{top:16px}
   .explore-panel{padding-left:13px;padding-right:13px}
   .filter-row{gap:6px}
 }
+
+/* --- Controles de vista: sello y panel ocultables + pantalla completa.
+       El sello se colapsa a un icono ⓘ en su esquina (por defecto en
+       pantalla chica, donde tapaba el diorama); el panel se oculta con
+       ×/‹ y vuelve con la píldora «Explorar», también en teléfono, y el
+       mapa toma todo el alto. Pantalla completa tipo video sobre #app,
+       con pseudo-pantalla completa de respaldo. --- */
+#app:fullscreen{width:100%;height:100%}
+#app.pseudo-fs{position:fixed;inset:0;z-index:90;width:100dvw;height:100dvh}
+.map-stamp[hidden],.stamp-info[hidden]{display:none!important}
+.stamp-hide{border:0;background:none;color:#8d8b81;font-size:16px;line-height:1;min-width:32px;min-height:32px;margin:-6px -8px -6px 0}
+.stamp-info{position:absolute;z-index:3;top:14px;right:27px;width:44px;height:44px;border-radius:50%;border:1px solid #e8e2d6;background:rgba(255,253,245,.92);color:#65665d;box-shadow:0 4px 14px #574d321a;font-size:20px;display:grid;place-items:center}
+html:not(.embedded) .stamp-info{top:96px}
+.panel-reveal{min-height:44px;z-index:8}
+.map-controls button{display:grid;place-items:center}
+#app button:focus-visible,#app a:focus-visible{outline:2px solid #ab533b;outline-offset:2px}
+@media(max-width:760px){
+  #scene-wrap{transition:flex-basis .35s ease}
+  #app.panel-hidden #scene-wrap{flex:1 1 auto}
+  .explore-panel.collapsed{display:none}
+  .mobile-close{display:grid;place-items:center;min-width:44px;min-height:44px}
+  .panel-reveal{left:12px;top:auto!important;bottom:12px}
+  html.embedded .stamp-info,.stamp-info{top:10px;right:10px}
+  .stamp-hide{min-width:44px;min-height:44px;margin:-10px -12px -10px 0}
+  /* Sin panel, los controles bajan al borde inferior del mapa. */
+  #app.panel-hidden .map-controls{top:auto;bottom:12px}
+  html:not(.embedded) #app.panel-hidden .map-controls{top:auto;bottom:12px}
+}
+/* Teléfono en horizontal (poco alto): mapa manda, filtros en columna
+   a la derecha (320px) ocultable; sello colapsado por defecto (JS);
+   píldoras legibles con clamp en app.js. */
+@media(orientation:landscape) and (max-height:500px){
+  #app{display:flex;flex-direction:row}
+  .topbar{position:absolute;order:0;height:48px;padding:8px 14px;z-index:8}
+  .top-mid{display:none}
+  #scene-wrap{position:relative;inset:auto;order:1;flex:1 1 auto;min-width:0;min-height:0;overflow:hidden}
+  html.embedded .explore-panel,.explore-panel{position:relative;order:2;left:auto;right:auto;top:auto;bottom:auto;width:320px;height:auto;flex:0 0 320px;min-height:0;transform:none;opacity:1;pointer-events:auto;border:0;border-left:1px solid #e8e3d7;border-radius:0;background:#f8f5ee;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:-8px 0 28px #564a2b1a;padding:12px 16px max(10px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transition:none}
+  .explore-panel.collapsed{display:none}
+  .explore-panel>*{flex-shrink:0}
+  .panel-head{margin-bottom:8px}
+  .panel-head h2{font-size:20px}
+  .mobile-close{display:grid;place-items:center;min-width:44px;min-height:44px}
+  .hide-panel{display:none}
+  .panel-reveal{left:12px;top:auto!important;bottom:12px}
+  .searchbox{height:44px}
+  .searchbox input{font-size:16px}
+  .searchbox kbd{display:none}
+  .overview-link{min-height:44px;margin:10px 0 12px}
+  .filter-row select,.collection-row select{height:44px;font-size:16px}
+  .results-line button{min-height:44px}
+  .piece-list{overflow:visible;flex:none;min-height:0;padding-right:0;margin-right:0}
+  html.embedded .map-stamp,.map-stamp{top:10px;right:10px;width:auto;max-width:196px;border-radius:13px;padding:9px 11px 8px}
+  .stamp-key,.map-stamp .stamp-note{display:none}
+  .map-stamp .stamp-compact{display:block}
+  html.embedded .stamp-info,.stamp-info{top:10px;right:10px}
+  .stamp-hide{min-width:44px;min-height:44px;margin:-10px -12px -10px 0}
+  .map-hint{display:none}
+  .map-controls{right:10px;bottom:12px;top:auto;gap:6px}
+  #app:not(.panel-hidden) .map-controls{right:330px}
+  .map-controls button{height:44px;min-width:44px;border-radius:12px}
+  .zoom-control button{height:44px;min-width:44px}
+  #autoRotate,#labelsToggle{display:none}
+  html.embedded .overview-card,.overview-card{top:10px;left:10px;right:auto;width:min(300px,calc(100vw - 20px));max-height:82%;overflow:auto}
+  #app:not(.panel-hidden) .overview-card{left:10px}
+  html.embedded .detail-panel,.detail-panel{top:0;left:auto;right:0;bottom:0;width:min(380px,62vw);height:auto;border-radius:0}
+  .mobile-sheet-handle{display:none}
+  .world-label{font-size:9px;padding:7px 9px}
+  html.embedded .toast,.toast{top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #scene-wrap,.explore-panel,.detail-panel,.world-label{transition:none!important}
+}

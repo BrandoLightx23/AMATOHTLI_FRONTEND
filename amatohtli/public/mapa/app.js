@@ -7,7 +7,7 @@ let data=[];
 let counts={'Mesoamérica':0,'Caribe':0,'Área Intermedia':0,'Andes':0,'Amazonía':0};
 let dataState='loading', dataStats=null, filterMaterial='all', filterCollection='all';
 let collections=[];
-const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',clear:'Limpiar',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta zona',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta zona',epoch:'ÉPOCA',allEpochs:'Todas las épocas',epochOrigins:'Orígenes · antes de 100 d.C.',epochUndated:'Sin fecha confirmada',epochNote:'Los intervalos son una guía de navegación, no periodos históricos universales.',pieces:'piezas',loadingPieces:'Cargando piezas del museo…',loadError:'No pudimos cargar las piezas del museo. Revisa tu conexión e inténtalo de nuevo.',retry:'Reintentar',locatedNote:'{located} de {total} piezas con ubicación en el mapa · {approx} aproximadas por país',approxLocation:'Ubicación aproximada: centroide del país de origen, no el sitio exacto.',noLocation:'Esta pieza no tiene ubicación registrada; se muestra solo en la lista.',inventory:'INVENTARIO',showingCap:'Mostrando {shown} de {total} · afina los filtros para ver el resto'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',clear:'Clear',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this region',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this region',epoch:'EPOCH',allEpochs:'All epochs',epochOrigins:'Origins · before 100 CE',epochUndated:'No confirmed date',epochNote:'The intervals are navigation aids, not universal historical periods.',pieces:'objects',loadingPieces:'Loading museum objects…',loadError:'We could not load the museum objects. Check your connection and try again.',retry:'Retry',locatedNote:'{located} of {total} objects located on the map · {approx} approximate by country',approxLocation:'Approximate location: origin-country centroid, not the exact site.',noLocation:'This object has no recorded location; it appears in the list only.',inventory:'INVENTORY',showingCap:'Showing {shown} of {total} · refine filters to see the rest'}};
+const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',clear:'Limpiar',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta zona',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta zona',epoch:'ÉPOCA',allEpochs:'Todas las épocas',epochOrigins:'Orígenes · antes de 100 d.C.',epochUndated:'Sin fecha confirmada',epochNote:'Los intervalos son una guía de navegación, no periodos históricos universales.',pieces:'piezas',loadingPieces:'Cargando piezas del museo…',loadError:'No pudimos cargar las piezas del museo. Revisa tu conexión e inténtalo de nuevo.',retry:'Reintentar',locatedNote:'{located} de {total} piezas con ubicación en el mapa · {approx} aproximadas por país',approxLocation:'Ubicación aproximada: centroide del país de origen, no el sitio exacto.',noLocation:'Esta pieza no tiene ubicación registrada; se muestra solo en la lista.',inventory:'INVENTARIO',showingCap:'Mostrando {shown} de {total} · afina los filtros para ver el resto',hideStamp:'Ocultar letrero de cartografía',showStamp:'Mostrar letrero de cartografía',fullscreen:'Pantalla completa',exitFullscreen:'Salir de pantalla completa',hidePanel:'Ocultar panel',showPanel:'Mostrar filtros'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',clear:'Clear',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this region',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this region',epoch:'EPOCH',allEpochs:'All epochs',epochOrigins:'Origins · before 100 CE',epochUndated:'No confirmed date',epochNote:'The intervals are navigation aids, not universal historical periods.',pieces:'objects',loadingPieces:'Loading museum objects…',loadError:'We could not load the museum objects. Check your connection and try again.',retry:'Retry',locatedNote:'{located} of {total} objects located on the map · {approx} approximate by country',approxLocation:'Approximate location: origin-country centroid, not the exact site.',noLocation:'This object has no recorded location; it appears in the list only.',inventory:'INVENTORY',showingCap:'Showing {shown} of {total} · refine filters to see the rest',hideStamp:'Hide cartography label',showStamp:'Show cartography label',fullscreen:'Full screen',exitFullscreen:'Exit full screen',hidePanel:'Hide panel',showPanel:'Show filters'}};
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es', selectedId=null, activeZone='all', activeEpoch='all', labelsOn=true, overviewMode=false, autoRotate=false, filterText='';
 // Embebido en el front: la ficha la abre el contenedor de objeto de Colección
 // (postMessage al padre con el id); la ficha propia queda como respaldo si el
@@ -28,6 +28,8 @@ window.addEventListener('message',e=>{
     // mapa (se encola si los datos reales aún no llegan).
     window.parent.postMessage({type:'amatohtli:select-piece-ok',id:String(msg.id)},location.origin);
     selectPieceFromParent(msg.id);
+  }else if(msg.type==='amatohtli:map-pseudo-fullscreen-off'){
+    if(typeof setPseudoFs==='function'&&pseudoFs)setPseudoFs(false);
   }else if(msg.type==='amatohtli:piece-closed'){
     const canvas=$('#mapCanvas');if(canvas){canvas.tabIndex=-1;canvas.focus({preventScroll:true});}
   }
@@ -584,10 +586,10 @@ function refreshZoneLabels(){
 function shortTitle(s){return s.length>44?s.slice(0,43).trimEnd()+'…':s}
 function updateLabels(){const [w,h]=sceneSize();const placed=[];
 for(const z of zones){const [lat,lon]=zoneCoords[z],[x,zpos]=mapPoint(lat,lon),v=new THREE.Vector3(x,.5,zpos);v.project(camera);const el=zoneLabels[z],anchor=zoneAnchors[z],leader=zoneLeaders[z];const visible=v.z<1&&v.z>-1&&v.x>-1.2&&v.x<1.2&&v.y>-1.2&&v.y<1.2;const show=labelsOn&&(!overviewMode||activeZone==='all')&&visible;el.style.display=show?'block':'none';anchor.style.display=show?'block':'none';leader.style.display=show?'block':'none';
-if(show){const ax=(v.x+1)*w/2,ay=(-v.y+1)*h/2;const [dx,dy]=zoneLabelOffset[z];let px=ax+dx,py=ay+dy;const pw=el.offsetWidth||120,ph=el.offsetHeight||30;
+if(show){const ax=(v.x+1)*w/2,ay=(-v.y+1)*h/2;const [dx,dy]=zoneLabelOffset[z];const off=w<560?.55:1;let px=ax+dx*off,py=ay+dy*off;const pw=el.offsetWidth||120,ph=el.offsetHeight||30;
 // Repulsión simple: ninguna píldora tapa a otra; se desplazan en vertical.
 for(let pass=0;pass<3;pass++)for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+6&&Math.abs(py-q.y)<(ph+q.h)/2+4){py=q.y+((py>=q.y)?1:-1)*((ph+q.h)/2+5);}}
-placed.push({x:px,y:py,w:pw,h:ph});
+px=Math.min(Math.max(px,pw/2+6),Math.max(pw/2+6,w-pw/2-6));py=Math.min(Math.max(py,ph/2+6),Math.max(ph/2+6,h-ph/2-6));placed.push({x:px,y:py,w:pw,h:ph});
 el.style.left=px+'px';el.style.top=py+'px';anchor.style.left=ax+'px';anchor.style.top=ay+'px';
 const len=Math.hypot(px-ax,py-ay),ang=Math.atan2(py-ay,px-ax);
 leader.style.width=Math.max(0,len-8)+'px';leader.style.left=ax+'px';leader.style.top=ay+'px';leader.style.transform=`rotate(${ang}rad)`;}
@@ -605,6 +607,7 @@ if(labelsOn&&!overviewMode&&selectedId!=null){
       let px=(v.x+1)*w/2,py=(-v.y+1)*h/2;
       const pw=el.offsetWidth||90,ph=el.offsetHeight||24;
       for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+4&&Math.abs(py-q.y)<(ph+q.h)/2+3)py=q.y+(ph+q.h)/2+6;}
+      px=Math.min(Math.max(px,pw/2+6),Math.max(pw/2+6,w-pw/2-6));py=Math.min(Math.max(py,ph/2+6),Math.max(ph/2+6,h-ph/2-6));
       el.style.display='block';el.classList.add('active');
       el.style.left=px+'px';el.style.top=py+'px';
       shownLabelIds.add(String(d.id));
@@ -612,7 +615,7 @@ if(labelsOn&&!overviewMode&&selectedId!=null){
   }
 }
 for(const [id,el] of Object.entries(pieceLabels))if(!shownLabelIds.has(id))el.style.display='none';
-if(arcItem&&arcEnd){const v=arcEnd.position.clone().add(new THREE.Vector3(0,.5,0));v.project(camera);const el=$('#arc-label');const visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.92&&Math.abs(v.y)<.92;el.style.display=visible?'block':'none';if(visible){el.style.left=((v.x+1)*w/2)+'px';el.style.top=((-v.y+1)*h/2)+'px';}}}
+if(arcItem&&arcEnd){const v=arcEnd.position.clone().add(new THREE.Vector3(0,.5,0));v.project(camera);const el=$('#arc-label');const visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.92&&Math.abs(v.y)<.92;el.style.display=visible?'block':'none';if(visible){const aw=el.offsetWidth||140;el.style.left=Math.min(Math.max((v.x+1)*w/2,6),Math.max(6,w-aw-6))+'px';el.style.top=Math.min(Math.max((-v.y+1)*h/2,18),Math.max(18,h-18))+'px';}}}
 
 // Ilustración genérica solo como respaldo visual cuando una pieza real
 // no tiene foto en el catálogo.
@@ -704,6 +707,7 @@ function selectPiece(id,opts={}){
   if(opts.openDetail!==false&&embedded&&dataState==='ready'){
     $('#detailPanel').classList.remove('open');
     if(pendingParentOpen)clearTimeout(pendingParentOpen.timer);
+    exitMapFullscreen();
     pendingParentOpen={id:d.id,piece:d,timer:setTimeout(()=>{pendingParentOpen=null;if(selectedId===d.id)openOwnDetail(d);},2500)};
     window.parent.postMessage({type:'amatohtli:open-piece',id:String(d.id),approx:!!d.approx,noLocation:d.lat==null},location.origin);
   }else if(opts.openDetail!==false)openOwnDetail(d);
@@ -742,12 +746,93 @@ function selectPieceFromParent(id,force=false){
 function closeDetail(){selectedId=null;if(pendingParentOpen){clearTimeout(pendingParentOpen.timer);pendingParentOpen=null;}$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
 function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía'&&dataState==='ready'&&counts['Amazonía']===0)toast(t('emptyAmazon'));updateLabels()}
 function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?30:28,1.5);updateLabels()}
-let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=(innerWidth<=760?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
+let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=((innerWidth<=760||innerHeight<=500)?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
 function updateFlight(now){if(!flight)return;let t0=Math.min(1,(now-flight.start)/flight.duration);let e=t0<.5?4*t0*t0*t0:1-Math.pow(-2*t0+2,3)/2;camera.position.lerpVectors(flight.fromPos,flight.toPos,e);controls.target.lerpVectors(flight.fromTarget,flight.toTarget,e);if(t0>=1)flight=null;}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
-function setLanguage(next){const oldZone=$('#zoneSelect').value,oldMaterial=$('#materialSelect').value,oldCollection=$('#collectionSelect').value,oldEpoch=$('#epochSelect').value;lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key)});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));$('#langToggle').innerHTML=lang==='es'?'<span class="active">ES</span><span>/</span><span>EN</span>':'<span>ES</span><span>/</span><span class="active">EN</span>';populateSelects();$('#zoneSelect').value=oldZone;$('#materialSelect').value=oldMaterial;$('#collectionSelect').value=oldCollection;$('#epochSelect').value=oldEpoch;activeEpoch=oldEpoch;filterMaterial=$('#materialSelect').value;filterCollection=$('#collectionSelect').value;collectionStats();populateList();if(selectedId){const sel=data.find(d=>d.id===selectedId);if(sel)$('#detailContent').innerHTML=detailHtml(sel);}$('#mapStamp').title=t('mapTooltip');refreshZoneLabels();updatePanelFoot();updateLabels();if(dataLoadStarted)loadRealData();}
-$('#langToggle').onclick=()=>setLanguage(lang==='es'?'en':'es');$('#overviewBtn').onclick=setOverview;$('#closeOverview').onclick=()=>$('#overviewCard').classList.remove('open');$('#detailClose').onclick=closeDetail;$('#zoneSelect').onchange=()=>{activeZone=$('#zoneSelect').value;selectedId=null;closeDetail();populateList();if(activeZone==='all')setOverview();else selectZone(activeZone)};$('#epochSelect').onchange=()=>{activeEpoch=$('#epochSelect').value;overviewMode=false;$('#overviewCard').classList.remove('open');populateList();updateLabels()};$('#materialSelect').onchange=e=>{filterMaterial=e.target.value;populateList();updateLabels()};$('#collectionSelect').onchange=e=>{filterCollection=e.target.value;populateList();updateLabels()};$('#searchInput').oninput=e=>{filterText=e.target.value;populateList();if(filterText)overviewMode=false;updateLabels()};$('#clearFilters').onclick=()=>{$('#searchInput').value='';filterText='';$('#zoneSelect').value='all';$('#materialSelect').value='all';$('#collectionSelect').value='all';$('#epochSelect').value='all';activeZone='all';activeEpoch='all';filterMaterial='all';filterCollection='all';populateList();updateLabels()};$('#hidePanel').onclick=()=>{$('#explorePanel').classList.add('collapsed');$('#revealPanel').style.display='flex'};$('#revealPanel').onclick=()=>{$('#explorePanel').classList.remove('collapsed');$('#revealPanel').style.display='none'};$('#mobileClose').onclick=()=>$('#explorePanel').classList.remove('mobile-open');$('#mobileHandle').onclick=()=>$('#explorePanel').classList.toggle('mobile-open');
+function setLanguage(next){const oldZone=$('#zoneSelect').value,oldMaterial=$('#materialSelect').value,oldCollection=$('#collectionSelect').value,oldEpoch=$('#epochSelect').value;lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key)});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));refreshFullscreenBtn();$('#langToggle').innerHTML=lang==='es'?'<span class="active">ES</span><span>/</span><span>EN</span>':'<span>ES</span><span>/</span><span class="active">EN</span>';populateSelects();$('#zoneSelect').value=oldZone;$('#materialSelect').value=oldMaterial;$('#collectionSelect').value=oldCollection;$('#epochSelect').value=oldEpoch;activeEpoch=oldEpoch;filterMaterial=$('#materialSelect').value;filterCollection=$('#collectionSelect').value;collectionStats();populateList();if(selectedId){const sel=data.find(d=>d.id===selectedId);if(sel)$('#detailContent').innerHTML=detailHtml(sel);}$('#mapStamp').title=t('mapTooltip');refreshZoneLabels();updatePanelFoot();updateLabels();if(dataLoadStarted)loadRealData();}
+$('#langToggle').onclick=()=>setLanguage(lang==='es'?'en':'es');$('#overviewBtn').onclick=setOverview;$('#closeOverview').onclick=()=>$('#overviewCard').classList.remove('open');$('#detailClose').onclick=closeDetail;$('#zoneSelect').onchange=()=>{activeZone=$('#zoneSelect').value;selectedId=null;closeDetail();populateList();if(activeZone==='all')setOverview();else selectZone(activeZone)};$('#epochSelect').onchange=()=>{activeEpoch=$('#epochSelect').value;overviewMode=false;$('#overviewCard').classList.remove('open');populateList();updateLabels()};$('#materialSelect').onchange=e=>{filterMaterial=e.target.value;populateList();updateLabels()};$('#collectionSelect').onchange=e=>{filterCollection=e.target.value;populateList();updateLabels()};$('#searchInput').oninput=e=>{filterText=e.target.value;populateList();if(filterText)overviewMode=false;updateLabels()};$('#clearFilters').onclick=()=>{$('#searchInput').value='';filterText='';$('#zoneSelect').value='all';$('#materialSelect').value='all';$('#collectionSelect').value='all';$('#epochSelect').value='all';activeZone='all';activeEpoch='all';filterMaterial='all';filterCollection='all';populateList();updateLabels()};$('#mobileHandle').onclick=()=>$('#explorePanel').classList.toggle('mobile-open');
 $('#resetView').onclick=()=>{closeDetail();activeZone='all';activeEpoch='all';$('#epochSelect').value='all';overviewMode=false;$('#overviewCard').classList.remove('open');$('#zoneSelect').value='all';flyTo(innerWidth<=760?-.9:0,0,innerWidth<=760?17:19,1.5);populateList();toast(t('reset'))};function zoomBy(factor){const offset=camera.position.clone().sub(controls.target);const next=THREE.MathUtils.clamp(offset.length()*factor,controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(offset.setLength(next));controls.update()}$('#zoomIn').onclick=()=>zoomBy(.84);$('#zoomOut').onclick=()=>zoomBy(1.19);$('#autoRotate').onclick=()=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;$('#autoRotate').classList.toggle('on',autoRotate)};$('#labelsToggle').onclick=()=>{labelsOn=!labelsOn;$('#labelsToggle').style.opacity=labelsOn?'1':'.5';updateLabels()};$('#brandHome').onclick=e=>{e.preventDefault();$('#resetView').click()};
+
+// ---- Controles de vista: panel y sello ocultables + pantalla completa ----
+// Pantalla compacta: teléfono vertical (≤760px) u horizontal con poco
+// alto (al rotar el ancho supera 760px y el corte por ancho no basta).
+const COMPACT_QUERY='(max-width: 760px), (orientation: landscape) and (max-height: 500px)';
+// Claves compartidas con el mapa 2D (map2d.jsx): ocultar panel/sello en
+// un modo se recuerda en el otro; el evento storage sincroniza en vivo.
+const PANEL_KEY='amatohtli-map-panel', STAMP_KEY='amatohtli-map-stamp';
+function storedBool(key,fallback){try{const v=localStorage.getItem(key);return v==null?fallback:v==='1';}catch{return fallback;}}
+function storeBool(key,open){try{localStorage.setItem(key,open?'1':'0');}catch{}}
+let panelOpen=storedBool(PANEL_KEY,true);
+// Sello expandido en escritorio; en pantalla chica colapsado a ⓘ (en la
+// franja móvil tapaba el diorama), salvo elección guardada.
+let stampOpen=storedBool(STAMP_KEY,!matchMedia(COMPACT_QUERY).matches);
+function applyPanel(){
+  $('#explorePanel').classList.toggle('collapsed',!panelOpen);
+  $('#app').classList.toggle('panel-hidden',!panelOpen);
+  const reveal=$('#revealPanel');
+  reveal.style.display=panelOpen?'none':'flex';
+  reveal.setAttribute('aria-expanded',String(panelOpen));
+  $('#hidePanel').setAttribute('aria-expanded',String(panelOpen));
+  $('#mobileClose').setAttribute('aria-expanded',String(panelOpen));
+  queueResize();
+}
+function setPanel(open,save=true){panelOpen=open;if(save)storeBool(PANEL_KEY,open);applyPanel();}
+function applyStamp(){
+  $('#mapStamp').hidden=!stampOpen;
+  $('#stampInfo').hidden=stampOpen;
+  $('#app').classList.toggle('stamp-hidden',!stampOpen);
+  $('#stampHide').setAttribute('aria-expanded',String(stampOpen));
+  $('#stampInfo').setAttribute('aria-expanded',String(stampOpen));
+}
+function setStamp(open,save=true){stampOpen=open;if(save)storeBool(STAMP_KEY,open);applyStamp();}
+$('#hidePanel').onclick=()=>setPanel(false);
+$('#mobileClose').onclick=()=>setPanel(false);
+$('#revealPanel').onclick=()=>setPanel(true);
+$('#stampHide').onclick=()=>setStamp(false);
+$('#stampInfo').onclick=()=>setStamp(true);
+window.addEventListener('storage',e=>{
+  if(e.key===PANEL_KEY&&e.newValue!=null){panelOpen=e.newValue==='1';applyPanel();}
+  if(e.key===STAMP_KEY&&e.newValue!=null){stampOpen=e.newValue==='1';applyStamp();}
+});
+// Pantalla completa tipo video sobre #app (mapa + panel ocultable
+// dentro). Requiere allowFullScreen en el iframe anfitrión. Si la API
+// es denegada: embebido, el padre pone el iframe fijo a toda la ventana
+// (pseudo-pantalla completa); autónomo, #app fijo con CSS.
+let pseudoFs=false;
+const FS_ICON_EXPAND='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+const FS_ICON_COMPRESS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+function fullscreenOn(){return !!document.fullscreenElement||pseudoFs;}
+function refreshFullscreenBtn(){
+  const btn=$('#fullscreenBtn');if(!btn)return;
+  const on=fullscreenOn();
+  btn.innerHTML=on?FS_ICON_COMPRESS:FS_ICON_EXPAND;
+  btn.setAttribute('aria-pressed',String(on));
+  btn.setAttribute('aria-label',t(on?'exitFullscreen':'fullscreen'));
+  btn.title=t(on?'exitFullscreen':'fullscreen');
+}
+function setPseudoFs(on){
+  pseudoFs=on;
+  $('#app').classList.toggle('pseudo-fs',on&&!embedded);
+  if(embedded)window.parent.postMessage({type:'amatohtli:map-pseudo-fullscreen',on},location.origin);
+  refreshFullscreenBtn();queueResize();
+}
+function exitMapFullscreen(){
+  if(pseudoFs)setPseudoFs(false);
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+}
+async function toggleMapFullscreen(){
+  if(fullscreenOn()){exitMapFullscreen();return;}
+  const el=$('#app');
+  if(el.requestFullscreen){
+    try{await el.requestFullscreen({navigationUI:'hide'});return;}
+    catch{/* denegada: pseudo-pantalla completa */}
+  }
+  setPseudoFs(true);
+}
+$('#fullscreenBtn').onclick=toggleMapFullscreen;
+document.addEventListener('fullscreenchange',()=>{refreshFullscreenBtn();queueResize();});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&pseudoFs)setPseudoFs(false);});
+
 // ---- Datos reales del museo ----
 const apiBase=(new URLSearchParams(location.search).get('api')||'').replace(/\/$/,'');
 let dataLoadStarted=false, dataLoadSeq=0;
@@ -894,11 +979,12 @@ if(arcItem&&arcDot&&arcCurve){arcDot.position.copy(arcCurve.getPoint((now%2800)/
 updateLabels();renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 if(embedded)window.parent.postMessage({type:'amatohtli:map-ready'},location.origin);
-function applyResize(){const [w,h]=sceneSize();camera.aspect=w/h;camera.fov=innerWidth<=760?49:40;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.4:1.6));updateLabels()}
+function applyResize(){const [w,h]=sceneSize();camera.aspect=w/h;camera.fov=(innerWidth<=760||innerHeight<=500)?49:40;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,(innerWidth<=760||innerHeight<=500)?1.4:1.6));updateLabels()}
 let resizeTimer;const queueResize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,80)};
 window.addEventListener('resize',queueResize);
 // El wrap cambia sin resize de ventana (teclado Android, rotación,
 // alternancia 2D/3D): el observador mantiene renderer y cámara al día.
-if('ResizeObserver' in window)new ResizeObserver(queueResize).observe(sceneWrap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
+if('ResizeObserver' in window)new ResizeObserver(queueResize).observe(sceneWrap);
+applyPanel();applyStamp();refreshFullscreenBtn();document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
 // keyboard convenience
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.key==='Escape'){closeDetail();$('#overviewCard').classList.remove('open')}});
