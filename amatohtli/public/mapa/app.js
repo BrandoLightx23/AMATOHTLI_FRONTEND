@@ -7,7 +7,7 @@ let data=[];
 let counts={'Mesoamérica':0,'Caribe':0,'Área Intermedia':0,'Andes':0,'Amazonía':0};
 let dataState='loading', dataStats=null, filterMaterial='all', filterCollection='all';
 let collections=[];
-const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',clear:'Limpiar',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta zona',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta zona',epoch:'ÉPOCA',allEpochs:'Todas las épocas',epochOrigins:'Orígenes · antes de 100 d.C.',epochUndated:'Sin fecha confirmada',epochNote:'Los intervalos son una guía de navegación, no periodos históricos universales.',pieces:'piezas',loadingPieces:'Cargando piezas del museo…',loadError:'No pudimos cargar las piezas del museo. Revisa tu conexión e inténtalo de nuevo.',retry:'Reintentar',locatedNote:'{located} de {total} piezas con ubicación en el mapa · {approx} aproximadas por país',approxLocation:'Ubicación aproximada: centroide del país de origen, no el sitio exacto.',noLocation:'Esta pieza no tiene ubicación registrada; se muestra solo en la lista.',inventory:'INVENTARIO',showingCap:'Mostrando {shown} de {total} · afina los filtros para ver el resto',hideStamp:'Ocultar letrero de cartografía',showStamp:'Mostrar letrero de cartografía',fullscreen:'Pantalla completa',exitFullscreen:'Salir de pantalla completa',hidePanel:'Ocultar panel',showPanel:'Mostrar filtros'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',clear:'Clear',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this region',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this region',epoch:'EPOCH',allEpochs:'All epochs',epochOrigins:'Origins · before 100 CE',epochUndated:'No confirmed date',epochNote:'The intervals are navigation aids, not universal historical periods.',pieces:'objects',loadingPieces:'Loading museum objects…',loadError:'We could not load the museum objects. Check your connection and try again.',retry:'Retry',locatedNote:'{located} of {total} objects located on the map · {approx} approximate by country',approxLocation:'Approximate location: origin-country centroid, not the exact site.',noLocation:'This object has no recorded location; it appears in the list only.',inventory:'INVENTORY',showingCap:'Showing {shown} of {total} · refine filters to see the rest',hideStamp:'Hide cartography label',showStamp:'Show cartography label',fullscreen:'Full screen',exitFullscreen:'Exit full screen',hidePanel:'Hide panel',showPanel:'Show filters'}};
+const i18n={es:{topline:'AMÉRICA · ARTE PRECOLOMBINO',eyebrowExplore:'TU ATLAS',explore:'Explorar',overview:'Vista general',zone:'ZONA',material:'MATERIAL',collection:'COLECCIÓN',clear:'Limpiar',search:'Buscar piezas, culturas…',atlasOverview:'EL ATLAS',catalog:'Un catálogo en movimiento',dragHint:'Arrastra para explorar',zoomHint:'Desliza para acercar',allZones:'Todas las zonas',allMaterials:'Todos',allCollections:'Todas las colecciones',noResults:'No hay piezas con estos filtros.',noPieces:'Sin piezas verificadas en esta zona',origin:'ORIGEN',date:'FECHA',materialLabel:'MATERIAL',dimensions:'DIMENSIONES',notRecorded:'No consta',currentMuseum:'MUSEO ACTUAL',museumLink:'Ver en el museo',commonsLink:'Ver en Wikimedia Commons',provenance:'Procedencia por confirmar. El origen se atribuye según el registro; no documenta toda la historia de excavación o adquisición. El arco al museo es ilustrativo, no una ruta histórica verificada.',museum:'Museo',zonesPlural:'zonas culturales',searchToast:'Busca por título, cultura o museo',generalTitle:'Vista general',mapStamp:'CARTOGRAFÍA · NATURAL EARTH',stampCompact:'Zonas aprox. · límites variables',mapScale:'1:10m Américas · 1:50m mundo · Equal Earth',focusKey:'AMÉRICA EN FOCO',mutedKey:'MUNDO ATENUADO',culturalApprox:'Zonas culturales aproximadas y variables · relieve ilustrativo',mapTooltip:'Costa Natural Earth; proyección equivalente Equal Earth. Las zonas culturales y el relieve son ilustrativos.',reset:'Vista restablecida',collectionCaption:'de catálogo completo',emptyAmazon:'Sin piezas verificadas en esta zona',epoch:'ÉPOCA',allEpochs:'Todas las épocas',epochOrigins:'Orígenes · antes de 100 d.C.',epochUndated:'Sin fecha confirmada',epochNote:'Los intervalos son una guía de navegación, no periodos históricos universales.',pieces:'piezas',loadingPieces:'Cargando piezas del museo…',loadError:'No pudimos cargar las piezas del museo. Revisa tu conexión e inténtalo de nuevo.',retry:'Reintentar',locatedNote:'{located} de {total} piezas con ubicación en el mapa · {approx} aproximadas por país',approxLocation:'Ubicación aproximada: centroide del país de origen, no el sitio exacto.',noLocation:'Esta pieza no tiene ubicación registrada; se muestra solo en la lista.',inventory:'INVENTARIO',showingCap:'Mostrando {shown} de {total} · afina los filtros para ver el resto',hideStamp:'Ocultar letrero de cartografía',showStamp:'Mostrar letrero de cartografía',fullscreen:'Pantalla completa',exitFullscreen:'Salir de pantalla completa',hidePanel:'Ocultar panel',showPanel:'Mostrar filtros',clusterApprox:'incluye ubicaciones aproximadas por país',clusterZoom:'Acercar a estas piezas'},en:{topline:'THE AMERICAS · PRE-COLUMBIAN ART',eyebrowExplore:'YOUR ATLAS',explore:'Explore',overview:'Overview',zone:'REGION',material:'MATERIAL',collection:'COLLECTION',clear:'Clear',search:'Search objects, cultures…',atlasOverview:'THE ATLAS',catalog:'A catalogue in motion',dragHint:'Drag to explore',zoomHint:'Scroll to zoom',allZones:'All regions',allMaterials:'All',allCollections:'All collections',noResults:'No objects match these filters.',noPieces:'No verified objects in this region',origin:'ORIGIN',date:'DATE',materialLabel:'MATERIAL',dimensions:'DIMENSIONS',notRecorded:'Not recorded',currentMuseum:'CURRENT MUSEUM',museumLink:'View at museum',commonsLink:'View on Wikimedia Commons',provenance:'Provenance to be confirmed. The attributed origin follows the record, not a full excavation or acquisition history. The museum arc is illustrative, not a verified historical route.',museum:'Museum',zonesPlural:'cultural regions',searchToast:'Search by title, culture, or museum',generalTitle:'Overview',mapStamp:'CARTOGRAPHY · NATURAL EARTH',stampCompact:'Approx. regions · variable borders',mapScale:'1:10m Americas · 1:50m world · Equal Earth',focusKey:'AMERICAS IN FOCUS',mutedKey:'MUTED WORLD',culturalApprox:'Approximate, variable cultural regions · illustrative relief',mapTooltip:'Natural Earth coastline; Equal Earth equal-area projection. Cultural regions and terrain are illustrative.',reset:'View reset',collectionCaption:'in full catalogue',emptyAmazon:'No verified objects in this region',epoch:'EPOCH',allEpochs:'All epochs',epochOrigins:'Origins · before 100 CE',epochUndated:'No confirmed date',epochNote:'The intervals are navigation aids, not universal historical periods.',pieces:'objects',loadingPieces:'Loading museum objects…',loadError:'We could not load the museum objects. Check your connection and try again.',retry:'Retry',locatedNote:'{located} of {total} objects located on the map · {approx} approximate by country',approxLocation:'Approximate location: origin-country centroid, not the exact site.',noLocation:'This object has no recorded location; it appears in the list only.',inventory:'INVENTORY',showingCap:'Showing {shown} of {total} · refine filters to see the rest',hideStamp:'Hide cartography label',showStamp:'Show cartography label',fullscreen:'Full screen',exitFullscreen:'Exit full screen',hidePanel:'Hide panel',showPanel:'Show filters',clusterApprox:'includes approximate by-country locations',clusterZoom:'Zoom to these objects'}};
 let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'es', selectedId=null, activeZone='all', activeEpoch='all', labelsOn=true, overviewMode=false, autoRotate=false, filterText='';
 // Embebido en el front: la ficha la abre el contenedor de objeto de Colección
 // (postMessage al padre con el id); la ficha propia queda como respaldo si el
@@ -469,8 +469,12 @@ renderer.domElement.addEventListener('pointerup', e => {
   const rect=renderer.domElement.getBoundingClientRect();
   zoneMouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   zoneRay.setFromCamera(zoneMouse,camera);
-  const markerHit=overviewMode?null:zoneRay.intersectObjects(markerGroup.children,true).find(h=>h.object.parent?.userData?.item&&h.object.parent.visible);
-  if(markerHit){selectPiece(markerHit.object.parent.userData.item.id);return;}
+  if(!overviewMode){
+    const pieceHit=zoneRay.intersectObject(pickSinglesMesh,false)[0];
+    if(pieceHit&&pieceHit.instanceId!=null&&pickSingles[pieceHit.instanceId]){selectPiece(pickSingles[pieceHit.instanceId].id);return;}
+  }
+  const clusterHit=zoneRay.intersectObject(pickClustersMesh,false)[0];
+  if(clusterHit&&clusterHit.instanceId!=null&&clusters[clusterHit.instanceId]){activateCluster(clusters[clusterHit.instanceId]);return;}
   const hit=zoneRay.intersectObjects(zones.map(z=>zoneMeshes[z].fill),false)[0];
   if(hit?.object?.userData?.zone)selectZone(hit.object.userData.zone);
 });
@@ -485,36 +489,228 @@ for(let i=0;i<76;i++) {
 }
 mapGroup.add(dots);
 
-// piece markers: geometrías y materiales compartidos para escalar a 1,064 piezas
+// ---- Marcadores con agrupación por zoom («montículos» de arcilla) ----
+// Las piezas cercanas se agregan en domos terracota cuyo tamaño crece con
+// log2(conteo) y llevan su conteo real en una píldora crema; al acercar la
+// cámara los domos se dividen en grupos menores y luego en piezas sueltas
+// pequeñas, de tamaño casi constante en pantalla. Todo instanciado
+// (geometrías/materiales compartidos): sin asignaciones por frame y con
+// conteo de instancias acotado, pensado para Android.
 const markerGroup=new THREE.Group();mapGroup.add(markerGroup);
 let markers={}, pieceLabels={};
-const markerStemGeo=new THREE.CylinderGeometry(.028,.048,.26,6);
-const markerOrbGeo=new THREE.SphereGeometry(.095,10,8);
-const markerHaloGeo=new THREE.CircleGeometry(.18,16);
-const markerStemMat=mat('#a66c4c');
-const markerHaloMat=new THREE.MeshBasicMaterial({color:'#fff4c6',transparent:true,opacity:.55,depthWrite:false});
-const markerOrbMats={};
-function markerOrbMat(tone){
-  if(!markerOrbMats[tone])markerOrbMats[tone]=new THREE.MeshStandardMaterial({color:tone,roughness:.35,metalness:.08,emissive:tone,emissiveIntensity:.12});
-  return markerOrbMats[tone];
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MAX_SINGLES=1100, MAX_CLUSTERS=240, MAX_CLUSTER_LABELS=36;
+const CLUSTER_CELLS=[.62,.42,.28,.18,.115]; // tamaño de celda por nivel de zoom
+const clusterTierFor=dist=>dist>16?0:dist>12?1:dist>9?2:dist>7.2?3:4;
+const unitOrbGeo=new THREE.SphereGeometry(1,10,8);
+const unitStemGeo=new THREE.CylinderGeometry(.30,.48,1,6);
+const unitHaloGeo=new THREE.CircleGeometry(1,20);
+const unitRingGeo=new THREE.TorusGeometry(1,.075,6,28);
+const unitDomeGeo=new THREE.SphereGeometry(1,14,10);
+const unitPickGeo=new THREE.SphereGeometry(1,8,6);
+const stemMat=mat('#a66c4c');
+const haloMat=new THREE.MeshBasicMaterial({color:'#fff4c6',transparent:true,opacity:.5,depthWrite:false});
+const approxRingMat=new THREE.MeshBasicMaterial({color:'#b3543e',transparent:true,opacity:.85,depthWrite:false});
+const orbMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.38,metalness:.06});
+const domeMat=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.55,metalness:.03,flatShading:true});
+const pickMat=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false});
+function instanced(geo,material,max,shadow=false){
+  const m=new THREE.InstancedMesh(geo,material,max);
+  m.count=0;m.frustumCulled=false;m.castShadow=shadow&&!isMobile;
+  // instanceColor se crea con el tamaño máximo antes de bajar count.
+  if(material===orbMat||material===domeMat){const white=new THREE.Color('#ffffff');for(let i=0;i<max;i++)m.setColorAt(i,white);}
+  markerGroup.add(m);return m;
+}
+const stemMesh=instanced(unitStemGeo,stemMat,MAX_SINGLES);
+const orbMesh=instanced(unitOrbGeo,orbMat,MAX_SINGLES,true);
+const haloMesh=instanced(unitHaloGeo,haloMat,MAX_SINGLES);
+const ringMesh=instanced(unitRingGeo,approxRingMat,MAX_SINGLES+MAX_CLUSTERS);
+const domeMesh=instanced(unitDomeGeo,domeMat,MAX_CLUSTERS,true);
+const pickSinglesMesh=instanced(unitPickGeo,pickMat,MAX_SINGLES);
+const pickClustersMesh=instanced(unitPickGeo,pickMat,MAX_CLUSTERS);
+// Pieza seleccionada: grupo propio para el pulso, fuera de las instancias.
+const selectedMarker=new THREE.Group();
+const selStem=new THREE.Mesh(unitStemGeo,stemMat);
+const selOrb=new THREE.Mesh(unitOrbGeo,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.3,metalness:.08,emissive:'#ffffff',emissiveIntensity:.18}));
+const selHalo=new THREE.Mesh(unitHaloGeo,haloMat);selHalo.rotation.x=-Math.PI/2;
+selectedMarker.add(selStem,selOrb,selHalo);selectedMarker.visible=false;markerGroup.add(selectedMarker);
+// Líneas del «florecimiento» (spiderfy) de un clúster expandido.
+const spiderGeo=new THREE.BufferGeometry();
+spiderGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*2*160),3));
+const spiderLines=new THREE.LineSegments(spiderGeo,new THREE.LineBasicMaterial({color:'#c39557',transparent:true,opacity:.65,depthWrite:false}));
+spiderLines.frustumCulled=false;spiderLines.visible=false;markerGroup.add(spiderLines);
+// Píldoras de conteo reutilizables (pool acotado, sin crear DOM por frame).
+const clusterLabelPool=[];
+for(let i=0;i<MAX_CLUSTER_LABELS;i++){
+  const el=document.createElement('div');el.className='cluster-label';el.style.display='none';
+  el.onclick=()=>{const c=clusters[+el.dataset.cluster];if(c)activateCluster(c);};
+  labelRoot.appendChild(el);clusterLabelPool.push(el);
+}
+let singles=[], clusters=[], pickSingles=[];
+let clusterTier=-1, markerDist=0, lastClusterCheck=0, lastLayoutAt=0;
+let expandedClusterKey=null, expandedAtDist=0, lastFilterSig=null;
+// __clusterize_start
+// Agrupación por rejilla en espacio del mapa: pura y testeable. Cada grupo
+// conserva sus piezas reales; el conteo mostrado es items.length, sin inventar.
+function clusterize(items,cell){
+  const grid=new Map();
+  for(const d of items){
+    const key=Math.floor(d._x/cell)+':'+Math.floor(d._z/cell);
+    let g=grid.get(key);
+    if(!g){g={key,items:[],x:0,z:0,approx:0,zoneCounts:{}};grid.set(key,g);}
+    g.items.push(d);g.x+=d._x;g.z+=d._z;
+    if(d.approx)g.approx++;
+    if(d.zone)g.zoneCounts[d.zone]=(g.zoneCounts[d.zone]||0)+1;
+  }
+  const groups=[...grid.values()];
+  for(const g of groups){
+    g.count=g.items.length;g.x/=g.count;g.z/=g.count;
+    g.zone=Object.entries(g.zoneCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
+    g.spread=0;
+    for(const d of g.items)g.spread=Math.max(g.spread,Math.hypot(d._x-g.x,d._z-g.z));
+  }
+  return groups;
+}
+// __clusterize_end
+function refreshClusters(){
+  const sig=[activeZone,activeEpoch,filterMaterial,filterCollection,filterText].join('|');
+  if(sig!==lastFilterSig){lastFilterSig=sig;expandedClusterKey=null;}
+  const dist=camera.position.distanceTo(controls.target);
+  clusterTier=clusterTierFor(dist);
+  const cell=CLUSTER_CELLS[clusterTier];
+  const located=data.filter(d=>d.lat!=null&&d.lon!=null&&passesFilters(d));
+  const groups=clusterize(located,cell);
+  singles=[];clusters=[];
+  let expanded=null;
+  for(const g of groups){
+    if(g.count===1){singles.push({item:g.items[0],x:g.x,z:g.z});continue;}
+    if(expandedClusterKey===g.key){expanded=g;continue;}
+    clusters.push(g);
+    // La pieza seleccionada se dibuja suelta y resaltada aunque su grupo
+    // siga contándola en el conteo real del domo.
+    const sel=g.items.find(d=>String(d.id)===String(selectedId));
+    if(sel)singles.push({item:sel,x:sel._x,z:sel._z});
+  }
+  if(expandedClusterKey&&!expanded)expandedClusterKey=null;
+  if(expanded){
+    // Florecimiento en espiral dorada: separa piezas coincidentes sin
+    // fingir sitios nuevos; las líneas atan cada pieza a su centro real.
+    const pos=spiderGeo.attributes.position.array;let n=0;
+    expanded.items.forEach((d,i)=>{
+      const ang=i*2.399963, rad=.075*Math.sqrt(i+1);
+      const x=expanded.x+Math.cos(ang)*rad, z=expanded.z+Math.sin(ang)*rad;
+      singles.push({item:d,x,z,expanded:true});
+      if(n<160){pos.set([expanded.x,.42,expanded.z,x,.42,z],n*6);n++;}
+    });
+    spiderGeo.setDrawRange(0,n*2);
+    spiderGeo.attributes.position.needsUpdate=true;
+    spiderLines.visible=true;
+  }else spiderLines.visible=false;
+  clusters.sort((a,b)=>b.count-a.count);
+  layoutMarkers();
+}
+const _dummy=new THREE.Object3D(), _color=new THREE.Color(), _dim=new THREE.Color('#cfc4ae'), _clay=new THREE.Color('#7e4630');
+function layoutMarkers(){
+  const dist=camera.position.distanceTo(controls.target);
+  markerDist=dist;lastLayoutAt=performance.now();
+  const [,h]=sceneSize();
+  const pxPerWorld=h/(2*dist*Math.tan(camera.fov*Math.PI/360));
+  // Orbe casi constante en pantalla (~7–10px): nunca globo al acercar.
+  const orbR=THREE.MathUtils.clamp(dist*.0042,.028,.075);
+  const stemH=orbR*3.4, orbY=.3+stemH+orbR*.6;
+  const shown=overviewMode?singles.filter(s=>String(s.item.id)===String(selectedId)):singles;
+  pickSingles=shown;
+  let si=0,ri=0;
+  for(const s of shown){
+    const d=s.item, isSel=String(d.id)===String(selectedId);
+    if(!isSel&&si<MAX_SINGLES){
+      _dummy.rotation.set(0,0,0);
+      _dummy.position.set(s.x,.3+stemH/2,s.z);_dummy.scale.set(orbR,stemH,orbR);_dummy.updateMatrix();
+      stemMesh.setMatrixAt(si,_dummy.matrix);
+      _dummy.position.set(s.x,orbY,s.z);_dummy.scale.setScalar(orbR);_dummy.updateMatrix();
+      orbMesh.setMatrixAt(si,_dummy.matrix);
+      _color.set(d.tone||zoneColors[d.zone]||'#a66c4c');
+      if(selectedId!=null)_color.lerp(_dim,.55); // vecinas se apagan
+      orbMesh.setColorAt(si,_color);
+      _dummy.rotation.set(-Math.PI/2,0,0);_dummy.position.set(s.x,.315,s.z);
+      _dummy.scale.setScalar(orbR*2.1);_dummy.updateMatrix();
+      haloMesh.setMatrixAt(si,_dummy.matrix);
+      si++;
+    }
+    if(d.approx&&ri<MAX_SINGLES+MAX_CLUSTERS){
+      // Anillo hueco óxido: ubicación aproximada por país, distinta de la exacta.
+      _dummy.rotation.set(Math.PI/2,0,0);_dummy.position.set(s.x,.32,s.z);
+      _dummy.scale.setScalar(orbR*1.6);_dummy.updateMatrix();
+      ringMesh.setMatrixAt(ri++,_dummy.matrix);
+    }
+  }
+  // Recogida táctil generosa aunque el orbe visible sea pequeño.
+  shown.forEach((s,i)=>{
+    if(i>=MAX_SINGLES)return;
+    _dummy.rotation.set(0,0,0);_dummy.position.set(s.x,orbY,s.z);
+    _dummy.scale.setScalar(Math.max(orbR*2.4,14/pxPerWorld));_dummy.updateMatrix();
+    pickSinglesMesh.setMatrixAt(i,_dummy.matrix);
+  });
+  stemMesh.count=orbMesh.count=haloMesh.count=si;
+  pickSinglesMesh.count=Math.min(shown.length,MAX_SINGLES);
+  const cell=CLUSTER_CELLS[clusterTier<0?clusterTierFor(dist):clusterTier];
+  clusters.forEach((c,i)=>{
+    if(i>=MAX_CLUSTERS)return;
+    const domePx=THREE.MathUtils.clamp(15+5.2*Math.log2(c.count),19,40);
+    c.domeR=Math.min(domePx/2/pxPerWorld,cell*.66);
+    c.domeTop=.3+c.domeR*.52;
+    _dummy.rotation.set(0,0,0);_dummy.position.set(c.x,.3,c.z);
+    _dummy.scale.set(c.domeR,c.domeR*.52,c.domeR);_dummy.updateMatrix();
+    domeMesh.setMatrixAt(i,_dummy.matrix);
+    _color.set(zoneColors[c.zone]||'#ba6c4b').lerp(_clay,Math.min(.5,.12*Math.log2(c.count)));
+    if(selectedId!=null&&!c.items.some(d=>String(d.id)===String(selectedId)))_color.lerp(_dim,.5);
+    domeMesh.setColorAt(i,_color);
+    if(c.approx>0&&ri<MAX_SINGLES+MAX_CLUSTERS){
+      _dummy.rotation.set(Math.PI/2,0,0);_dummy.position.set(c.x,.32,c.z);
+      _dummy.scale.setScalar(c.domeR*1.18);_dummy.updateMatrix();
+      ringMesh.setMatrixAt(ri++,_dummy.matrix);
+    }
+    _dummy.rotation.set(0,0,0);_dummy.position.set(c.x,c.domeTop,c.z);
+    _dummy.scale.setScalar(Math.max(c.domeR,16/pxPerWorld));_dummy.updateMatrix();
+    pickClustersMesh.setMatrixAt(i,_dummy.matrix);
+  });
+  domeMesh.count=pickClustersMesh.count=Math.min(clusters.length,MAX_CLUSTERS);
+  ringMesh.count=ri;
+  for(const m of [stemMesh,orbMesh,haloMesh,ringMesh,domeMesh,pickSinglesMesh,pickClustersMesh]){
+    m.instanceMatrix.needsUpdate=true;
+    if(m.instanceColor)m.instanceColor.needsUpdate=true;
+  }
+  const sel=selectedId!=null?data.find(d=>String(d.id)===String(selectedId)):null;
+  if(sel&&sel.lat!=null&&passesFilters(sel)&&!overviewMode){
+    const s=shown.find(x=>String(x.item.id)===String(sel.id));
+    const x=s?s.x:sel._x, z=s?s.z:sel._z;
+    selectedMarker.visible=true;
+    selectedMarker.position.set(x,0,z);
+    selStem.position.y=.3+stemH/2;selStem.scale.set(orbR*1.15,stemH,orbR*1.15);
+    selOrb.position.y=orbY;selOrb.scale.setScalar(orbR*1.3);
+    selOrb.material.color.set(sel.tone||'#ba6c4b');selOrb.material.emissive.set(sel.tone||'#ba6c4b');
+    selHalo.position.y=.315;selHalo.scale.setScalar(orbR*2.6);
+  }else selectedMarker.visible=false;
+}
+function activateCluster(c){
+  const dist=camera.position.distanceTo(controls.target);
+  // Coincidentes o ya al máximo zoom: el domo florece en espiral en vez de
+  // seguir acercando; en caso contrario el clic vuela un nivel más cerca.
+  if(clusterTier>=CLUSTER_CELLS.length-1||dist<=7.4||c.spread<.1){
+    expandedClusterKey=c.key;expandedAtDist=dist;refreshClusters();updateLabels();return;
+  }
+  flyTo(c.x,c.z,THREE.MathUtils.clamp(dist*.56,6.8,20),1.15);
 }
 function buildMarkers(){
-  while(markerGroup.children.length)markerGroup.remove(markerGroup.children[0]);
   markers={};
   for(const el of Object.values(pieceLabels))el.remove();
   pieceLabels={};
   for(const item of data){
     if(item.lat==null||item.lon==null)continue;
-    const g=new THREE.Group();
-    const stem=new THREE.Mesh(markerStemGeo,markerStemMat);stem.position.y=.17;g.add(stem);
-    const orb=new THREE.Mesh(markerOrbGeo,markerOrbMat(item.tone||zoneColors[item.zone]||'#a66c4c'));
-    orb.position.y=.36;orb.castShadow=true;g.add(orb);
-    const halo=new THREE.Mesh(markerHaloGeo,markerHaloMat);
-    halo.rotation.x=-Math.PI/2;halo.position.y=.02;g.add(halo);
     const [x,z]=mapPoint(item.displayLat??item.lat,item.displayLon??item.lon);
-    g.position.set(x,.3,z);g.userData.item=item;
-    markerGroup.add(g);markers[item.id]=g;
+    item._x=x;item._z=z;markers[item.id]=item;
   }
+  refreshClusters();
 }
 function ensurePieceLabel(d){
   if(pieceLabels[d.id])return pieceLabels[d.id];
@@ -614,6 +810,27 @@ if(labelsOn&&!overviewMode&&selectedId!=null){
     }
   }
 }
+// Conteos de clúster: píldoras crema sobre cada domo (las mayores primero,
+// acotadas y con clamp a los bordes como las píldoras de zona).
+let clusterLabelIdx=0;
+if(labelsOn){
+  clusters.forEach((c,i)=>{
+    if(clusterLabelIdx>=MAX_CLUSTER_LABELS)return;
+    const v=new THREE.Vector3(c.x,(c.domeTop||.5)+.14,c.z);v.project(camera);
+    if(!(v.z<1&&v.z>-1&&v.x>-1.1&&v.x<1.1&&v.y>-1.1&&v.y<1.1))return;
+    const el=clusterLabelPool[clusterLabelIdx++];
+    el.dataset.cluster=i;
+    el.innerHTML=c.count.toLocaleString('en-US')+(c.approx>0?'<small>≈</small>':'');
+    el.title=t('clusterZoom')+(c.approx>0?' · '+t('clusterApprox'):'');
+    let px=(v.x+1)*w/2,py=(-v.y+1)*h/2;
+    const pw=el.offsetWidth||34,ph=el.offsetHeight||18;
+    for(const q of placed){if(Math.abs(px-q.x)<(pw+q.w)/2+4&&Math.abs(py-q.y)<(ph+q.h)/2+3)py=q.y+(ph+q.h)/2+5;}
+    px=Math.min(Math.max(px,pw/2+6),Math.max(pw/2+6,w-pw/2-6));py=Math.min(Math.max(py,ph/2+6),Math.max(ph/2+6,h-ph/2-6));
+    placed.push({x:px,y:py,w:pw,h:ph});
+    el.style.display='block';el.style.left=px+'px';el.style.top=py+'px';
+  });
+}
+for(let i=clusterLabelIdx;i<MAX_CLUSTER_LABELS;i++)clusterLabelPool[i].style.display='none';
 for(const [id,el] of Object.entries(pieceLabels))if(!shownLabelIds.has(id))el.style.display='none';
 if(arcItem&&arcEnd){const v=arcEnd.position.clone().add(new THREE.Vector3(0,.5,0));v.project(camera);const el=$('#arc-label');const visible=v.z>-1&&v.z<1&&Math.abs(v.x)<.92&&Math.abs(v.y)<.92;el.style.display=visible?'block':'none';if(visible){const aw=el.offsetWidth||140;el.style.left=Math.min(Math.max((v.x+1)*w/2,6),Math.max(6,w-aw-6))+'px';el.style.top=Math.min(Math.max((-v.y+1)*h/2,18),Math.max(18,h-18))+'px';}}}
 
@@ -666,6 +883,7 @@ function populateList(){
       ?`<div class="load-state"><p>${t('loadError')}</p><button class="retry-btn" id="retryLoad" type="button">${t('retry')}</button></div>`
       :`<div class="load-state"><p>${t('loadingPieces')}</p></div>`;
     const rb=$('#retryLoad');if(rb)rb.onclick=()=>loadRealData();
+    refreshClusters();
     return;
   }
   const shown=data.filter(passesFilters);
@@ -675,6 +893,7 @@ function populateList(){
     +(shown.length>CAP?`<div class="list-cap">${t('showingCap').replace('{shown}',CAP).replace('{total}',shown.length.toLocaleString('en-US'))}</div>`:'')
     :`<div style="padding:25px 8px;color:#969287;font-size:11px">${activeZone==='Amazonía'&&dataState==='ready'&&counts['Amazonía']===0?t('emptyAmazon'):t('noResults')}</div>`;
   list.querySelectorAll('.piece-card').forEach(el=>el.onclick=()=>selectPiece(isNaN(+el.dataset.id)?el.dataset.id:+el.dataset.id));
+  refreshClusters();
 }
 
 function populateSelects(){
@@ -746,7 +965,7 @@ function selectPieceFromParent(id,force=false){
 function closeDetail(){selectedId=null;if(pendingParentOpen){clearTimeout(pendingParentOpen.timer);pendingParentOpen=null;}$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
 function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía'&&dataState==='ready'&&counts['Amazonía']===0)toast(t('emptyAmazon'));updateLabels()}
 function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?30:28,1.5);updateLabels()}
-let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=((innerWidth<=760||innerHeight<=500)?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
+let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=((innerWidth<=760||innerHeight<=500)?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:(reducedMotion?.01:duration)*1000};}
 function updateFlight(now){if(!flight)return;let t0=Math.min(1,(now-flight.start)/flight.duration);let e=t0<.5?4*t0*t0*t0:1-Math.pow(-2*t0+2,3)/2;camera.position.lerpVectors(flight.fromPos,flight.toPos,e);controls.target.lerpVectors(flight.fromTarget,flight.toTarget,e);if(t0>=1)flight=null;}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
 function setLanguage(next){const oldZone=$('#zoneSelect').value,oldMaterial=$('#materialSelect').value,oldCollection=$('#collectionSelect').value,oldEpoch=$('#epochSelect').value;lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;el.textContent=t(key)});document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=t(el.dataset.placeholder));document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nAria)));refreshFullscreenBtn();$('#langToggle').innerHTML=lang==='es'?'<span class="active">ES</span><span>/</span><span>EN</span>':'<span>ES</span><span>/</span><span class="active">EN</span>';populateSelects();$('#zoneSelect').value=oldZone;$('#materialSelect').value=oldMaterial;$('#collectionSelect').value=oldCollection;$('#epochSelect').value=oldEpoch;activeEpoch=oldEpoch;filterMaterial=$('#materialSelect').value;filterCollection=$('#collectionSelect').value;collectionStats();populateList();if(selectedId){const sel=data.find(d=>d.id===selectedId);if(sel)$('#detailContent').innerHTML=detailHtml(sel);}$('#mapStamp').title=t('mapTooltip');refreshZoneLabels();updatePanelFoot();updateLabels();if(dataLoadStarted)loadRealData();}
@@ -973,7 +1192,12 @@ async function loadRealData(){
 buildMarkers();refreshZoneLabels();
 populateSelects();collectionStats();populateList();if(lang==='en')setLanguage('en');
 loadRealData();
-let last=performance.now(),frame=0;function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;updateFlight(now);controls.autoRotate=autoRotate;controls.update();for(const m of Object.values(markers)){const d=m.userData.item;const active=selectedId===d.id;m.scale.setScalar(active?1.35+Math.sin(now/170)*.1:1);m.visible=!overviewMode&&passesFilters(d);}
+let last=performance.now(),frame=0;function animate(now){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;updateFlight(now);controls.autoRotate=autoRotate;controls.update();
+{const dist=camera.position.distanceTo(controls.target);
+ if(expandedClusterKey&&dist>expandedAtDist+2.5){expandedClusterKey=null;refreshClusters();}
+ else if(clusterTierFor(dist)!==clusterTier&&now-lastClusterCheck>120){lastClusterCheck=now;refreshClusters();}
+ else if(markerDist&&Math.abs(dist-markerDist)/markerDist>.03&&now-lastLayoutAt>80)layoutMarkers();
+ if(selectedMarker.visible)selectedMarker.scale.setScalar(reducedMotion?1:1+Math.sin(now/220)*.07);}
 for(const [z,o] of Object.entries(zoneMeshes)){const active=activeZone===z&&!overviewMode,pulse=.5+.5*Math.sin(now/520+z.length);o.fill.material.opacity=active ? .38 : .17;o.glow.material.opacity=active ? .28 : .13+pulse*.04;o.edge.material.opacity=active ? .85 : .46;}
 if(arcItem&&arcDot&&arcCurve){arcDot.position.copy(arcCurve.getPoint((now%2800)/2800));if(arcLine)arcLine.material.dashOffset=-(now/850)%1}
 updateLabels();renderer.render(scene,camera);}
