@@ -224,7 +224,13 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     if (!wrapRef.current) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setSize({ w: width, h: height });
+      if (width < 10 || height < 10) return; // oculto al alternar a 3D
+      setSize((prev) => {
+        if (prev.w && (Math.abs(prev.w - width) > 2 || Math.abs(prev.h - height) > 2)) {
+          setView((v) => v && ({ ...v, x: v.x + (width - prev.w) / 2, y: v.y + (height - prev.h) / 2 }));
+        }
+        return { w: width, h: height };
+      });
       setView((v) => v || fitView(width, height));
     });
     ro.observe(wrapRef.current);

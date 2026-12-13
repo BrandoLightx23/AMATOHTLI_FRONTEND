@@ -25,6 +25,22 @@ const currentView = () => {
   return views.some(([id]) => id === hash) ? hash : "inicio";
 };
 const createRelief = () => lazy(() => import("./terrain.jsx"));
+const Map2D = lazy(() => import("./map2d.jsx"));
+// Modo inicial del mapa: elección guardada; si no hay, 2D ligero en
+// pantallas pequeñas, táctiles, con ahorro de datos o movimiento reducido.
+const initialMapMode = () => {
+  try {
+    const saved = localStorage.getItem("amatohtli-map-mode");
+    if (saved === "2d" || saved === "3d") return saved;
+  } catch {}
+  const light =
+    matchMedia("(max-width:1023px)").matches ||
+    matchMedia("(pointer:coarse)").matches ||
+    matchMedia("(prefers-reduced-motion:reduce)").matches ||
+    navigator.connection?.saveData ||
+    (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  return light ? "2d" : "3d";
+};
 const GameHub = lazy(() => import("./games/GameHub.jsx"));
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const imgSrc = (p) => p.image;
@@ -198,7 +214,8 @@ function App() {
     [langOpen, setLangOpen] = useState(false),
     [zoom, setZoom] = useState(1),
     [period, setPeriod] = useState("all"),
-    [mapMode, setMapMode] = useState("2d"),
+    [mapMode, setMapMode] = useState(initialMapMode),
+    [mapVisited, setMapVisited] = useState(() => new Set()),
     [mapReady, setMapReady] = useState(false),
     [mapPieceId, setMapPieceId] = useState(null),
     [mapZoom, setMapZoom] = useState(1),
@@ -289,25 +306,9 @@ function App() {
     document.getElementById(active)?.focus({ preventScroll: true });
   }, [active]);
   useEffect(() => {
-    let ob = new IntersectionObserver(
-      (es) => {
-        if (es[0].isIntersecting) {
-          setMapReady(true);
-          if (
-            !(navigator.deviceMemory && navigator.deviceMemory <= 4) &&
-            !matchMedia("(max-width:1023px)").matches &&
-            !matchMedia("(pointer:coarse)").matches &&
-            !navigator.connection?.saveData &&
-            !matchMedia("(prefers-reduced-motion:reduce)").matches
-          ) setMapMode("3d");
-          ob.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    if (mapRef.current) ob.observe(mapRef.current);
-    return () => ob.disconnect();
-  }, []);
+    try { localStorage.setItem("amatohtli-map-mode", mapMode); } catch {}
+    if (active === "mapa") setMapVisited((v) => (v.has(mapMode) ? v : new Set(v).add(mapMode)));
+  }, [mapMode, active]);
   useEffect(() => {
     if (!selected) return;
     lastFocus.current = document.activeElement;
@@ -358,13 +359,18 @@ function App() {
   }, [t]);
   // El mapa embebido pide abrir la ficha del front (el contenedor de objeto
   // de Colección) por id; si el catálogo aún carga, la petición se encola.
+  // Abrir la ficha del front desde cualquier modo del mapa (2D o 3D),
+  // conservando la nota de ubicación aproximada / sin ubicación.
+  const openPieceFromMap = useCallback((id, { approx = false, noLocation = false } = {}) => {
+    setMapNote({ id: String(id), approx: !!approx, noLocation: !!noLocation });
+    setZoomOpen(false);
+    setSelectedId(String(id));
+  }, []);
   useEffect(() => {
     const reply = (type, id) =>
       mapFrameRef.current?.contentWindow?.postMessage({ type, id }, window.location.origin);
     const openFromMap = ({ id, approx, noLocation }) => {
-      setMapNote({ id, approx: !!approx, noLocation: !!noLocation });
-      setZoomOpen(false);
-      setSelectedId(id);
+      openPieceFromMap(id, { approx, noLocation });
       reply("amatohtli:open-piece-ok", id);
     };
     if (pendingMapPiece.current) {
@@ -394,13 +400,13 @@ function App() {
   useEffect(() => { setMapFrameReady(false); }, [lang]);
   useEffect(() => { if (active !== "mapa") setMapFrameReady(false); }, [active]);
   useEffect(() => {
-    if (active === "mapa" && mapPieceId && mapFrameReady) {
+    if (active === "mapa" && mapMode === "3d" && mapPieceId && mapFrameReady) {
       mapFrameRef.current?.contentWindow?.postMessage(
         { type: "amatohtli:select-piece", id: String(mapPieceId) },
         window.location.origin,
       );
     }
-  }, [active, mapPieceId, mapFrameReady, lang]);
+  }, [active, mapMode, mapPieceId, mapFrameReady, lang]);
   const reset = () => { setQuery(""); setCollectionId(null); setCulture(ALL); setMaterial(ALL); setRegion(ALL); setOnlySaved(false); };
   const countLabel = (n) => t(n === 1 ? "home.countOne" : "home.countMany", { n });
 
@@ -605,17 +611,44 @@ function App() {
           </div>
         </section>
 
-        <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef} style={{ padding: 0, display: "block" }}>
-          {active === "mapa" && (
-            <iframe
-              ref={mapFrameRef}
-              key={lang}
-              title={t("nav.map")}
-              src={`/mapa/index.html?lang=${lang}&embed=1&api=${encodeURIComponent(apiBase)}`}
-              loading="lazy"
-              style={{ display: "block", width: "100%", height: "calc(100dvh - var(--header-height) - env(safe-area-inset-top))", border: 0 }}
-            />
-          )}
+        <section className="map-section" id="mapa" hidden={active !== "mapa"} tabIndex={-1} ref={mapRef}
+          style={{ padding: 0, display: "flex", flexDirection: "column", height: "calc(100dvh - var(--header-height) - env(safe-area-inset-top))" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "8px var(--gutter, 20px)", background: "var(--paper, #f5f2eb)", borderBottom: "1px solid var(--line, #dbd7ce)", flexShrink: 0 }}>
+            <span style={{ fontSize: 10, letterSpacing: 2, fontWeight: 600, color: "#525e49" }}>{t("map.atlas")}</span>
+            <div className="map-switch" role="group" aria-label={t("map.mode")}
+              style={{ borderColor: "#b9bbae", background: "#fffdf7" }}>
+              <button className={mapMode === "2d" ? "selected" : ""} aria-pressed={mapMode === "2d"}
+                style={{ color: mapMode === "2d" ? undefined : "#525e49", fontSize: 12, padding: "7px 12px", minHeight: 36 }}
+                onClick={() => setMapMode("2d")}>{t("map2d.mode2d")}</button>
+              <button className={mapMode === "3d" ? "selected" : ""} aria-pressed={mapMode === "3d"}
+                style={{ color: mapMode === "3d" ? undefined : "#525e49", fontSize: 12, padding: "7px 12px", minHeight: 36 }}
+                onClick={() => setMapMode("3d")}>{t("map2d.mode3d")}</button>
+            </div>
+          </div>
+          <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
+            {((active === "mapa" && mapMode === "2d") || mapVisited.has("2d")) && (
+              <div hidden={mapMode !== "2d"} style={{ height: "100%" }}>
+                <Suspense fallback={<p role="status" style={{ padding: 24 }}>{t("map.loading")}</p>}>
+                  <Map2D pieces={L} status={catalogStatus} lang={lang} t={t}
+                    onOpenPiece={openPieceFromMap}
+                    onRetryCatalog={() => setCatalogAttempt((n) => n + 1)}
+                    externalPieceId={mapMode === "2d" ? mapPieceId : null}
+                    onExternalConsumed={() => setMapPieceId(null)} />
+                </Suspense>
+              </div>
+            )}
+            {((active === "mapa" && mapMode === "3d") || mapVisited.has("3d")) && (
+              <iframe
+                ref={mapFrameRef}
+                key={lang}
+                title={t("nav.map")}
+                hidden={mapMode !== "3d"}
+                src={`/mapa/index.html?lang=${lang}&embed=1&api=${encodeURIComponent(apiBase)}`}
+                loading="lazy"
+                style={{ display: mapMode === "3d" ? "block" : "none", width: "100%", height: "100%", border: 0 }}
+              />
+            )}
+          </div>
         </section>
 
         <section className="timeline-section section-pad" id="tiempo" hidden={active !== "tiempo"} tabIndex={-1}>
