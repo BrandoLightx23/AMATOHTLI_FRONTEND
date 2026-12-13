@@ -341,9 +341,20 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   }, [pseudoFullscreen]);
   useEffect(() => {
     if (!pseudoFullscreen) return;
-    const onKey = (e) => { if (e.key === "Escape") setPseudoFullscreen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const compact = window.matchMedia(COMPACT_QUERY).matches;
+    const onKey = (e) => {
+      if (e.key === "Escape" || (!compact && e.key === "Esc")) {
+        if (!compact) e.preventDefault();
+        setPseudoFullscreen(false);
+      }
+    };
+    // En escritorio se escucha en captura sobre document: si el foco
+    // quedó en un control que detiene la propagación (select, buscador)
+    // o en el canvas, Esc debe salir igual del pseudo-fullscreen. En
+    // móvil se conserva el listener original en window.
+    const target = compact ? window : document;
+    target.addEventListener("keydown", onKey, !compact);
+    return () => target.removeEventListener("keydown", onKey, !compact);
   }, [pseudoFullscreen]);
   // Sincronía con el modo 3D (iframe, mismo origen): si allá se oculta
   // el panel o el sello, aquí se refleja al alternar sin recargar.

@@ -44,6 +44,16 @@
    excluye teléfono vertical (≤760px) y horizontal de poco alto
    (≤500px): el comportamiento móvil no cambia. */
 @media (min-width: 761px) and (min-height: 501px) {
+  /* responsive.css da a .map-visual block-size:44rem a ≥900px (alto
+     del mapa editorial anterior). La regla base de arriba solo anuló
+     min-block-size, así que el visual/canvas quedaba capado a 704px
+     aunque el contenedor midiera 750px en ventana o 895px en
+     pantalla completa: el cono sur se cortaba en línea recta a esa
+     altura y debajo quedaba océano vacío. Con block-size:auto manda
+     inset:0 y el canvas llena el contenedor; el ResizeObserver
+     reencuadra con el tamaño real. Solo escritorio: en móvil las
+     reglas de franja/columna ya fijan su propio tamaño. */
+  .map2d .map2d-visual { block-size: auto; inline-size: auto; }
   .map2d:fullscreen { width: 100dvw; height: 100dvh; }
   /* Pseudo-pantalla completa en escritorio: el elemento fijo quedaba
      recortado por el overflow:clip de main (body.mapa-activo en
