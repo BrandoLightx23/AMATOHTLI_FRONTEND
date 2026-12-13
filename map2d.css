@@ -45,6 +45,17 @@
    (≤500px): el comportamiento móvil no cambia. */
 @media (min-width: 761px) and (min-height: 501px) {
   .map2d:fullscreen { width: 100dvw; height: 100dvh; }
+  /* Pseudo-pantalla completa en escritorio: el elemento fijo quedaba
+     recortado por el overflow:clip de main (body.mapa-activo en
+     responsive.css) a la caja bajo el encabezado, y el encabezado
+     del sitio seguía visible sobre el mapa. Se desrecorta el
+     ancestro y se oculta el encabezado mientras dura el pseudo. */
+  body.map2d-pseudo-fs-on.mapa-activo main {
+    overflow: visible;
+    height: auto;
+  }
+  body.map2d-pseudo-fs-on header { display: none; }
+  .map2d-pseudo-fs { width: 100dvw; }
 }
 .map2d-pseudo-fs {
   position: fixed;

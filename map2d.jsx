@@ -220,20 +220,26 @@ function pathOf(polygons) {
 // Tijuana y Buenos Aires dentro con el continente lo más grande
 // posible sin cortes.
 const FIT_BOUNDS = { latN: 33, latS: -37, lonW: -124, lonE: -34 };
-const FIT_BBOX = (() => {
+const fitBboxOf = (bounds) => {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   for (let i = 0; i <= 40; i++) {
     const f = i / 40;
-    const lon = FIT_BOUNDS.lonW + (FIT_BOUNDS.lonE - FIT_BOUNDS.lonW) * f;
-    const lat = FIT_BOUNDS.latS + (FIT_BOUNDS.latN - FIT_BOUNDS.latS) * f;
-    for (const [la, lo] of [[FIT_BOUNDS.latN, lon], [FIT_BOUNDS.latS, lon], [lat, FIT_BOUNDS.lonW], [lat, FIT_BOUNDS.lonE]]) {
+    const lon = bounds.lonW + (bounds.lonE - bounds.lonW) * f;
+    const lat = bounds.latS + (bounds.latN - bounds.latS) * f;
+    for (const [la, lo] of [[bounds.latN, lon], [bounds.latS, lon], [lat, bounds.lonW], [lat, bounds.lonE]]) {
       const [x, y] = project(la, lo);
       if (x < x1) x1 = x; if (x > x2) x2 = x;
       if (y < y1) y1 = y; if (y > y2) y2 = y;
     }
   }
   return { x1, y1, x2, y2 };
-})();
+};
+const FIT_BBOX = fitBboxOf(FIT_BOUNDS);
+// Solo escritorio: hasta 41°S para que el sur argentino no quede
+// cortado en el borde inferior del lienzo (con 37°S la tierra seguía
+// dibujándose fuera de cuadro y se veía truncada). El encuadre móvil
+// aprobado conserva FIT_BBOX tal cual.
+const FIT_BBOX_DESKTOP = fitBboxOf({ ...FIT_BOUNDS, latS: -41 });
 
 const EPOCHS = ["all", "origins", "first", "second", "third", "fourth", "undated"];
 const ALL = "all";
@@ -305,8 +311,16 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     if (document.fullscreenElement || pseudoFullscreen) { exitFullscreen(); return; }
     const el = rootRef.current;
     if (el?.requestFullscreen) {
+      // Con opciones primero; si el navegador las rechaza (p. ej.
+      // navigationUI no soportado), reintentar la llamada simple antes
+      // de caer a pseudo-pantalla completa: la API real es la que
+      // garantiza cubrir también el encabezado del sitio.
       try { await el.requestFullscreen({ navigationUI: "hide" }); return; }
-      catch { /* denegada: cae a pseudo-pantalla completa */ }
+      catch { /* sigue al reintento simple */ }
+      if (!window.matchMedia(COMPACT_QUERY).matches) {
+        try { await el.requestFullscreen(); return; }
+        catch { /* denegada: cae a pseudo-pantalla completa */ }
+      }
     }
     setPseudoFullscreen(true);
   }, [pseudoFullscreen, exitFullscreen]);
@@ -315,6 +329,16 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
+  // Pseudo-pantalla completa: clase en body para que el CSS de
+  // escritorio pueda desrecortar el ancestro (main con overflow:clip
+  // recortaba el elemento fijo a la caja bajo el encabezado, que
+  // seguía visible) y ocultar el encabezado. En móvil la clase no
+  // tiene reglas asociadas: el comportamiento aprobado no cambia.
+  useEffect(() => {
+    if (!window.matchMedia(COMPACT_QUERY).matches)
+      document.body.classList.toggle("map2d-pseudo-fs-on", pseudoFullscreen);
+    return () => document.body.classList.remove("map2d-pseudo-fs-on");
+  }, [pseudoFullscreen]);
   useEffect(() => {
     if (!pseudoFullscreen) return;
     const onKey = (e) => { if (e.key === "Escape") setPseudoFullscreen(false); };
@@ -472,19 +496,20 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     const compact = typeof window !== "undefined" && window.matchMedia(COMPACT_QUERY).matches;
     if (!compact && panelOpen) {
       const left = 23 + Math.min(408, w - 46) + 20;
-      const right = w - 24, top = 10, bottom = h - 14;
+      const right = w - 24, top = 18, bottom = h - 30;
       return { cx: (left + right) / 2, cy: (top + bottom) / 2, availW: right - left, availH: bottom - top };
     }
     if (compact) {
       const top = 8, bottom = h - 8; // franja del mapa; filtros debajo o a la derecha
       return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 16, availH: bottom - top };
     }
-    const top = 10, bottom = h - 14;
+    const top = 18, bottom = h - 30;
     return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 48, availH: bottom - top };
   }, [panelOpen]);
 
   const fitView = useCallback((w, h) => {
-    const { x1, y1, x2, y2 } = FIT_BBOX;
+    const compact = typeof window !== "undefined" && window.matchMedia(COMPACT_QUERY).matches;
+    const { x1, y1, x2, y2 } = compact ? FIT_BBOX : FIT_BBOX_DESKTOP;
     const { cx, cy, availW, availH } = viewCenter(w, h);
     const k = Math.min(availW / (x2 - x1), availH / (y2 - y1));
     return { k, x: cx - ((x1 + x2) / 2) * k, y: cy - ((y1 + y2) / 2) * k };
@@ -534,14 +559,16 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     return () => ro.disconnect();
   }, [fitView, viewCenter]);
 
-  // En pantalla completa de escritorio, mostrar/ocultar el panel
-  // cambia el área útil: si la vista sigue en la general (sin mover),
-  // se reencuadra para el nuevo espacio libre.
+  // En escritorio, mostrar/ocultar el panel cambia el área útil
+  // (ancho libre a su derecha): si la vista sigue en la general (sin
+  // mover), se reencuadra recalculando escala y centro —también el
+  // vertical— para el nuevo espacio, en ventana y en pantalla
+  // completa. Sin esto, al volver a mostrar el panel el encuadre
+  // quedaba con la escala/centro del área anterior y Argentina se
+  // cortaba por abajo.
   useEffect(() => {
     if (viewTouched.current || !size.w) return;
-    const fsNow = document.fullscreenElement === rootRef.current ||
-      !!rootRef.current?.classList.contains("map2d-pseudo-fs");
-    if (fsNow && !window.matchMedia(COMPACT_QUERY).matches)
+    if (!window.matchMedia(COMPACT_QUERY).matches)
       setView(fitView(size.w, size.h));
     // Solo al alternar el panel; size/fitView se leen frescos del render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
