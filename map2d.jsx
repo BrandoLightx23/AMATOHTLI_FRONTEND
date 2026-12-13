@@ -107,14 +107,27 @@ let geoPromise = null;
 function loadGeo() {
   if (!geoPromise) {
     // map-data.js vive en publicDir (amatohtli/public/mapa) y lo comparte el
-    // iframe 3D. Vite prohíbe importar archivos de /public —incluso con
-    // @vite-ignore si el especificador es literal—, así que la URL se
-    // construye en runtime (misma base absoluta que el src del iframe 3D)
-    // y el navegador lo importa como módulo estático, sin duplicar los
-    // 522K de datos en el bundle. La promesa se cachea: alternar 2D/3D
-    // no vuelve a descargar el archivo; si falla, se limpia para reintentar.
+    // iframe 3D. Vite prohíbe importar archivos de /public: en dev su
+    // middleware intercepta la petición del módulo aunque el especificador
+    // se construya en runtime con @vite-ignore. Por eso se descarga como
+    // texto con fetch (GET normal, servido desde publicDir en dev y build,
+    // misma base que el src del iframe 3D) y se importa desde un Blob URL;
+    // map-data.js es datos puros, sin imports propios, así que el blob no
+    // rompe rutas relativas. Sin duplicar los 522K en el bundle. La promesa
+    // se cachea: alternar 2D/3D no vuelve a descargar el archivo; si falla,
+    // se limpia para reintentar.
     const geoUrl = `${import.meta.env.BASE_URL}mapa/map-data.js`;
-    geoPromise = import(/* @vite-ignore */ geoUrl).catch((e) => { geoPromise = null; throw e; });
+    geoPromise = (async () => {
+      const res = await fetch(geoUrl);
+      if (!res.ok) throw new Error(`map-data.js: HTTP ${res.status}`);
+      const code = await res.text();
+      const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      try {
+        return await import(/* @vite-ignore */ blobUrl);
+      } finally {
+        URL.revokeObjectURL(blobUrl);
+      }
+    })().catch((e) => { geoPromise = null; throw e; });
   }
   return geoPromise;
 }
