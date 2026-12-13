@@ -106,7 +106,15 @@ export function derivePiece(p) {
 let geoPromise = null;
 function loadGeo() {
   if (!geoPromise) {
-    geoPromise = import(/* @vite-ignore */ "/mapa/map-data.js").catch((e) => { geoPromise = null; throw e; });
+    // map-data.js vive en publicDir (amatohtli/public/mapa) y lo comparte el
+    // iframe 3D. Vite prohíbe importar archivos de /public —incluso con
+    // @vite-ignore si el especificador es literal—, así que la URL se
+    // construye en runtime (misma base absoluta que el src del iframe 3D)
+    // y el navegador lo importa como módulo estático, sin duplicar los
+    // 522K de datos en el bundle. La promesa se cachea: alternar 2D/3D
+    // no vuelve a descargar el archivo; si falla, se limpia para reintentar.
+    const geoUrl = `${import.meta.env.BASE_URL}mapa/map-data.js`;
+    geoPromise = import(/* @vite-ignore */ geoUrl).catch((e) => { geoPromise = null; throw e; });
   }
   return geoPromise;
 }
