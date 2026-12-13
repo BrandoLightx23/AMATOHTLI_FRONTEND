@@ -1,16 +1,19 @@
 // Mapa 2D ligero (Canvas, sin WebGL) para teléfonos y accesibilidad.
-// Base visual: el mapa del front anterior (países de América coloreados,
-// leyenda flotante «Regiones» con conteos, zoom arriba a la izquierda),
-// recoloreado con la paleta actual del front (verde profundo, dorado,
-// crema, terracota, salvia, arena, teal). Elementos del mapa 3D: costas
-// Natural Earth en proyección Equal Earth, mundo atenuado, ríos/lagos,
-// arcos a museos y sello cartográfico. Las fronteras actuales son solo
-// referencia de navegación en este modo 2D; el mapa 3D no las usa.
+// Ocupa el mismo espacio que el modo 3D: mapa a pantalla completa de la
+// sección con el mismo contenedor de filtros del 3D flotando a la
+// izquierda (panel Explorar: búsqueda, vista general, época, zona,
+// material, colección, lista de piezas y pie de cobertura). Base visual:
+// el mapa del front anterior (países de América coloreados, leyenda
+// flotante «Regiones» con conteos) recoloreado con la paleta actual.
+// Elementos del mapa 3D: costas Natural Earth en proyección Equal Earth,
+// mundo atenuado, ríos/lagos, arcos a museos y sello cartográfico. Las
+// fronteras actuales son solo referencia de navegación en este modo 2D;
+// el mapa 3D no las usa.
 // Datos: /mapa/map-data.js (costas) y /mapa/countries-data.js (países
 // Natural Earth admin-0 simplificados), compartidos como archivos
 // estáticos en publicDir.
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Plus, Minus, RotateCcw, Compass, Search, X, Info, ChevronDown } from "lucide-react";
+import { X, Info, ChevronDown } from "lucide-react";
 import "./map2d.css";
 
 const DEG = Math.PI / 180;
@@ -45,7 +48,6 @@ export function unproject(x, y) {
 const ZONES = ["Mesoamérica", "Caribe", "Área Intermedia", "Andes", "Amazonía"];
 const ZONE_EN = { "Mesoamérica": "Mesoamerica", "Caribe": "Caribbean", "Área Intermedia": "Intermediate Area", "Andes": "Andes", "Amazonía": "Amazonia" };
 const ZONE_COORDS = { "Mesoamérica": [21, -100], "Caribe": [19.5, -69], "Área Intermedia": [7, -78], "Andes": [-15, -74], "Amazonía": [-5, -56] };
-const ZONE_COLORS = { "Mesoamérica": "#ba6c4b", "Caribe": "#2f8f86", "Área Intermedia": "#3f8a68", "Andes": "#b98f3e", "Amazonía": "#6da35f" };
 // Zonas culturales editoriales aproximadas, nunca fronteras geográficas.
 // Solo se usan para asignar cada pieza a una zona (filtro del panel);
 // ya no se dibujan sobre la base de países.
@@ -224,9 +226,15 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   // Leyenda Regiones: abierta en escritorio, colapsada en teléfono para
-  // no tapar el mapa.
+  // no tapar el mapa (mismo corte móvil que el panel del 3D: 760px).
   const [legendOpen, setLegendOpen] = useState(
-    () => typeof window === "undefined" || window.matchMedia("(min-width: 900px)").matches);
+    () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
+  // Panel Explorar, como en el 3D: abierto en escritorio (ocultable con
+  // ‹ y recuperable con la píldora), hoja inferior en teléfono que
+  // arranca asomando y se despliega al tocar la cabecera.
+  const [panelOpen, setPanelOpen] = useState(
+    () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
+  const searchRef = useRef(null);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
   const dragged = useRef(false);
@@ -348,11 +356,25 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     };
   }, [geo]);
 
+  // Centro útil de la vista: en escritorio el panel Explorar flota a la
+  // izquierda (408px + márgenes, igual que el 3D), así que América se
+  // encuadra en el espacio libre a su derecha; en teléfono la hoja
+  // asoma 64px por abajo.
+  const viewCenter = useCallback((w, h) => {
+    if (w > 760 && panelOpen) {
+      const left = 23 + Math.min(408, w - 46) + 16;
+      return { cx: left + (w - left) / 2, cy: h / 2, availW: w - left, availH: h };
+    }
+    if (w <= 760) return { cx: w / 2, cy: (h - 64) / 2, availW: w, availH: h - 64 };
+    return { cx: w / 2, cy: h / 2, availW: w, availH: h };
+  }, [panelOpen]);
+
   const fitView = useCallback((w, h) => {
     const [x1, y1] = project(72, -168), [x2, y2] = project(-56, -32);
-    const k = Math.min(w / (x2 - x1), h / (y2 - y1)) * 0.98;
-    return { k, x: (w - (x1 + x2) * k) / 2, y: (h - (y1 + y2) * k) / 2 };
-  }, []);
+    const { cx, cy, availW, availH } = viewCenter(w, h);
+    const k = Math.min(availW / (x2 - x1), availH / (y2 - y1)) * 0.98;
+    return { k, x: cx - ((x1 + x2) / 2) * k, y: cy - ((y1 + y2) / 2) * k };
+  }, [viewCenter]);
 
   useEffect(() => {
     if (!wrapRef.current) return;
@@ -383,12 +405,16 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const base = fitView(size.w, size.h).k;
       const k = Math.max(v.k, base * zoomFactor);
       const [x, y] = project(lat, lon);
-      return { k, x: size.w / 2 - x * k, y: size.h / 2 - y * k };
+      const { cx, cy } = viewCenter(size.w, size.h);
+      return { k, x: cx - x * k, y: cy - y * k };
     });
-  }, [size, fitView]);
+  }, [size, fitView, viewCenter]);
 
   const select = useCallback((d, center = true) => {
     setSelectedId(d.id);
+    // En teléfono la hoja se repliega al elegir para ver la pieza y su
+    // tarjeta sobre el mapa, como la ficha del 3D.
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches) setPanelOpen(false);
     if (center && d.displayLat != null) centerOn(d.displayLat, d.displayLon);
     else if (center && d.zone) centerOn(...ZONE_COORDS[d.zone], 1.6);
   }, [centerOn]);
@@ -403,11 +429,12 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const [minLat, minLon, maxLat, maxLon] = c.bbox;
       const [x1, y1] = project(maxLat, minLon), [x2, y2] = project(minLat, maxLon);
       const base = fitView(size.w, size.h).k;
-      const fit = Math.min(size.w / Math.max(x2 - x1, 0.01), size.h / Math.max(y2 - y1, 0.01)) * 0.72;
+      const { cx, cy, availW, availH } = viewCenter(size.w, size.h);
+      const fit = Math.min(availW / Math.max(x2 - x1, 0.01), availH / Math.max(y2 - y1, 0.01)) * 0.72;
       const k = Math.min(base * 8, Math.max(base, fit));
-      setView({ k, x: size.w / 2 - ((x1 + x2) / 2) * k, y: size.h / 2 - ((y1 + y2) / 2) * k });
+      setView({ k, x: cx - ((x1 + x2) / 2) * k, y: cy - ((y1 + y2) / 2) * k });
     }
-  }, [country, paths, size, fitView]);
+  }, [country, paths, size, fitView, viewCenter]);
 
   // «Ver territorio» desde Colección: llega seleccionado aunque los
   // filtros activos lo escondieran.
@@ -508,7 +535,8 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     }
   }, [paths, view, size, filtered, selected, selectedId, country, countryCounts, catalogCountries, countryColor]);
 
-  const zoomBy = useCallback((factor, cx = size.w / 2, cy = size.h / 2) => {
+  const zoomBy = useCallback((factor, cx, cy) => {
+    if (cx == null) { const c = viewCenter(size.w, size.h); cx = c.cx; cy = c.cy; }
     setView((v) => {
       if (!v) return v;
       const base = fitView(size.w, size.h).k;
@@ -516,7 +544,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const s = k / v.k;
       return { k, x: cx - (cx - v.x) * s, y: cy - (cy - v.y) * s };
     });
-  }, [size, fitView]);
+  }, [size, fitView, viewCenter]);
 
   const onPointerDown = (e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -584,6 +612,18 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     e.preventDefault();
   };
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && wrapRef.current?.offsetParent) {
+        e.preventDefault();
+        setPanelOpen(true);
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const clearFilters = () => { setEpoch(ALL); setZone(ALL); setMaterial(ALL); setCollection(ALL); setCountry(ALL); setSearch(""); };
   const filtering = epoch !== ALL || zone !== ALL || material !== ALL || collection !== ALL || country !== ALL || !!search;
   const selectedPos = selected?.displayLat != null ? toScreen(selected.displayLat, selected.displayLon) : null;
@@ -598,20 +638,16 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
           onWheel={(e) => { const r = wrapRef.current.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top); }}
           onKeyDown={onKeyDown} />
-        <div className="map-zoom" role="group" aria-label={t("map.zoomGroup")}>
-          <button onClick={() => zoomBy(1.3)} aria-label={t("zoom.in")}><Plus size={17} /></button>
-          <button onClick={() => zoomBy(0.77)} aria-label={t("zoom.out")}><Minus size={17} /></button>
-          <button onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }} aria-label={t("map2d.reset")}><RotateCcw size={16} /></button>
-        </div>
-        <div className="map-top">
-          <span>{t("map.atlas")} · {t("map.relief2d")}</span>
-        </div>
-        <div className="map-compass" aria-hidden="true"><Compass size={18} /><span>↑ N</span></div>
         <div className="map2d-stamp" title={t("map2d.stampTooltip")}>
-          <strong>✳ {t("map2d.stamp")}</strong>
-          <span>{t("map2d.stampScale")}</span>
-          <span><i className="key focus" />{t("map2d.focusKey")} <i className="key muted" />{t("map2d.mutedKey")}</span>
-          <small>{t("map2d.stampNote")}</small>
+          <div className="map2d-stamp-heading"><span className="map2d-stamp-star">✳</span><span>{t("map2d.stamp")}</span>
+            <a className="map2d-stamp-link" href="https://www.naturalearthdata.com/downloads/" target="_blank" rel="noopener noreferrer" aria-label="Natural Earth">↗</a></div>
+          <span className="map2d-stamp-source">{t("map2d.stampScale")}</span>
+          <div className="map2d-stamp-key">
+            <span><i className="key focus" />{t("map2d.focusKey")}</span>
+            <span><i className="key muted" />{t("map2d.mutedKey")}</span>
+            <span className="map2d-north" title="Norte">↑ N</span>
+          </div>
+          <small className="map2d-stamp-note">{t("map2d.stampNote")}</small>
         </div>
         {selected && selectedPos && (
           <span className="map2d-selected-label" style={{ left: selectedPos[0], top: selectedPos[1] }}>{selected.title}</span>
@@ -654,7 +690,18 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
             </div>
           )}
         </div>
-        <p className="map-foot"><span>{t("map.tapHint")}</span><span>{t("map2d.dragHint")}</span></p>
+        <div className="map2d-hint" aria-hidden="true">
+          <span className="map2d-hint-icon">↔</span><span>{t("map2d.hintDrag")}</span>
+          <span className="map2d-hint-divider" /><span>{t("map2d.hintZoom")}</span>
+        </div>
+        <div className="map2d-controls" role="group" aria-label={t("map.zoomGroup")}>
+          <button onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }}
+            title={t("map2d.reset")} aria-label={t("map2d.reset")}>⌂</button>
+          <div className="map2d-zoom-control">
+            <button onClick={() => zoomBy(1.3)} aria-label={t("zoom.in")}>+</button>
+            <button onClick={() => zoomBy(0.77)} aria-label={t("zoom.out")}>−</button>
+          </div>
+        </div>
         {geoError && (
           <div className="map-error" role="alert"><Info size={16} aria-hidden="true" />
             <span>{t("map2d.geoError")} <button className="clear" onClick={load}>{t("col.retry")}</button></span>
@@ -663,7 +710,9 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
         {!geo && !geoError && <span className="terrain-loading" role="status">{t("map.loading")}</span>}
         {selected && (
           <article className="map-preview">
-            {(selected.thumbnail || selected.image) && <img src={selected.thumbnail || selected.image} alt="" />}
+            {(selected.thumbnail || selected.image)
+              ? <img src={selected.thumbnail || selected.image} alt="" />
+              : <span className="map2d-preview-thumb" aria-hidden="true" />}
             <div className="map-preview-copy">
               <span>{selected.culture}{selected.zone ? ` · ${zoneName(selected.zone)}` : ""}</span>
               <h3>{selected.title}</h3>
@@ -678,86 +727,117 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
             <button className="close-preview" aria-label={t("map.closeCard")} onClick={() => setSelectedId(null)}><X size={18} /></button>
           </article>
         )}
-      </div>
 
-      <div className="map-editorial map2d-panel">
-        <div className="eyebrow">{t("map.eyebrow")}</div>
-        <h2>{t("map.h2a")}<br /> <em>{t("map.h2b")}</em></h2>
-        <p>{t("map.lead")}</p>
-        <label className="map2d-search">
-          <Search size={17} aria-hidden="true" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("map2d.search")} aria-label={t("map2d.search")} />
-          {search && <button aria-label={t("col.clearSearch")} onClick={() => setSearch("")}><X size={14} /></button>}
-        </label>
-        <div className="map2d-filters">
-          <label>{t("map2d.epoch")}
-            <select value={epoch} onChange={(e) => setEpoch(e.target.value)} title={t("map2d.epochNote")}>
-              {EPOCHS.map((id) => <option key={id} value={id}>{epochLabel(id)}{id === ALL ? "" : ` (${(epochCounts[id] || 0).toLocaleString("en-US")})`}</option>)}
-            </select>
-          </label>
-          <label>{t("map2d.zone")}
-            <select value={zone} onChange={(e) => setZone(e.target.value)}>
-              <option value={ALL}>{t("map2d.allZones")}</option>
-              {ZONES.map((z) => <option key={z} value={z}>{zoneName(z)} ({zoneCounts[z] || 0})</option>)}
-            </select>
-          </label>
-          <label>{t("map2d.material")}
-            <select value={material} onChange={(e) => setMaterial(e.target.value)}>
-              <option value={ALL}>{t("map2d.allMaterials")}</option>
-              {materials.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-            </select>
-          </label>
-          <label>{t("map2d.collection")}
-            <select value={collection} onChange={(e) => setCollection(e.target.value)}>
-              <option value={ALL}>{t("map2d.allCollections")}</option>
-              {collections.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
-        </div>
-        <p className="map2d-epoch-note">{t("map2d.epochNote")}</p>
-        <div className="map-culture-list" role="group" aria-label={t("map2d.zone")}>
-          {ZONES.map((z) => (
-            <button key={z} className={zone === z ? "active" : ""} aria-pressed={zone === z}
-              onClick={() => { setZone(zone === z ? ALL : z); if (zone !== z) centerOn(...ZONE_COORDS[z], 1.6); }}>
-              <span className="map2d-dot" style={{ background: ZONE_COLORS[z] }} aria-hidden="true" />
-              {zoneName(z)}<span>{zoneCounts[z] || 0}</span>
-            </button>
-          ))}
-        </div>
-        <div className="map2d-list-head">
-          <span aria-live="polite">{filtered.length.toLocaleString("en-US")} {t("map2d.pieces")}{country !== ALL ? ` · ${countryName(country)}` : ""}</span>
-          {filtering && <button className="clear" onClick={clearFilters}>{t("col.clear")} <X size={12} /></button>}
-        </div>
-        {status === "loading" && <p className="map2d-note" role="status">{t("map2d.loading")}</p>}
-        {status === "error" && (
-          <p className="map2d-note" role="alert">{t("map2d.loadError")}{" "}
-            <button className="clear" onClick={onRetryCatalog}>{t("col.retry")}</button></p>
-        )}
-        <ul className="map2d-list">
-          {filtered.slice(0, 90).map((d) => (
-            <li key={d.id}>
-              <button className={d.id === selectedId ? "selected" : ""} onClick={() => select(d)}
-                aria-current={d.id === selectedId || undefined}>
-                {(d.thumbnail || d.image) && <img src={d.thumbnail || d.image} alt="" loading="lazy" />}
-                <span>
-                  <strong>{d.title}</strong>
-                  <small>{d.culture}{d.countryId ? ` · ${countryName(d.countryId)}` : ""}{d.museum ? ` · ${d.museum.name}` : ""}</small>
-                  {d.approx && <small className="map2d-approx">{t("map2d.approxShort")}</small>}
-                  {d.lat == null && <small className="map2d-approx">{t("map2d.noLocationShort")}</small>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {filtered.length > 90 && <p className="map2d-note">{t("map2d.showingCap", { shown: 90, total: filtered.length.toLocaleString("en-US") })}</p>}
-        {status === "ready" && filtered.length === 0 && <p className="map2d-note">{t("map2d.noResults")}</p>}
-        <p className="map-note"><Info size={14} aria-hidden="true" /> {t("map.note")}</p>
-        {status === "ready" && (
-          <p className="map2d-note">{t("map2d.locatedNote", {
-            located: stats.located.toLocaleString("en-US"),
-            total: stats.total.toLocaleString("en-US"),
-            approx: stats.approx.toLocaleString("en-US"),
-          })}</p>
+        {/* Mismo contenedor de filtros del mapa 3D, flotando a la
+            izquierda sobre el mapa a pantalla completa. */}
+        <aside className={"map2d-panel" + (panelOpen ? " open" : " collapsed")}
+          aria-label={t("map2d.explore")}>
+          <div className="map2d-panel-handle" aria-hidden="true" />
+          <div className="map2d-panel-head"
+            onClick={() => { if (!panelOpen) setPanelOpen(true); }}>
+            <div>
+              <span className="map2d-eyebrow">{t("map2d.atlasEyebrow")}</span>
+              <h2>{t("map2d.explore")}</h2>
+            </div>
+            <button className="map2d-mobile-close" aria-label={t("map.closeCard")}
+              onClick={(e) => { e.stopPropagation(); setPanelOpen(false); }}>×</button>
+            <button className="map2d-hide-panel" aria-label={t("map2d.hidePanel")}
+              onClick={(e) => { e.stopPropagation(); setPanelOpen(false); }}>‹</button>
+          </div>
+          <div className="map2d-searchbox">
+            <span className="map2d-search-icon" aria-hidden="true">⌕</span>
+            <input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("map2d.search")} aria-label={t("map2d.search")} />
+            {search
+              ? <button className="map2d-search-clear" aria-label={t("col.clearSearch")} onClick={() => setSearch("")}><X size={13} /></button>
+              : <kbd>⌘ K</kbd>}
+          </div>
+          <button className="map2d-overview-link"
+            onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }}>
+            <span className="map2d-overview-icon" aria-hidden="true">✣</span>
+            <span>{t("map2d.overview")}</span>
+            <span className="map2d-overview-arrow" aria-hidden="true">↗</span>
+          </button>
+          <div className="map2d-collection-row map2d-epoch-row">
+            <label><span>{t("map2d.epoch")}</span>
+              <select value={epoch} onChange={(e) => setEpoch(e.target.value)} title={t("map2d.epochNote")}>
+                {EPOCHS.map((id) => <option key={id} value={id}>{epochLabel(id)}{id === ALL ? "" : ` (${(epochCounts[id] || 0).toLocaleString("en-US")})`}</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="map2d-epoch-note">{t("map2d.epochNote")}</p>
+          <div className="map2d-filter-row">
+            <label><span>{t("map2d.zone")}</span>
+              <select value={zone} onChange={(e) => setZone(e.target.value)}>
+                <option value={ALL}>{t("map2d.allZones")}</option>
+                {ZONES.map((z) => <option key={z} value={z}>{zoneName(z)} ({zoneCounts[z] || 0})</option>)}
+              </select>
+            </label>
+            <label><span>{t("map2d.material")}</span>
+              <select value={material} onChange={(e) => setMaterial(e.target.value)}>
+                <option value={ALL}>{t("map2d.allMaterials")}</option>
+                {materials.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="map2d-collection-row">
+            <label><span>{t("map2d.collection")}</span>
+              <select value={collection} onChange={(e) => setCollection(e.target.value)}>
+                <option value={ALL}>{t("map2d.allCollections")}</option>
+                {collections.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="map2d-results-line">
+            <span aria-live="polite"><b>{filtered.length.toLocaleString("en-US")}</b> {t("map2d.pieces")}{country !== ALL ? ` · ${countryName(country)}` : ""}</span>
+            {filtering && <button onClick={clearFilters}>{t("map2d.clear")}</button>}
+          </div>
+          <div className="map2d-piece-list">
+            {status === "loading" && <p className="map2d-note" role="status">{t("map2d.loading")}</p>}
+            {status === "error" && (
+              <p className="map2d-note" role="alert">{t("map2d.loadError")}{" "}
+                <button className="clear" onClick={onRetryCatalog}>{t("col.retry")}</button></p>
+            )}
+            <ul>
+              {filtered.slice(0, 90).map((d) => (
+                <li key={d.id}>
+                  <button className={"map2d-piece-card" + (d.id === selectedId ? " selected" : "")}
+                    onClick={() => select(d)} aria-current={d.id === selectedId || undefined}>
+                    <span className="map2d-thumb">
+                      {(d.thumbnail || d.image) && <img src={d.thumbnail || d.image} alt="" loading="lazy" />}
+                    </span>
+                    <span className="map2d-card-copy">
+                      <span className="map2d-card-title">{d.title}</span>
+                      <span className="map2d-card-meta">
+                        {d.culture}{d.countryId ? ` · ${countryName(d.countryId)}` : ""}{d.museum ? ` · ${d.museum.name}` : ""}
+                      </span>
+                      {d.approx && <span className="map2d-card-meta map2d-approx">{t("map2d.approxShort")}</span>}
+                      {d.lat == null && <span className="map2d-card-meta map2d-approx">{t("map2d.noLocationShort")}</span>}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {filtered.length > 90 && <p className="map2d-note">{t("map2d.showingCap", { shown: 90, total: filtered.length.toLocaleString("en-US") })}</p>}
+            {status === "ready" && filtered.length === 0 && <p className="map2d-note">{t("map2d.noResults")}</p>}
+          </div>
+          <div className="map2d-panel-foot">
+            <span className="map2d-foot-dot" aria-hidden="true" />
+            {status === "ready"
+              ? <span>{t("map2d.locatedNote", {
+                  located: stats.located.toLocaleString("en-US"),
+                  total: stats.total.toLocaleString("en-US"),
+                  approx: stats.approx.toLocaleString("en-US"),
+                })}</span>
+              : status === "error"
+                ? <span>{t("map2d.loadError")} <button className="clear" onClick={onRetryCatalog}>{t("col.retry")}</button></span>
+                : <span>{t("map2d.loading")}</span>}
+          </div>
+        </aside>
+        {!panelOpen && (
+          <button className="map2d-panel-reveal" onClick={() => setPanelOpen(true)}>
+            ☷ <span>{t("map2d.explore")}</span>
+          </button>
         )}
       </div>
     </div>
