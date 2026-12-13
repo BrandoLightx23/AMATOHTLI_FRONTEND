@@ -1,11 +1,16 @@
 // Mapa 2D ligero (Canvas, sin WebGL) para teléfonos y accesibilidad.
-// Base visual: el mapa del front anterior (columna editorial, brújula,
-// zoom, tarjeta de vista previa). Elementos del mapa 3D: costas Natural
-// Earth en proyección Equal Earth, mundo atenuado, zonas culturales con
-// conteos, ríos/lagos, arcos a museos y sello cartográfico. Sin fronteras
-// políticas modernas. Los polígonos se reutilizan de /mapa/map-data.js.
+// Base visual: el mapa del front anterior (países de América coloreados,
+// leyenda flotante «Regiones» con conteos, zoom arriba a la izquierda),
+// recoloreado con la paleta actual del front (verde profundo, dorado,
+// crema, terracota, salvia, arena, teal). Elementos del mapa 3D: costas
+// Natural Earth en proyección Equal Earth, mundo atenuado, ríos/lagos,
+// arcos a museos y sello cartográfico. Las fronteras actuales son solo
+// referencia de navegación en este modo 2D; el mapa 3D no las usa.
+// Datos: /mapa/map-data.js (costas) y /mapa/countries-data.js (países
+// Natural Earth admin-0 simplificados), compartidos como archivos
+// estáticos en publicDir.
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Plus, Minus, RotateCcw, Compass, Search, X, Info } from "lucide-react";
+import { Plus, Minus, RotateCcw, Compass, Search, X, Info, ChevronDown } from "lucide-react";
 import "./map2d.css";
 
 const DEG = Math.PI / 180;
@@ -19,12 +24,31 @@ export function project(lat, lon) {
   const y = -(A1 * theta + A2 * theta ** 3 + A3 * theta ** 7 + A4 * theta ** 9);
   return [x, y];
 }
+// Inversa de project(): para saber qué país se tocó en el canvas.
+export function unproject(x, y) {
+  let theta = -y / A1;
+  for (let i = 0; i < 6; i++) {
+    const t2 = theta * theta, t6 = t2 * t2 * t2;
+    const f = A1 * theta + A2 * theta ** 3 + A3 * theta ** 7 + A4 * theta ** 9 + y;
+    const df = A1 + 3 * A2 * t2 + 7 * A3 * t6 + 9 * A4 * t6 * t2;
+    theta -= f / df;
+  }
+  const t2 = theta * theta, t6 = t2 * t2 * t2;
+  const denom = A1 + 3 * A2 * t2 + 7 * A3 * t6 + 9 * A4 * t6 * t2;
+  const sinLat = Math.max(-1, Math.min(1, Math.sin(theta) / (Math.sqrt(3) / 2)));
+  const lat = Math.asin(sinLat) / DEG;
+  let lon = (x * denom / (((2 * Math.sqrt(3)) / 3) * Math.cos(theta))) / DEG - 90;
+  lon = ((lon + 540) % 360) - 180;
+  return [lat, lon];
+}
 
 const ZONES = ["Mesoamérica", "Caribe", "Área Intermedia", "Andes", "Amazonía"];
 const ZONE_EN = { "Mesoamérica": "Mesoamerica", "Caribe": "Caribbean", "Área Intermedia": "Intermediate Area", "Andes": "Andes", "Amazonía": "Amazonia" };
 const ZONE_COORDS = { "Mesoamérica": [21, -100], "Caribe": [19.5, -69], "Área Intermedia": [7, -78], "Andes": [-15, -74], "Amazonía": [-5, -56] };
 const ZONE_COLORS = { "Mesoamérica": "#ba6c4b", "Caribe": "#2f8f86", "Área Intermedia": "#3f8a68", "Andes": "#b98f3e", "Amazonía": "#6da35f" };
 // Zonas culturales editoriales aproximadas, nunca fronteras geográficas.
+// Solo se usan para asignar cada pieza a una zona (filtro del panel);
+// ya no se dibujan sobre la base de países.
 const ZONE_POLYGONS = {
   "Mesoamérica": [[25,-108],[26,-104],[24,-99],[23,-94],[22,-90],[21,-86],[18,-86],[16,-89],[13,-88],[11,-86],[9,-84],[10,-88],[11,-92],[13,-96],[17,-103],[21,-108]],
   "Caribe": [[25,-87],[25,-83],[24,-79],[23,-75],[22,-72],[20,-67],[19,-63],[16,-60],[13,-60],[11,-64],[11,-70],[13,-76],[16,-82],[21,-86]],
@@ -32,6 +56,36 @@ const ZONE_POLYGONS = {
   "Andes": [[9,-78],[6,-77],[3,-79],[-1,-81],[-7,-81],[-12,-79],[-18,-76],[-24,-72],[-30,-72],[-36,-73],[-43,-75],[-50,-76],[-54,-73],[-53,-68],[-46,-68],[-40,-68],[-34,-67],[-29,-64],[-24,-63],[-18,-64],[-13,-65],[-7,-68],[-2,-71],[3,-73],[7,-75]],
   "Amazonía": [[5,-79],[4,-75],[2,-72],[3,-67],[4,-61],[3,-55],[2,-49],[-2,-48],[-5,-49],[-8,-51],[-11,-54],[-14,-57],[-17,-60],[-17,-65],[-13,-69],[-9,-74],[-4,-77],[0,-79]],
 };
+// Paleta de países: familia terrosa del front (salvia, verde profundo,
+// teal, dorado, terracota, óxido, arena, oliva), vecinos distinguibles
+// sin arcoíris. Solo se colorean países con piezas en el catálogo; el
+// resto queda beige atenuado como en el mapa anterior.
+const COUNTRY_COLORS = {
+  MEX: "#a9bd97", GTM: "#5f7d5a", BLZ: "#4f8a80", HND: "#c9a45c",
+  SLV: "#ab533b", NIC: "#c07a52", CRI: "#8a9a5b", PAN: "#6d8f8a",
+  COL: "#bb7f63", ECU: "#7d9b76", PER: "#bd9a55", BOL: "#cdb287",
+  BRA: "#9db894", VEN: "#d3b98a", GUY: "#4f8a80", SUR: "#c07a52",
+  CHL: "#c07a52", ARG: "#d8c49c", PRY: "#8a9a5b", URY: "#6d8f8a",
+  CUB: "#c9a45c", DOM: "#c07a52", HTI: "#5f7d5a", JAM: "#ab533b",
+  BHS: "#6d8f8a", TTO: "#c9a45c", PRI: "#8a9a5b",
+};
+const COUNTRY_FALLBACK = ["#a9bd97", "#c9a45c", "#7d9b76", "#c07a52", "#6d8f8a", "#cdb287"];
+// Nombre de país del catálogo (campo pais, en inglés) -> ISO 3166-1 alfa-3
+// de countries-data.js. Incluye variantes en español por si la API cambia.
+const COUNTRY_ISO = {
+  "mexico": "MEX", "guatemala": "GTM", "belize": "BLZ", "belice": "BLZ",
+  "honduras": "HND", "el salvador": "SLV", "nicaragua": "NIC",
+  "costa rica": "CRI", "panama": "PAN", "colombia": "COL",
+  "ecuador": "ECU", "peru": "PER", "bolivia": "BOL", "brazil": "BRA",
+  "brasil": "BRA", "chile": "CHL", "argentina": "ARG", "venezuela": "VEN",
+  "paraguay": "PRY", "uruguay": "URY", "guyana": "GUY", "suriname": "SUR",
+  "surinam": "SUR", "cuba": "CUB", "haiti": "HTI", "dominican republic": "DOM",
+  "republica dominicana": "DOM", "puerto rico": "PRI", "jamaica": "JAM",
+  "bahamas": "BHS", "trinidad and tobago": "TTO", "trinidad y tobago": "TTO",
+  "united states": "USA", "estados unidos": "USA", "canada": "CAN",
+};
+const normCountry = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+export const countryIsoOf = (country) => COUNTRY_ISO[normCountry(country)] || null;
 // Coordenadas de museos: consenso Wikidata/Wikipedia, verificadas 2026-12-12.
 const MUSEUMS = [
   [/rietberg/i, "Museum Rietberg", "Zúrich", "Zurich", 47.35892, 8.53025],
@@ -99,35 +153,44 @@ export function derivePiece(p) {
     ...p, lat, lon, displayLat, displayLon, approx,
     zone: zoneFor(lat, lon, p.country, p.culture),
     epoch: epochOf(p),
+    countryId: countryIsoOf(p.country),
     museum: museumHit ? { name: museumHit[1], cityEs: museumHit[2], cityEn: museumHit[3], lat: museumHit[4], lon: museumHit[5] } : null,
   };
 }
 
 let geoPromise = null;
+function fetchModule(url) {
+  return (async () => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const code = await res.text();
+    const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    try {
+      return await import(/* @vite-ignore */ blobUrl);
+    } finally {
+      URL.revokeObjectURL(blobUrl);
+    }
+  })();
+}
 function loadGeo() {
   if (!geoPromise) {
-    // map-data.js vive en publicDir (amatohtli/public/mapa) y lo comparte el
-    // iframe 3D. Vite prohíbe importar archivos de /public: en dev su
-    // middleware intercepta la petición del módulo aunque el especificador
-    // se construya en runtime con @vite-ignore. Por eso se descarga como
-    // texto con fetch (GET normal, servido desde publicDir en dev y build,
-    // misma base que el src del iframe 3D) y se importa desde un Blob URL;
-    // map-data.js es datos puros, sin imports propios, así que el blob no
-    // rompe rutas relativas. Sin duplicar los 522K en el bundle. La promesa
-    // se cachea: alternar 2D/3D no vuelve a descargar el archivo; si falla,
-    // se limpia para reintentar.
-    const geoUrl = `${import.meta.env.BASE_URL}mapa/map-data.js`;
-    geoPromise = (async () => {
-      const res = await fetch(geoUrl);
-      if (!res.ok) throw new Error(`map-data.js: HTTP ${res.status}`);
-      const code = await res.text();
-      const blobUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
-      try {
-        return await import(/* @vite-ignore */ blobUrl);
-      } finally {
-        URL.revokeObjectURL(blobUrl);
-      }
-    })().catch((e) => { geoPromise = null; throw e; });
+    // map-data.js y countries-data.js viven en publicDir
+    // (amatohtli/public/mapa); el primero lo comparte el iframe 3D.
+    // Vite prohíbe importar archivos de /public: en dev su middleware
+    // intercepta la petición del módulo aunque el especificador se
+    // construya en runtime con @vite-ignore. Por eso se descargan como
+    // texto con fetch (GET normal, servido desde publicDir en dev y
+    // build, misma base que el src del iframe 3D) y se importan desde
+    // un Blob URL; ambos son datos puros, sin imports propios, así que
+    // el blob no rompe rutas relativas. Sin duplicar los datos en el
+    // bundle. La promesa se cachea: alternar 2D/3D no vuelve a
+    // descargarlos; si falla, se limpia para reintentar.
+    const base = `${import.meta.env.BASE_URL}mapa/`;
+    geoPromise = Promise.all([
+      fetchModule(`${base}map-data.js`),
+      fetchModule(`${base}countries-data.js`),
+    ]).then(([geo, countries]) => ({ ...geo, countries: countries.countries }))
+      .catch((e) => { geoPromise = null; throw e; });
   }
   return geoPromise;
 }
@@ -157,8 +220,13 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const [zone, setZone] = useState(ALL);
   const [material, setMaterial] = useState(ALL);
   const [collection, setCollection] = useState(ALL);
+  const [country, setCountry] = useState(ALL); // ISO alfa-3 o ALL
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(null);
+  // Leyenda Regiones: abierta en escritorio, colapsada en teléfono para
+  // no tapar el mapa.
+  const [legendOpen, setLegendOpen] = useState(
+    () => typeof window === "undefined" || window.matchMedia("(min-width: 900px)").matches);
   const pointers = useRef(new Map());
   const pinch = useRef(null);
   const dragged = useRef(false);
@@ -177,16 +245,52 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   }, [data]);
   const materials = useMemo(() => [...new Map(data.map((d) => [d.material, d.materialText])).entries()], [data]);
   const collections = useMemo(() => [...new Set(data.map((d) => d.collection).filter(Boolean))], [data]);
+  // Países con piezas en el catálogo (leyenda estable) y piezas sin país
+  // registrado, que no cuentan en ningún país de la leyenda.
+  const catalogCountries = useMemo(() => {
+    const c = {};
+    for (const d of data) if (d.countryId) c[d.countryId] = (c[d.countryId] || 0) + 1;
+    return c;
+  }, [data]);
+  const unknownCountry = useMemo(() => data.filter((d) => !d.countryId).length, [data]);
+  const countryMeta = useMemo(() => {
+    const meta = {};
+    for (const c of geo?.countries || []) meta[c.id] = c;
+    return meta;
+  }, [geo]);
+  const countryName = useCallback((id) => {
+    const meta = countryMeta[id];
+    if (!meta) return id;
+    return lang === "en" ? meta.name : meta.es;
+  }, [countryMeta, lang]);
+  const countryColor = useCallback((id) =>
+    COUNTRY_COLORS[id] || COUNTRY_FALLBACK[hashCode(id) % COUNTRY_FALLBACK.length], []);
 
-  const filtered = useMemo(() => {
+  // Filtros sin el de país: los conteos de la leyenda respetan época,
+  // zona, material, colección y búsqueda, pero no el país elegido, para
+  // poder cambiar de país sin que los demás caigan a cero.
+  const baseFiltered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return data.filter((d) =>
       (epoch === ALL || d.epoch === epoch) &&
       (zone === ALL || d.zone === zone) &&
       (material === ALL || d.material === material) &&
       (collection === ALL || d.collection === collection) &&
-      (!q || [d.title, d.culture, d.zone || "", d.museum?.name || "", d.place, d.inventory].join(" ").toLowerCase().includes(q)));
-  }, [data, epoch, zone, material, collection, search]);
+      (!q || [d.title, d.culture, d.zone || "", d.museum?.name || "", d.place, d.inventory,
+        d.countryId ? countryName(d.countryId) : ""].join(" ").toLowerCase().includes(q)));
+  }, [data, epoch, zone, material, collection, search, countryName]);
+  const countryCounts = useMemo(() => {
+    const c = {};
+    for (const d of baseFiltered) if (d.countryId) c[d.countryId] = (c[d.countryId] || 0) + 1;
+    return c;
+  }, [baseFiltered]);
+  const legendCountries = useMemo(() =>
+    Object.keys(catalogCountries).sort((a, b) =>
+      (catalogCountries[b] - catalogCountries[a]) || countryName(a).localeCompare(countryName(b))),
+  [catalogCountries, countryName]);
+  const filtered = useMemo(() =>
+    country === ALL ? baseFiltered : baseFiltered.filter((d) => d.countryId === country),
+  [baseFiltered, country]);
   const selected = data.find((d) => d.id === selectedId) || null;
   const zoneName = (z) => (lang === "en" ? ZONE_EN[z] : z);
   const epochLabel = (id) => ({
@@ -225,13 +329,22 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
         const [x, y] = project(lat, lon);
         if (lon === -270) graticule.moveTo(x, y); else graticule.lineTo(x, y);
       }
+    const countries = (geo.countries || []).map((c) => {
+      let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+      for (const poly of c.polys) for (const [lat, lon] of poly) {
+        if (lat < minLat) minLat = lat;
+        if (lat > maxLat) maxLat = lat;
+        if (lon < minLon) minLon = lon;
+        if (lon > maxLon) maxLon = lon;
+      }
+      return { ...c, path: pathOf(c.polys), bbox: [minLat, minLon, maxLat, maxLon] };
+    });
     return {
       world: pathOf(geo.worldPolygons),
       america: pathOf(geo.americaPolygons),
       lakes: pathOf(geo.lakePolygons),
       caspian: pathOf(geo.worldWaterPolygons),
-      rivers, graticule,
-      zones: Object.fromEntries(ZONES.map((z) => [z, pathOf([ZONE_POLYGONS[z]])])),
+      rivers, graticule, countries,
     };
   }, [geo]);
 
@@ -280,19 +393,36 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     else if (center && d.zone) centerOn(...ZONE_COORDS[d.zone], 1.6);
   }, [centerOn]);
 
+  // Elegir país desde la leyenda o tocándolo en el mapa: filtra la lista
+  // (compone con los demás filtros) y acerca la vista a su territorio.
+  const toggleCountry = useCallback((id) => {
+    if (country === id) { setCountry(ALL); return; }
+    setCountry(id);
+    const c = paths?.countries.find((x) => x.id === id);
+    if (c && size.w) {
+      const [minLat, minLon, maxLat, maxLon] = c.bbox;
+      const [x1, y1] = project(maxLat, minLon), [x2, y2] = project(minLat, maxLon);
+      const base = fitView(size.w, size.h).k;
+      const fit = Math.min(size.w / Math.max(x2 - x1, 0.01), size.h / Math.max(y2 - y1, 0.01)) * 0.72;
+      const k = Math.min(base * 8, Math.max(base, fit));
+      setView({ k, x: size.w / 2 - ((x1 + x2) / 2) * k, y: size.h / 2 - ((y1 + y2) / 2) * k });
+    }
+  }, [country, paths, size, fitView]);
+
   // «Ver territorio» desde Colección: llega seleccionado aunque los
   // filtros activos lo escondieran.
   useEffect(() => {
     if (!externalPieceId || status !== "ready") return;
     const d = data.find((p) => String(p.id) === String(externalPieceId));
     if (!d) return;
-    setEpoch(ALL); setZone(ALL); setMaterial(ALL); setCollection(ALL); setSearch("");
+    setEpoch(ALL); setZone(ALL); setMaterial(ALL); setCollection(ALL); setCountry(ALL); setSearch("");
     select(d);
     onExternalConsumed?.();
   }, [externalPieceId, status, data, select, onExternalConsumed]);
 
-  // Dibujo Canvas: costas, zonas, ríos, marcadores y arco. Sin animación
-  // continua: solo se redibuja cuando cambia vista, datos o selección.
+  // Dibujo Canvas: océano, mundo atenuado, países coloreados, ríos,
+  // marcadores y arco. Sin animación continua: solo se redibuja cuando
+  // cambia vista, datos, filtros o selección.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !paths || !view || !size.w) return;
@@ -301,32 +431,35 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     canvas.height = Math.round(size.h * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#c3d2c9";
+    ctx.fillStyle = "#c9ddd4"; // océano: turquesa pálido de la paleta
     ctx.fillRect(0, 0, size.w, size.h);
     ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(243,245,233,.5)";
+    ctx.strokeStyle = "rgba(245,242,235,.45)";
     ctx.lineWidth = 1 / view.k;
     ctx.stroke(paths.graticule);
-    ctx.fillStyle = "#9aa69f";
+    ctx.fillStyle = "#b4bcae"; // mundo atenuado
     ctx.fill(paths.world);
-    ctx.fillStyle = "#b9c8c0";
+    ctx.fillStyle = "#a9c8bd";
     ctx.fill(paths.caspian);
-    ctx.fillStyle = "#c9b992";
+    ctx.fillStyle = "#e7dfca"; // América en foco: beige base
     ctx.fill(paths.america);
-    for (const z of ZONES) {
-      ctx.globalAlpha = zone === ALL || zone === z ? 0.22 : 0.07;
-      ctx.fillStyle = ZONE_COLORS[z];
-      ctx.fill(paths.zones[z]);
-      ctx.globalAlpha = zone === z ? 0.95 : 0.55;
-      ctx.strokeStyle = ZONE_COLORS[z];
-      ctx.lineWidth = (zone === z ? 2 : 1.2) / view.k;
-      ctx.stroke(paths.zones[z]);
+    // Países: color de la paleta si tienen piezas; beige si no. Con un
+    // país elegido o filtros que lo dejan en cero, se atenúa.
+    for (const c of paths.countries) {
+      const hasPieces = (catalogCountries[c.id] || 0) > 0;
+      const dimmed = hasPieces && ((country !== ALL && country !== c.id) || (countryCounts[c.id] || 0) === 0);
+      ctx.globalAlpha = dimmed ? 0.35 : 1;
+      ctx.fillStyle = hasPieces ? countryColor(c.id) : "#e9e1cd";
+      ctx.fill(c.path);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = country === c.id ? "#ab533b" : "rgba(245,242,235,.9)";
+      ctx.lineWidth = (country === c.id ? 2.2 : 1.1) / view.k;
+      ctx.stroke(c.path);
     }
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#87aaa3";
+    ctx.fillStyle = "#a9c8bd";
     ctx.fill(paths.lakes);
-    ctx.strokeStyle = "rgba(63,143,134,.75)";
+    ctx.strokeStyle = "rgba(79,138,128,.65)";
     ctx.lineWidth = 1.1 / view.k;
     ctx.stroke(paths.rivers);
 
@@ -350,6 +483,8 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#f4f0e6"; ctx.lineWidth = 2; ctx.stroke();
     }
+    // Marcadores en verde tinta con borde crema para leerse sobre los
+    // países coloreados; aproximados por país como anillo hueco óxido.
     for (const d of filtered) {
       if (d.displayLat == null || d.id === selectedId) continue;
       const [x, y] = pt(d.displayLat, d.displayLon);
@@ -357,10 +492,10 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2);
       if (d.approx) {
         ctx.fillStyle = "rgba(244,240,230,.85)"; ctx.fill();
-        ctx.strokeStyle = ZONE_COLORS[d.zone] || "#a66c4c"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = "#ab533b"; ctx.lineWidth = 2; ctx.stroke();
       } else {
-        ctx.fillStyle = ZONE_COLORS[d.zone] || "#a66c4c"; ctx.fill();
-        ctx.strokeStyle = "rgba(244,240,230,.9)"; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.fillStyle = "#33402f"; ctx.fill();
+        ctx.strokeStyle = "rgba(244,240,230,.95)"; ctx.lineWidth = 1.4; ctx.stroke();
       }
     }
     if (selected?.displayLat != null) {
@@ -368,10 +503,10 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(255,244,198,.75)"; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = ZONE_COLORS[selected.zone] || "#a66c4c"; ctx.fill();
+      ctx.fillStyle = "#ab533b"; ctx.fill();
       ctx.strokeStyle = "#292d27"; ctx.lineWidth = 2; ctx.stroke();
     }
-  }, [paths, view, size, filtered, selected, selectedId, zone]);
+  }, [paths, view, size, filtered, selected, selectedId, country, countryCounts, catalogCountries, countryColor]);
 
   const zoomBy = useCallback((factor, cx = size.w / 2, cy = size.h / 2) => {
     setView((v) => {
@@ -419,6 +554,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     if (wasDrag || !view) return;
     const rect = wrapRef.current.getBoundingClientRect();
     const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    // Primero la pieza más cercana; si no hay, el país tocado.
     let best = null, bestD = 18;
     for (const d of filtered) {
       if (d.displayLat == null) continue;
@@ -426,7 +562,14 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const dist = Math.hypot(x - mx, y - my);
       if (dist < bestD) { bestD = dist; best = d; }
     }
-    if (best) select(best, false);
+    if (best) { select(best, false); return; }
+    if (!paths) return;
+    const [lat, lon] = unproject((mx - view.x) / view.k, (my - view.y) / view.k);
+    const hit = paths.countries.find((c) =>
+      (catalogCountries[c.id] || 0) > 0 &&
+      lat >= c.bbox[0] && lon >= c.bbox[1] && lat <= c.bbox[2] && lon <= c.bbox[3] &&
+      c.polys.some((poly) => pointInPolygon(lat, lon, poly)));
+    if (hit) toggleCountry(hit.id);
   };
   const onKeyDown = (e) => {
     const step = 48;
@@ -441,13 +584,102 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     e.preventDefault();
   };
 
-  const clearFilters = () => { setEpoch(ALL); setZone(ALL); setMaterial(ALL); setCollection(ALL); setSearch(""); };
-  const filtering = epoch !== ALL || zone !== ALL || material !== ALL || collection !== ALL || !!search;
+  const clearFilters = () => { setEpoch(ALL); setZone(ALL); setMaterial(ALL); setCollection(ALL); setCountry(ALL); setSearch(""); };
+  const filtering = epoch !== ALL || zone !== ALL || material !== ALL || collection !== ALL || country !== ALL || !!search;
   const selectedPos = selected?.displayLat != null ? toScreen(selected.displayLat, selected.displayLon) : null;
   const museumPos = selected?.museum ? toScreen(selected.museum.lat, selected.museum.lon) : null;
 
   return (
     <div className="map2d">
+      <div className="map-visual map2d-visual" ref={wrapRef}>
+        <canvas ref={canvasRef} className="map2d-canvas" tabIndex={0} role="application"
+          aria-label={t("map2d.canvasAria")}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+          onWheel={(e) => { const r = wrapRef.current.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top); }}
+          onKeyDown={onKeyDown} />
+        <div className="map-zoom" role="group" aria-label={t("map.zoomGroup")}>
+          <button onClick={() => zoomBy(1.3)} aria-label={t("zoom.in")}><Plus size={17} /></button>
+          <button onClick={() => zoomBy(0.77)} aria-label={t("zoom.out")}><Minus size={17} /></button>
+          <button onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }} aria-label={t("map2d.reset")}><RotateCcw size={16} /></button>
+        </div>
+        <div className="map-top">
+          <span>{t("map.atlas")} · {t("map.relief2d")}</span>
+        </div>
+        <div className="map-compass" aria-hidden="true"><Compass size={18} /><span>↑ N</span></div>
+        <div className="map2d-stamp" title={t("map2d.stampTooltip")}>
+          <strong>✳ {t("map2d.stamp")}</strong>
+          <span>{t("map2d.stampScale")}</span>
+          <span><i className="key focus" />{t("map2d.focusKey")} <i className="key muted" />{t("map2d.mutedKey")}</span>
+          <small>{t("map2d.stampNote")}</small>
+        </div>
+        {selected && selectedPos && (
+          <span className="map2d-selected-label" style={{ left: selectedPos[0], top: selectedPos[1] }}>{selected.title}</span>
+        )}
+        {selected?.museum && museumPos && museumPos[0] > -60 && museumPos[0] < size.w + 60 && museumPos[1] > -20 && museumPos[1] < size.h + 20 && (
+          <span className="map2d-museum-label" style={{ left: museumPos[0], top: museumPos[1] }}>
+            <b>{lang === "en" ? selected.museum.cityEn : selected.museum.cityEs}</b> · {selected.museum.name}
+          </span>
+        )}
+        <div className={"map2d-legend" + (legendOpen ? " open" : "")}>
+          <button className="map2d-legend-head" aria-expanded={legendOpen}
+            onClick={() => setLegendOpen((o) => !o)}>
+            {t("map2d.regions")}
+            {country !== ALL && <span className="map2d-legend-active">{countryName(country)}</span>}
+            <ChevronDown size={15} aria-hidden="true" />
+          </button>
+          {legendOpen && (
+            <div className="map2d-legend-body">
+              <ul>
+                {legendCountries.map((id) => (
+                  <li key={id}>
+                    <button className={country === id ? "active" : ""} aria-pressed={country === id}
+                      onClick={() => toggleCountry(id)}>
+                      <span className="map2d-dot" style={{ background: countryColor(id) }} aria-hidden="true" />
+                      {countryName(id)}
+                      <b>{(countryCounts[id] || 0).toLocaleString("en-US")}</b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {country !== ALL && (
+                <button className="map2d-legend-clear" onClick={() => setCountry(ALL)}>
+                  {t("map2d.clearCountry")} <X size={12} aria-hidden="true" />
+                </button>
+              )}
+              <p>{t("map2d.legendHint")}</p>
+              {status === "ready" && unknownCountry > 0 && (
+                <p>{t("map2d.countryUnknown", { n: unknownCountry.toLocaleString("en-US") })}</p>
+              )}
+            </div>
+          )}
+        </div>
+        <p className="map-foot"><span>{t("map.tapHint")}</span><span>{t("map2d.dragHint")}</span></p>
+        {geoError && (
+          <div className="map-error" role="alert"><Info size={16} aria-hidden="true" />
+            <span>{t("map2d.geoError")} <button className="clear" onClick={load}>{t("col.retry")}</button></span>
+          </div>
+        )}
+        {!geo && !geoError && <span className="terrain-loading" role="status">{t("map.loading")}</span>}
+        {selected && (
+          <article className="map-preview">
+            {(selected.thumbnail || selected.image) && <img src={selected.thumbnail || selected.image} alt="" />}
+            <div className="map-preview-copy">
+              <span>{selected.culture}{selected.zone ? ` · ${zoneName(selected.zone)}` : ""}</span>
+              <h3>{selected.title}</h3>
+              <small>{selected.museum ? `${selected.museum.name} · ${lang === "en" ? selected.museum.cityEn : selected.museum.cityEs}` : selected.collection}</small>
+              {selected.approx && <small className="map2d-approx">{t("map2d.approxLocation")}</small>}
+              {selected.lat == null && <small className="map2d-approx">{t("map2d.noLocation")}</small>}
+              <button className="button terracotta map2d-view"
+                onClick={() => onOpenPiece(selected.id, { approx: selected.approx, noLocation: selected.lat == null })}>
+                {t("map.viewPiece")}
+              </button>
+            </div>
+            <button className="close-preview" aria-label={t("map.closeCard")} onClick={() => setSelectedId(null)}><X size={18} /></button>
+          </article>
+        )}
+      </div>
+
       <div className="map-editorial map2d-panel">
         <div className="eyebrow">{t("map.eyebrow")}</div>
         <h2>{t("map.h2a")}<br /> <em>{t("map.h2b")}</em></h2>
@@ -493,7 +725,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           ))}
         </div>
         <div className="map2d-list-head">
-          <span aria-live="polite">{filtered.length.toLocaleString("en-US")} {t("map2d.pieces")}</span>
+          <span aria-live="polite">{filtered.length.toLocaleString("en-US")} {t("map2d.pieces")}{country !== ALL ? ` · ${countryName(country)}` : ""}</span>
           {filtering && <button className="clear" onClick={clearFilters}>{t("col.clear")} <X size={12} /></button>}
         </div>
         {status === "loading" && <p className="map2d-note" role="status">{t("map2d.loading")}</p>}
@@ -509,7 +741,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
                 {(d.thumbnail || d.image) && <img src={d.thumbnail || d.image} alt="" loading="lazy" />}
                 <span>
                   <strong>{d.title}</strong>
-                  <small>{d.culture}{d.zone ? ` · ${zoneName(d.zone)}` : ""}{d.museum ? ` · ${d.museum.name}` : ""}</small>
+                  <small>{d.culture}{d.countryId ? ` · ${countryName(d.countryId)}` : ""}{d.museum ? ` · ${d.museum.name}` : ""}</small>
                   {d.approx && <small className="map2d-approx">{t("map2d.approxShort")}</small>}
                   {d.lat == null && <small className="map2d-approx">{t("map2d.noLocationShort")}</small>}
                 </span>
@@ -526,75 +758,6 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
             total: stats.total.toLocaleString("en-US"),
             approx: stats.approx.toLocaleString("en-US"),
           })}</p>
-        )}
-      </div>
-
-      <div className="map-visual map2d-visual" ref={wrapRef}>
-        <canvas ref={canvasRef} className="map2d-canvas" tabIndex={0} role="application"
-          aria-label={t("map2d.canvasAria")}
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
-          onWheel={(e) => { const r = wrapRef.current.getBoundingClientRect(); zoomBy(e.deltaY < 0 ? 1.15 : 0.87, e.clientX - r.left, e.clientY - r.top); }}
-          onKeyDown={onKeyDown} />
-        <div className="map-top">
-          <span>{t("map.atlas")} · {t("map.relief2d")}</span>
-        </div>
-        <div className="map-compass" aria-hidden="true"><Compass size={18} /><span>↑ N</span></div>
-        {view && ZONES.map((z) => {
-          const [x, y] = toScreen(...ZONE_COORDS[z]);
-          if (x < -40 || y < -20 || x > size.w + 40 || y > size.h + 20) return null;
-          return (
-            <button key={z} className={"map2d-pill" + (zone === z ? " active" : "")}
-              style={{ left: x, top: y }} aria-pressed={zone === z}
-              onClick={() => { setZone(zone === z ? ALL : z); if (zone !== z) centerOn(...ZONE_COORDS[z], 1.6); }}>
-              <i style={{ background: ZONE_COLORS[z] }} aria-hidden="true" />
-              {zoneName(z)} <b>{zoneCounts[z] || 0}</b>
-              {z === "Amazonía" && status === "ready" && (zoneCounts[z] || 0) === 0 && <small>{t("map2d.emptyZone")}</small>}
-            </button>
-          );
-        })}
-        {selected && selectedPos && (
-          <span className="map2d-selected-label" style={{ left: selectedPos[0], top: selectedPos[1] }}>{selected.title}</span>
-        )}
-        {selected?.museum && museumPos && museumPos[0] > -60 && museumPos[0] < size.w + 60 && museumPos[1] > -20 && museumPos[1] < size.h + 20 && (
-          <span className="map2d-museum-label" style={{ left: museumPos[0], top: museumPos[1] }}>
-            <b>{lang === "en" ? selected.museum.cityEn : selected.museum.cityEs}</b> · {selected.museum.name}
-          </span>
-        )}
-        <div className="map-zoom" role="group" aria-label={t("map.zoomGroup")}>
-          <button onClick={() => zoomBy(1.3)} aria-label={t("zoom.in")}><Plus size={17} /></button>
-          <button onClick={() => zoomBy(0.77)} aria-label={t("zoom.out")}><Minus size={17} /></button>
-          <button onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }} aria-label={t("map2d.reset")}><RotateCcw size={16} /></button>
-        </div>
-        <div className="map2d-stamp" title={t("map2d.stampTooltip")}>
-          <strong>✳ {t("map2d.stamp")}</strong>
-          <span>{t("map2d.stampScale")}</span>
-          <span><i className="key focus" />{t("map2d.focusKey")} <i className="key muted" />{t("map2d.mutedKey")}</span>
-          <small>{t("map2d.stampNote")}</small>
-        </div>
-        <p className="map-foot"><span>{t("map.tapHint")}</span><span>{t("map2d.dragHint")}</span></p>
-        {geoError && (
-          <div className="map-error" role="alert"><Info size={16} aria-hidden="true" />
-            <span>{t("map2d.geoError")} <button className="clear" onClick={load}>{t("col.retry")}</button></span>
-          </div>
-        )}
-        {!geo && !geoError && <span className="terrain-loading" role="status">{t("map.loading")}</span>}
-        {selected && (
-          <article className="map-preview">
-            {(selected.thumbnail || selected.image) && <img src={selected.thumbnail || selected.image} alt="" />}
-            <div className="map-preview-copy">
-              <span>{selected.culture}{selected.zone ? ` · ${zoneName(selected.zone)}` : ""}</span>
-              <h3>{selected.title}</h3>
-              <small>{selected.museum ? `${selected.museum.name} · ${lang === "en" ? selected.museum.cityEn : selected.museum.cityEs}` : selected.collection}</small>
-              {selected.approx && <small className="map2d-approx">{t("map2d.approxLocation")}</small>}
-              {selected.lat == null && <small className="map2d-approx">{t("map2d.noLocation")}</small>}
-              <button className="button terracotta map2d-view"
-                onClick={() => onOpenPiece(selected.id, { approx: selected.approx, noLocation: selected.lat == null })}>
-                {t("map.viewPiece")}
-              </button>
-            </div>
-            <button className="close-preview" aria-label={t("map.closeCard")} onClick={() => setSelectedId(null)}><X size={18} /></button>
-          </article>
         )}
       </div>
     </div>
