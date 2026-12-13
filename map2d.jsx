@@ -209,11 +209,14 @@ function pathOf(polygons) {
 }
 
 // Encuadre de la vista general, con la composición del mapa 3D: de
-// México (con el sur de EE. UU. y los museos de Los Ángeles/Nueva York
-// al borde) a Argentina, sin Alaska/Canadá ni la Patagonia austral,
-// que en el 3D quedan atenuados/fuera de cuadro. Antes se ajustaba
-// 72°N..56°S y el continente quedaba chico y cortado arriba/abajo.
-const FIT_BOUNDS = { latN: 39, latS: -41, lonW: -127, lonE: -33 };
+// México a Argentina, sin Alaska/Canadá ni la Patagonia austral, que
+// en el 3D quedan atenuados/fuera de cuadro. El ajuste es por altura
+// (el bbox es más alto que ancho y el área libre, panorámica), así que
+// cada grado de latitud de más achica el continente y deja océano y
+// mundo atenuado —África— ocupando los lados: 33°N..37°S mantiene
+// Tijuana y Buenos Aires dentro con el continente lo más grande
+// posible sin cortes.
+const FIT_BOUNDS = { latN: 33, latS: -37, lonW: -124, lonE: -34 };
 const FIT_BBOX = (() => {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   for (let i = 0; i <= 40; i++) {
@@ -392,14 +395,14 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const viewCenter = useCallback((w, h) => {
     if (w > 760 && panelOpen) {
       const left = 23 + Math.min(408, w - 46) + 20;
-      const right = w - 24, top = 18, bottom = h - 24;
+      const right = w - 24, top = 10, bottom = h - 14;
       return { cx: (left + right) / 2, cy: (top + bottom) / 2, availW: right - left, availH: bottom - top };
     }
     if (w <= 760) {
-      const top = 12, bottom = h - 64 - 12; // hoja inferior asomando
+      const top = 8, bottom = h - 64 - 12; // hoja inferior asomando
       return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 24, availH: bottom - top };
     }
-    const top = 18, bottom = h - 24;
+    const top = 10, bottom = h - 14;
     return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 48, availH: bottom - top };
   }, [panelOpen]);
 

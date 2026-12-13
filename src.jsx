@@ -305,6 +305,12 @@ function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     document.getElementById(active)?.focus({ preventScroll: true });
   }, [active]);
+  // Mapa (2D y 3D) llena exactamente la pantalla bajo el encabezado:
+  // sin scroll de página ni pie visible mientras está activo.
+  useEffect(() => {
+    document.body.classList.toggle("mapa-activo", active === "mapa");
+    return () => document.body.classList.remove("mapa-activo");
+  }, [active]);
   useEffect(() => {
     try { localStorage.setItem("amatohtli-map-mode", mapMode); } catch {}
     if (active === "mapa") setMapVisited((v) => (v.has(mapMode) ? v : new Set(v).add(mapMode)));
@@ -475,7 +481,7 @@ function App() {
         </div>
       </header>
       <main id="main">
-        {catalogStatus !== "ready" && (
+        {catalogStatus !== "ready" && active !== "mapa" && (
           <div className="catalog-status" role={catalogStatus === "error" ? "alert" : "status"}>
             <p>{t(catalogStatus === "loading" ? "col.loading" : "col.loadError")}</p>
             {catalogStatus === "error" && <button className="button outline" onClick={() => setCatalogAttempt((n) => n + 1)}>{t("col.retry")}</button>}

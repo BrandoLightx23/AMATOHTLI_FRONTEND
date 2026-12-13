@@ -2013,6 +2013,26 @@ footer > a:last-of-type {
 [hidden] {
   display: none !important;
 }
+/* Mapa activo (2D ligero o 3D inmersivo): la sección llena exactamente
+   la pantalla bajo el encabezado —la barra de alternancia va dentro de
+   ese presupuesto y el mapa ocupa el resto—, sin scroll de página, sin
+   banda vacía y sin pie. La clase la pone src.jsx según la vista. */
+body.mapa-activo {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body.mapa-activo main {
+  min-block-size: 0;
+  height: calc(100dvh - var(--header-height) - env(safe-area-inset-top));
+  overflow: clip;
+}
+body.mapa-activo .map-section {
+  height: 100%;
+  min-height: 0;
+}
+body.mapa-activo footer {
+  display: none !important;
+}
 main {
   min-block-size: calc(100svh - var(--header-height) - 15rem);
 }
