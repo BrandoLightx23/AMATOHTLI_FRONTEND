@@ -35,16 +35,23 @@ window.addEventListener('message',e=>{
 const t=k=>i18n[lang][k]||k;
 const zoneName=z=>lang==='en'?({'Mesoamérica':'Mesoamerica','Caribe':'Caribbean','Área Intermedia':'Intermediate Area','Amazonía':'Amazonia'}[z]||z):z;
 const $=s=>document.querySelector(s);
+const sceneWrap=$('#scene-wrap');
+// El lienzo manda: en teléfono el mapa ocupa la franja superior (44%
+// del alto) y los filtros van debajo en flujo normal, así que
+// renderer, cámara, etiquetas y raycast se miden contra #scene-wrap,
+// no contra la ventana. En escritorio el wrap es pantalla completa.
+const sceneSize=()=>[sceneWrap.clientWidth||innerWidth,sceneWrap.clientHeight||innerHeight];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#f4f0e6');
 scene.fog = new THREE.Fog('#f4f0e6', 55, 110);
 
 const isMobile = innerWidth <= 760;
-const camera = new THREE.PerspectiveCamera(isMobile ? 49 : 40, innerWidth / innerHeight, .1, 140);
-camera.position.set(isMobile ? -.9 : 0, isMobile ? 14.3 : 16.7, isMobile ? -7.4 : -10.5);
+const [sceneW, sceneH] = sceneSize();
+const camera = new THREE.PerspectiveCamera(isMobile ? 49 : 40, sceneW / sceneH, .1, 140);
+camera.position.set(isMobile ? -.9 : 0, isMobile ? 15.5 : 16.7, isMobile ? -8.2 : -10.5);
 const renderer = new THREE.WebGLRenderer({ canvas: $('#mapCanvas'), antialias: true, powerPreference: 'low-power' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.4 : 1.6));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(sceneW, sceneH);
 renderer.shadowMap.enabled = !isMobile; // preserve a light Android GPU budget
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -457,7 +464,8 @@ renderer.domElement.addEventListener('pointerup', e => {
   if(!zonePointerStart)return;
   const moved=Math.hypot(e.clientX-zonePointerStart[0],e.clientY-zonePointerStart[1]);
   zonePointerStart=null;if(moved>7)return;
-  zoneMouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);
+  const rect=renderer.domElement.getBoundingClientRect();
+  zoneMouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
   zoneRay.setFromCamera(zoneMouse,camera);
   const markerHit=overviewMode?null:zoneRay.intersectObjects(markerGroup.children,true).find(h=>h.object.parent?.userData?.item&&h.object.parent.visible);
   if(markerHit){selectPiece(markerHit.object.parent.userData.item.id);return;}
@@ -574,7 +582,7 @@ function refreshZoneLabels(){
   }
 }
 function shortTitle(s){return s.length>44?s.slice(0,43).trimEnd()+'…':s}
-function updateLabels(){const w=innerWidth,h=innerHeight;const placed=[];
+function updateLabels(){const [w,h]=sceneSize();const placed=[];
 for(const z of zones){const [lat,lon]=zoneCoords[z],[x,zpos]=mapPoint(lat,lon),v=new THREE.Vector3(x,.5,zpos);v.project(camera);const el=zoneLabels[z],anchor=zoneAnchors[z],leader=zoneLeaders[z];const visible=v.z<1&&v.z>-1&&v.x>-1.2&&v.x<1.2&&v.y>-1.2&&v.y<1.2;const show=labelsOn&&(!overviewMode||activeZone==='all')&&visible;el.style.display=show?'block':'none';anchor.style.display=show?'block':'none';leader.style.display=show?'block':'none';
 if(show){const ax=(v.x+1)*w/2,ay=(-v.y+1)*h/2;const [dx,dy]=zoneLabelOffset[z];let px=ax+dx,py=ay+dy;const pw=el.offsetWidth||120,ph=el.offsetHeight||30;
 // Repulsión simple: ninguna píldora tapa a otra; se desplazan en vertical.
@@ -733,7 +741,7 @@ function selectPieceFromParent(id,force=false){
 }
 function closeDetail(){selectedId=null;if(pendingParentOpen){clearTimeout(pendingParentOpen.timer);pendingParentOpen=null;}$('#detailPanel').classList.remove('open');removeArc();populateList();updateLabels()}
 function selectZone(z){activeZone=z;overviewMode=false;selectedId=null;closeDetail();$('#zoneSelect').value=z;populateList();const[lat,lon]=zoneCoords[z];{const [x,z]=mapPoint(lat,lon);flyTo(x,z,12,1.6)}if(z==='Amazonía'&&dataState==='ready'&&counts['Amazonía']===0)toast(t('emptyAmazon'));updateLabels()}
-function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?46:28,1.5);updateLabels()}
+function setOverview(){overviewMode=true;activeZone='all';selectedId=null;$('#zoneSelect').value='all';closeDetail();$('#overviewCard').classList.add('open');populateList();flyTo(0,0,innerWidth<=760?30:28,1.5);updateLabels()}
 let flight=null;function flyTo(x,z,distance,duration=1.5){const target=new THREE.Vector3(x,.25,z);const dir=(innerWidth<=760?new THREE.Vector3(0,1.7,-1):new THREE.Vector3(0,1.05,-1)).normalize();const destination=target.clone().addScaledVector(dir,distance);flight={fromPos:camera.position.clone(),toPos:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:duration*1000};}
 function updateFlight(now){if(!flight)return;let t0=Math.min(1,(now-flight.start)/flight.duration);let e=t0<.5?4*t0*t0*t0:1-Math.pow(-2*t0+2,3)/2;camera.position.lerpVectors(flight.fromPos,flight.toPos,e);controls.target.lerpVectors(flight.fromTarget,flight.toTarget,e);if(t0>=1)flight=null;}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -886,6 +894,11 @@ if(arcItem&&arcDot&&arcCurve){arcDot.position.copy(arcCurve.getPoint((now%2800)/
 updateLabels();renderer.render(scene,camera);}
 requestAnimationFrame(animate);
 if(embedded)window.parent.postMessage({type:'amatohtli:map-ready'},location.origin);
-let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<=760?49:40;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.4:1.6));updateLabels()},100)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
+function applyResize(){const [w,h]=sceneSize();camera.aspect=w/h;camera.fov=innerWidth<=760?49:40;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=760?1.4:1.6));updateLabels()}
+let resizeTimer;const queueResize=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(applyResize,80)};
+window.addEventListener('resize',queueResize);
+// El wrap cambia sin resize de ventana (teclado Android, rotación,
+// alternancia 2D/3D): el observador mantiene renderer y cámara al día.
+if('ResizeObserver' in window)new ResizeObserver(queueResize).observe(sceneWrap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)last=performance.now()});
 // keyboard convenience
 window.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#searchInput').focus()}if(e.key==='Escape'){closeDetail();$('#overviewCard').classList.remove('open')}});
