@@ -2,7 +2,10 @@
 // Ocupa el mismo espacio que el modo 3D: mapa a pantalla completa de la
 // sección con el mismo contenedor de filtros del 3D flotando a la
 // izquierda (panel Explorar: búsqueda, vista general, época, zona,
-// material, colección, lista de piezas y pie de cobertura). Base visual:
+// material, colección, lista de piezas y pie de cobertura). En teléfono
+// (≤760px, igual que el 3D) el mapa va arriba (44% del alto) siempre
+// visible y los filtros debajo en flujo normal, con scroll interno del
+// panel: nada tapa el mapa. Base visual:
 // el mapa del front anterior (países de América coloreados, leyenda
 // flotante «Regiones» con conteos) recoloreado con la paleta actual.
 // Elementos del mapa 3D: costas Natural Earth en proyección Equal Earth,
@@ -254,8 +257,9 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const [legendOpen, setLegendOpen] = useState(
     () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
   // Panel Explorar, como en el 3D: abierto en escritorio (ocultable con
-  // ‹ y recuperable con la píldora), hoja inferior en teléfono que
-  // arranca asomando y se despliega al tocar la cabecera.
+  // ‹ y recuperable con la píldora). En teléfono va debajo del mapa en
+  // flujo normal y siempre visible; este estado solo manda en escritorio
+  // (el CSS móvil anula .collapsed).
   const [panelOpen, setPanelOpen] = useState(
     () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
   const searchRef = useRef(null);
@@ -386,8 +390,8 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
 
   // Centro útil de la vista: en escritorio el panel Explorar flota a la
   // izquierda (408px + márgenes, igual que el 3D), así que América se
-  // encuadra en el espacio libre a su derecha; en teléfono la hoja
-  // asoma 64px por abajo.
+  // encuadra en el espacio libre a su derecha; en teléfono el área
+  // medida es solo la franja del mapa (arriba), con los filtros debajo.
   // Área útil con márgenes: a la izquierda el panel Explorar flotante
   // (408px + márgenes, igual que el 3D); arriba/abajo respiro para el
   // sello, la leyenda y la pista. La barra de alternancia 2D/3D ya está
@@ -399,8 +403,8 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       return { cx: (left + right) / 2, cy: (top + bottom) / 2, availW: right - left, availH: bottom - top };
     }
     if (w <= 760) {
-      const top = 8, bottom = h - 64 - 12; // hoja inferior asomando
-      return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 24, availH: bottom - top };
+      const top = 8, bottom = h - 8; // franja del mapa; filtros debajo
+      return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 16, availH: bottom - top };
     }
     const top = 10, bottom = h - 14;
     return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 48, availH: bottom - top };
@@ -762,9 +766,10 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           </div>
         )}
         {!geo && !geoError && <span className="terrain-loading" role="status">{t("map.loading")}</span>}
-        {/* Mismo contenedor de filtros del mapa 3D, flotando a la
-            izquierda sobre el mapa a pantalla completa. */}
-        <aside className={"map2d-panel" + (panelOpen ? " open" : " collapsed")}
+      </div>
+      {/* Mismo contenedor de filtros del mapa 3D: flotando a la
+          izquierda en escritorio; debajo del mapa en teléfono. */}
+      <aside className={"map2d-panel" + (panelOpen ? " open" : " collapsed")}
           aria-label={t("map2d.explore")}>
           <div className="map2d-panel-handle" aria-hidden="true" />
           <div className="map2d-panel-head"
@@ -868,12 +873,11 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
                 : <span>{t("map2d.loading")}</span>}
           </div>
         </aside>
-        {!panelOpen && (
-          <button className="map2d-panel-reveal" onClick={() => setPanelOpen(true)}>
-            ☷ <span>{t("map2d.explore")}</span>
-          </button>
-        )}
-      </div>
+      {!panelOpen && (
+        <button className="map2d-panel-reveal" onClick={() => setPanelOpen(true)}>
+          ☷ <span>{t("map2d.explore")}</span>
+        </button>
+      )}
     </div>
   );
 }
