@@ -208,6 +208,27 @@ function pathOf(polygons) {
   return path;
 }
 
+// Encuadre de la vista general, con la composición del mapa 3D: de
+// México (con el sur de EE. UU. y los museos de Los Ángeles/Nueva York
+// al borde) a Argentina, sin Alaska/Canadá ni la Patagonia austral,
+// que en el 3D quedan atenuados/fuera de cuadro. Antes se ajustaba
+// 72°N..56°S y el continente quedaba chico y cortado arriba/abajo.
+const FIT_BOUNDS = { latN: 39, latS: -41, lonW: -127, lonE: -33 };
+const FIT_BBOX = (() => {
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40;
+    const lon = FIT_BOUNDS.lonW + (FIT_BOUNDS.lonE - FIT_BOUNDS.lonW) * f;
+    const lat = FIT_BOUNDS.latS + (FIT_BOUNDS.latN - FIT_BOUNDS.latS) * f;
+    for (const [la, lo] of [[FIT_BOUNDS.latN, lon], [FIT_BOUNDS.latS, lon], [lat, FIT_BOUNDS.lonW], [lat, FIT_BOUNDS.lonE]]) {
+      const [x, y] = project(la, lo);
+      if (x < x1) x1 = x; if (x > x2) x2 = x;
+      if (y < y1) y1 = y; if (y > y2) y2 = y;
+    }
+  }
+  return { x1, y1, x2, y2 };
+})();
+
 const EPOCHS = ["all", "origins", "first", "second", "third", "fourth", "undated"];
 const ALL = "all";
 
@@ -236,6 +257,10 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     () => typeof window === "undefined" || window.matchMedia("(min-width: 761px)").matches);
   const searchRef = useRef(null);
   const pointers = useRef(new Map());
+  // Hasta que el visitante mueve el mapa, la vista general se reajusta
+  // en cada resize (la primera medición puede llegar con la sección aún
+  // asentándose y dejar el encuadre cortado).
+  const viewTouched = useRef(false);
   const pinch = useRef(null);
   const dragged = useRef(false);
 
@@ -360,21 +385,36 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   // izquierda (408px + márgenes, igual que el 3D), así que América se
   // encuadra en el espacio libre a su derecha; en teléfono la hoja
   // asoma 64px por abajo.
+  // Área útil con márgenes: a la izquierda el panel Explorar flotante
+  // (408px + márgenes, igual que el 3D); arriba/abajo respiro para el
+  // sello, la leyenda y la pista. La barra de alternancia 2D/3D ya está
+  // fuera de esta área (la sección es flex y el mapa ocupa el resto).
   const viewCenter = useCallback((w, h) => {
     if (w > 760 && panelOpen) {
-      const left = 23 + Math.min(408, w - 46) + 16;
-      return { cx: left + (w - left) / 2, cy: h / 2, availW: w - left, availH: h };
+      const left = 23 + Math.min(408, w - 46) + 20;
+      const right = w - 24, top = 18, bottom = h - 24;
+      return { cx: (left + right) / 2, cy: (top + bottom) / 2, availW: right - left, availH: bottom - top };
     }
-    if (w <= 760) return { cx: w / 2, cy: (h - 64) / 2, availW: w, availH: h - 64 };
-    return { cx: w / 2, cy: h / 2, availW: w, availH: h };
+    if (w <= 760) {
+      const top = 12, bottom = h - 64 - 12; // hoja inferior asomando
+      return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 24, availH: bottom - top };
+    }
+    const top = 18, bottom = h - 24;
+    return { cx: w / 2, cy: (top + bottom) / 2, availW: w - 48, availH: bottom - top };
   }, [panelOpen]);
 
   const fitView = useCallback((w, h) => {
-    const [x1, y1] = project(72, -168), [x2, y2] = project(-56, -32);
+    const { x1, y1, x2, y2 } = FIT_BBOX;
     const { cx, cy, availW, availH } = viewCenter(w, h);
-    const k = Math.min(availW / (x2 - x1), availH / (y2 - y1)) * 0.98;
+    const k = Math.min(availW / (x2 - x1), availH / (y2 - y1));
     return { k, x: cx - ((x1 + x2) / 2) * k, y: cy - ((y1 + y2) / 2) * k };
   }, [viewCenter]);
+
+  const resetView = useCallback(() => {
+    viewTouched.current = false;
+    setView(fitView(size.w, size.h));
+    setSelectedId(null);
+  }, [fitView, size]);
 
   useEffect(() => {
     if (!wrapRef.current) return;
@@ -383,7 +423,10 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       if (width < 10 || height < 10) return; // oculto al alternar a 3D
       setSize((prev) => {
         if (prev.w && (Math.abs(prev.w - width) > 2 || Math.abs(prev.h - height) > 2)) {
-          setView((v) => v && ({ ...v, x: v.x + (width - prev.w) / 2, y: v.y + (height - prev.h) / 2 }));
+          setView((v) => {
+            if (!v || !viewTouched.current) return fitView(width, height);
+            return { ...v, x: v.x + (width - prev.w) / 2, y: v.y + (height - prev.h) / 2 };
+          });
         }
         return { w: width, h: height };
       });
@@ -399,7 +442,8 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     return [x * view.k + view.x, y * view.k + view.y];
   }, [view]);
 
-  const centerOn = useCallback((lat, lon, zoomFactor = 2.4) => {
+  const centerOn = useCallback((lat, lon, zoomFactor = 1.55) => {
+    viewTouched.current = true;
     setView((v) => {
       if (!v || !size.w) return v;
       const base = fitView(size.w, size.h).k;
@@ -410,18 +454,22 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     });
   }, [size, fitView, viewCenter]);
 
-  const select = useCallback((d, center = true) => {
+  // Como en el 3D: elegir una pieza (lista o marcador) la selecciona
+  // en el mapa —marcador, nombre y arco al museo— y abre directamente
+  // su ficha (el modal de objeto del front, con la nota de ubicación
+  // aproximada/sin ubicación). Sin tarjeta previa. «Ver territorio»
+  // desde Colección llega solo seleccionado, sin abrir la ficha.
+  const select = useCallback((d, { center = true, open = false } = {}) => {
     setSelectedId(d.id);
-    // En teléfono la hoja se repliega al elegir para ver la pieza y su
-    // tarjeta sobre el mapa, como la ficha del 3D.
-    if (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches) setPanelOpen(false);
     if (center && d.displayLat != null) centerOn(d.displayLat, d.displayLon);
-    else if (center && d.zone) centerOn(...ZONE_COORDS[d.zone], 1.6);
-  }, [centerOn]);
+    else if (center && d.zone) centerOn(...ZONE_COORDS[d.zone], 1.25);
+    if (open) onOpenPiece(d.id, { approx: d.approx, noLocation: d.lat == null });
+  }, [centerOn, onOpenPiece]);
 
   // Elegir país desde la leyenda o tocándolo en el mapa: filtra la lista
   // (compone con los demás filtros) y acerca la vista a su territorio.
   const toggleCountry = useCallback((id) => {
+    viewTouched.current = true;
     if (country === id) { setCountry(ALL); return; }
     setCountry(id);
     const c = paths?.countries.find((x) => x.id === id);
@@ -431,7 +479,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const base = fitView(size.w, size.h).k;
       const { cx, cy, availW, availH } = viewCenter(size.w, size.h);
       const fit = Math.min(availW / Math.max(x2 - x1, 0.01), availH / Math.max(y2 - y1, 0.01)) * 0.72;
-      const k = Math.min(base * 8, Math.max(base, fit));
+      const k = Math.min(base * 4.5, Math.max(base, fit));
       setView({ k, x: cx - ((x1 + x2) / 2) * k, y: cy - ((y1 + y2) / 2) * k });
     }
   }, [country, paths, size, fitView, viewCenter]);
@@ -536,11 +584,12 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   }, [paths, view, size, filtered, selected, selectedId, country, countryCounts, catalogCountries, countryColor]);
 
   const zoomBy = useCallback((factor, cx, cy) => {
+    viewTouched.current = true;
     if (cx == null) { const c = viewCenter(size.w, size.h); cx = c.cx; cy = c.cy; }
     setView((v) => {
       if (!v) return v;
       const base = fitView(size.w, size.h).k;
-      const k = Math.min(base * 14, Math.max(base * 0.55, v.k * factor));
+      const k = Math.min(base * 9, Math.max(base * 0.55, v.k * factor));
       const s = k / v.k;
       return { k, x: cx - (cx - v.x) * s, y: cy - (cy - v.y) * s };
     });
@@ -565,14 +614,15 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const rect = wrapRef.current.getBoundingClientRect();
       const cx = (a[0] + b[0]) / 2 - rect.left, cy = (a[1] + b[1]) / 2 - rect.top;
       const base = fitView(size.w, size.h).k;
-      const k = Math.min(base * 14, Math.max(base * 0.55, pinch.current.view.k * (d / pinch.current.d)));
+      const k = Math.min(base * 9, Math.max(base * 0.55, pinch.current.view.k * (d / pinch.current.d)));
       const s = k / pinch.current.view.k;
+      viewTouched.current = true;
       setView({ k, x: cx - (cx - pinch.current.view.x) * s, y: cy - (cy - pinch.current.view.y) * s });
       dragged.current = true;
     } else if (pointers.current.size === 1) {
       const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
       if (Math.abs(dx) + Math.abs(dy) > 3) dragged.current = true;
-      if (dragged.current) setView((v) => v && ({ ...v, x: v.x + dx, y: v.y + dy }));
+      if (dragged.current) { viewTouched.current = true; setView((v) => v && ({ ...v, x: v.x + dx, y: v.y + dy })); }
     }
   };
   const onPointerUp = (e) => {
@@ -590,7 +640,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       const dist = Math.hypot(x - mx, y - my);
       if (dist < bestD) { bestD = dist; best = d; }
     }
-    if (best) { select(best, false); return; }
+    if (best) { select(best, { center: false, open: true }); return; }
     if (!paths) return;
     const [lat, lon] = unproject((mx - view.x) / view.k, (my - view.y) / view.k);
     const hit = paths.countries.find((c) =>
@@ -600,6 +650,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     if (hit) toggleCountry(hit.id);
   };
   const onKeyDown = (e) => {
+    viewTouched.current = true;
     const step = 48;
     if (e.key === "ArrowLeft") setView((v) => v && ({ ...v, x: v.x + step }));
     else if (e.key === "ArrowRight") setView((v) => v && ({ ...v, x: v.x - step }));
@@ -607,7 +658,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     else if (e.key === "ArrowDown") setView((v) => v && ({ ...v, y: v.y - step }));
     else if (e.key === "+" || e.key === "=") zoomBy(1.25);
     else if (e.key === "-") zoomBy(0.8);
-    else if (e.key === "0") setView(fitView(size.w, size.h));
+    else if (e.key === "0") { viewTouched.current = false; setView(fitView(size.w, size.h)); }
     else return;
     e.preventDefault();
   };
@@ -695,7 +746,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           <span className="map2d-hint-divider" /><span>{t("map2d.hintZoom")}</span>
         </div>
         <div className="map2d-controls" role="group" aria-label={t("map.zoomGroup")}>
-          <button onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }}
+          <button onClick={resetView}
             title={t("map2d.reset")} aria-label={t("map2d.reset")}>⌂</button>
           <div className="map2d-zoom-control">
             <button onClick={() => zoomBy(1.3)} aria-label={t("zoom.in")}>+</button>
@@ -708,26 +759,6 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
           </div>
         )}
         {!geo && !geoError && <span className="terrain-loading" role="status">{t("map.loading")}</span>}
-        {selected && (
-          <article className="map-preview">
-            {(selected.thumbnail || selected.image)
-              ? <img src={selected.thumbnail || selected.image} alt="" />
-              : <span className="map2d-preview-thumb" aria-hidden="true" />}
-            <div className="map-preview-copy">
-              <span>{selected.culture}{selected.zone ? ` · ${zoneName(selected.zone)}` : ""}</span>
-              <h3>{selected.title}</h3>
-              <small>{selected.museum ? `${selected.museum.name} · ${lang === "en" ? selected.museum.cityEn : selected.museum.cityEs}` : selected.collection}</small>
-              {selected.approx && <small className="map2d-approx">{t("map2d.approxLocation")}</small>}
-              {selected.lat == null && <small className="map2d-approx">{t("map2d.noLocation")}</small>}
-              <button className="button terracotta map2d-view"
-                onClick={() => onOpenPiece(selected.id, { approx: selected.approx, noLocation: selected.lat == null })}>
-                {t("map.viewPiece")}
-              </button>
-            </div>
-            <button className="close-preview" aria-label={t("map.closeCard")} onClick={() => setSelectedId(null)}><X size={18} /></button>
-          </article>
-        )}
-
         {/* Mismo contenedor de filtros del mapa 3D, flotando a la
             izquierda sobre el mapa a pantalla completa. */}
         <aside className={"map2d-panel" + (panelOpen ? " open" : " collapsed")}
@@ -753,7 +784,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
               : <kbd>⌘ K</kbd>}
           </div>
           <button className="map2d-overview-link"
-            onClick={() => { setView(fitView(size.w, size.h)); setSelectedId(null); }}>
+            onClick={resetView}>
             <span className="map2d-overview-icon" aria-hidden="true">✣</span>
             <span>{t("map2d.overview")}</span>
             <span className="map2d-overview-arrow" aria-hidden="true">↗</span>
@@ -802,7 +833,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
               {filtered.slice(0, 90).map((d) => (
                 <li key={d.id}>
                   <button className={"map2d-piece-card" + (d.id === selectedId ? " selected" : "")}
-                    onClick={() => select(d)} aria-current={d.id === selectedId || undefined}>
+                    onClick={() => select(d, { open: true })} aria-current={d.id === selectedId || undefined}>
                     <span className="map2d-thumb">
                       {(d.thumbnail || d.image) && <img src={d.thumbnail || d.image} alt="" loading="lazy" />}
                     </span>

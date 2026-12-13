@@ -440,56 +440,6 @@
   color: #292d27;
   border: 1px solid rgba(140, 114, 72, .4);
 }
-.map2d .map2d-visual .map-preview {
-  position: absolute;
-  z-index: 6;
-  left: auto;
-  right: 28px;
-  bottom: 92px;
-  width: min(350px, calc(100% - 56px));
-  max-width: none;
-  display: flex;
-  align-items: stretch;
-  background: rgba(255, 253, 247, .97);
-  border-radius: 16px;
-  box-shadow: 0 12px 34px rgba(71, 61, 40, .18);
-  overflow: hidden;
-}
-.map2d .map2d-visual .map-preview > img,
-.map2d-preview-thumb {
-  width: 84px;
-  height: auto;
-  min-height: 104px;
-  max-height: none;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: #e7dfce;
-}
-.map2d .map2d-visual .map-preview-copy { padding: 14px 6px 14px 15px; text-align: left; min-width: 0; }
-.map2d .map2d-visual .map-preview-copy > span {
-  font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: #ab533b;
-  display: block;
-}
-.map2d .map2d-visual .map-preview-copy h3 {
-  font: 500 20px/1.15 var(--serif, Georgia, serif);
-  margin: 5px 0 7px;
-  color: #262822;
-}
-.map2d .map2d-visual .map-preview-copy small { display: block; font-size: 11px; line-height: 1.55; color: #6d6c62; }
-.map2d-view { margin-top: 9px; }
-.map2d .map2d-visual .close-preview {
-  position: static;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #8d8b81;
-  flex-shrink: 0;
-  align-self: flex-start;
-}
 .map2d .map2d-visual .map-error {
   left: 50%;
   right: auto;
@@ -575,13 +525,7 @@
     overflow: hidden;
   }
   .map2d-controls { right: 12px; bottom: 76px; gap: 5px; }
-  .map2d .map2d-visual .map-preview {
-    left: 12px;
-    right: 12px;
-    bottom: 140px;
-    width: auto;
-  }
-  .map2d .map2d-visual .map-error { left: 12px; right: 12px; bottom: 140px; transform: none; max-width: none; }
+  .map2d .map2d-visual .map-error { left: 12px; right: 12px; bottom: 76px; transform: none; max-width: none; }
   .map2d .terrain-loading { left: 50%; }
 }
 @media (max-width: 390px) {
