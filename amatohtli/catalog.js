@@ -31,7 +31,7 @@ export function normalizePiece(object, lang = "es") {
     year: object.year == null || object.year === "" || !Number.isFinite(Number(object.year)) ? null : Number(object.year),
     date: object.fecha || object.yearRaw || (lang === "en" ? "No confirmed date" : "Sin fecha confirmada"),
     place: object.lugar_origen || unknown,
-    desc: object.descripcionCompleta || object.descripcion || "",
+    desc: object.descripcionCompleta || object.descripcionMuseo || object.descripcion || "",
     size: object.dimensiones || unknown,
     inventory: object.numero_inventario || unknown,
     credits: object.creditos || "",
