@@ -720,7 +720,7 @@ function App() {
               <div className="eyebrow">{selected.culture} · {label(t, "country", selected.country)}</div>
               <h2 id="modal-title">{selected.title}</h2>
               <p className="modal-date">{selected.date}</p>
-              <p>{selected.desc}</p>
+              {selected.desc && <p>{selected.desc}</p>}
               <dl>
                 {[
                   ["modal.culture", selected.culture],
