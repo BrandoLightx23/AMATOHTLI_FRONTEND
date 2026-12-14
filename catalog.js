@@ -28,22 +28,34 @@ export function normalizePiece(object, lang = "es") {
     id: String(object.id),
     title: object.titulo || unknown,
     culture: object.estilo_cultura || "Desconocida",
+    cultureOriginal: object.culturaOriginal || "",
+    cultureMuseum: object.culturaMuseo || "",
+    otherNames: object.otras_denominaciones || "",
+    type: object.tipo_objeto || "",
     country: object.pais || "Desconocido",
     region: regions[object.pais] || "unknown",
     material: object.material_original || object.material_tecnica || unknown,
+    materialOriginal: object.material_original || "",
     materialText: object.material_tecnica || unknown,
     year: object.year == null || object.year === "" || !Number.isFinite(Number(object.year)) ? null : Number(object.year),
     date: object.fecha || object.yearRaw || (lang === "en" ? "No confirmed date" : "Sin fecha confirmada"),
+    dateMuseum: object.fechaMuseo || "",
     place: object.lugar_origen || unknown,
-    desc: object.descripcionCompleta || object.descripcion || "",
+    findSpot: object.lugarHallazgo || "",
+    regionName: object.region || "",
+    desc: object.descripcionCompleta || object.descripcionMuseo || object.descripcion || "",
+    descMuseum: object.descripcionMuseo || "",
     size: object.dimensiones || unknown,
     inventory: object.numero_inventario || unknown,
+    museumKey: object.claveMuseo || "",
     credits: object.creditos || "",
     author: object.autor || unknown,
     collection: object.coleccion_nombre || "",
     coleccionId: object.coleccion_id ?? null,
     museumUrl: object.urlMuseo || object.url_objeto || "",
-    sourceUrl: object.commonsPageUrl || object.url || "",
+    // Solo URL real de la página en Commons; nunca se fabrica desde el título.
+    commonsUrl: /^https:\/\/commons\.wikimedia\.org\//.test(object.commonsPageUrl || "") ? object.commonsPageUrl : "",
+    wikidataQid: object.wikidataQid || "",
     image: mediaUrl(object.localImage) || mediaUrl(object.url),
     thumbnail: mediaUrl(object.thumbnail) || mediaUrl(object.localImage) || mediaUrl(object.url),
     coordinates: object.coordinates,
@@ -91,4 +103,24 @@ export function catalogPins(pieces) {
     const matches = pieces.filter((p) => p.country === country);
     return matches.length ? [{ x, y, dx, dy, id: matches[0].id, count: matches.length }] : [];
   });
+}
+
+// Buscador por metadatos: la descripción templada ya no se sirve
+// (normalización 2026-12-14), así que se indexan los campos directos.
+export const normalizeSearchText = (value) =>
+  String(value ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export function pieceSearchText(piece, extra = []) {
+  return normalizeSearchText([
+    piece.title, piece.culture, piece.cultureOriginal, piece.cultureMuseum,
+    piece.otherNames, piece.type, piece.material, piece.materialText, piece.materialOriginal,
+    piece.inventory, piece.museumKey, piece.collection, piece.country,
+    piece.place, piece.findSpot, piece.regionName, piece.date, piece.dateMuseum,
+    piece.author, piece.credits, piece.desc, piece.descMuseum, ...extra,
+  ].join(" "));
+}
+export function matchesPieceQuery(piece, query, extra = []) {
+  const tokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  const haystack = pieceSearchText(piece, extra);
+  return tokens.every((token) => haystack.includes(token));
 }

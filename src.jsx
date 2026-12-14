@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspens
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight, ArrowRight, ArrowDown, Search, X, Menu, SlidersHorizontal, ChevronLeft,
-  ChevronRight, Plus, Minus, MapPin, Box, Layers, Move, Check, Info, RotateCcw, Bookmark, ZoomIn, ZoomOut,
+  ChevronRight, Plus, Minus, MapPin, Box, Layers, Move, Check, Info, RotateCcw, Share2, Link2, ZoomIn, ZoomOut,
   Gamepad2, Compass, Clock3, LibraryBig,
 } from "lucide-react";
 import "./src-fonts.css";
@@ -10,7 +10,7 @@ import "./style.css";
 import "./responsive.css";
 import "./polish.css";
 import { I18nProvider, useI18n, LANGS } from "./i18n/index.jsx";
-import { loadCatalog, loadCollections, blockCenturies, catalogPins, apiBase } from "./catalog.js";
+import { loadCatalog, loadCollections, blockCenturies, catalogPins, apiBase, matchesPieceQuery } from "./catalog.js";
 
 const views = [
   ["inicio", "nav.home"],
@@ -20,10 +20,20 @@ const views = [
   ["juegos", "nav.games"],
   ["acerca", "nav.about"],
 ];
-const currentView = () => {
-  const hash = window.location.hash.slice(1);
-  return views.some(([id]) => id === hash) ? hash : "inicio";
+// Hash routing con enlace profundo a pieza: #coleccion?pieza=<id>.
+// Las vistas conocidas (#mapa, #coleccion…) siguen igual; el parámetro
+// pieza abre la ficha al cargar y al navegar con atrás/adelante.
+const parseHash = () => {
+  const raw = window.location.hash.slice(1);
+  const [view, qs] = raw.split("?");
+  return {
+    view: views.some(([id]) => id === view) ? view : "inicio",
+    pieceId: new URLSearchParams(qs || "").get("pieza"),
+  };
 };
+const currentView = () => parseHash().view;
+const pieceShareUrl = (id) =>
+  `${window.location.origin}${window.location.pathname}#coleccion?pieza=${encodeURIComponent(id)}`;
 const createRelief = () => lazy(() => import("./terrain.jsx"));
 const Map2D = lazy(() => import("./map2d.jsx"));
 // Modo inicial del mapa: elección guardada; si no hay, 2D ligero en
@@ -42,7 +52,6 @@ const initialMapMode = () => {
   return light ? "2d" : "3d";
 };
 const GameHub = lazy(() => import("./games/GameHub.jsx"));
-const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const imgSrc = (p) => p.image;
 const label = (t, prefix, value) => {
   const key = prefix + "." + value;
@@ -108,7 +117,92 @@ const shortCollectionName = (name) => {
   return hit ? hit[1] : name;
 };
 
-const PieceCard = memo(function PieceCard({ p, compact, isSaved, onOpen, onToggle, t }) {
+
+// Compartir pieza: Web Share nativo si existe + redes + copiar enlace.
+// Iconos SVG en línea, sin CDN; menú con foco y cierre con Escape/fuera.
+const SHARE_NETWORKS = [
+  ["pinterest", "Pinterest", "M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 .1-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.8 0-2.5-1.8-4.3-4.4-4.3a4.6 4.6 0 0 0-4.7 4.6c0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.2-.6-2-2.3-2-3.8 0-3.1 2.2-5.9 6.5-5.9 3.4 0 6 2.4 6 5.7 0 3.4-2.1 6.1-5.1 6.1-1 0-1.9-.5-2.3-1.1l-.6 2.4c-.2.9-.8 2-1.2 2.6A10 10 0 1 0 12 2Z"],
+  ["x", "X", "M17.9 3H21l-6.8 7.8L22.2 21h-6.3l-4.9-6.4L5.4 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.9 3Zm-1.1 16.1h1.7L7.6 4.8H5.8l11 14.3Z"],
+  ["facebook", "Facebook", "M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"],
+  ["whatsapp", "WhatsApp", "M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"],
+  ["telegram", "Telegram", "M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.2 11.9c-1-.3-1-1 .2-1.4l17.3-6.7c.8-.3 1.5.2 1.2.6Z"],
+];
+function ShareMenu({ piece, t, variant = "card", onToast }) {
+  const [openMenu, setOpenMenu] = useState(false);
+  const wrapRef = useRef(null);
+  const btnRef = useRef(null);
+  const url = pieceShareUrl(piece.id);
+  const text = t("share.text", { title: piece.title, culture: piece.culture, date: piece.date });
+  const links = {
+    pinterest: `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(url)}&media=${encodeURIComponent(piece.image || "")}&description=${encodeURIComponent(text)}`,
+    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(text + " " + url)}`,
+    telegram: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+  };
+  useEffect(() => {
+    if (!openMenu) return;
+    wrapRef.current?.querySelector(".share-menu a, .share-menu button")?.focus();
+    const onDown = (e) => { if (!wrapRef.current?.contains(e.target)) setOpenMenu(false); };
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); setOpenMenu(false); btnRef.current?.focus(); }
+      if (e.key === "Tab" && wrapRef.current) {
+        const els = [...wrapRef.current.querySelectorAll(".share-menu a, .share-menu button")];
+        const first = els[0], last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey, true);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey, true); };
+  }, [openMenu]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); }
+    catch {
+      const ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    setOpenMenu(false); onToast?.(t("share.copied")); btnRef.current?.focus();
+  };
+  const nativeShare = async () => {
+    setOpenMenu(false);
+    try { await navigator.share({ title: piece.title, text, url }); } catch {}
+  };
+  return (
+    <span className={"share-wrap share-" + variant} ref={wrapRef}>
+      <button ref={btnRef} type="button"
+        className={variant === "modal" ? "button terracotta" : "share-btn"}
+        aria-haspopup="menu" aria-expanded={openMenu}
+        aria-label={t("share.label") + ": " + piece.title}
+        onClick={() => setOpenMenu(!openMenu)}>
+        <Share2 size={16} />{variant === "modal" && t("share.title")}
+      </button>
+      {openMenu && (
+        <span className="share-menu" role="menu" aria-label={t("share.title")}>
+          {typeof navigator !== "undefined" && navigator.share && (
+            <button type="button" role="menuitem" onClick={nativeShare}>
+              <Share2 size={15} /> {t("share.native")}
+            </button>
+          )}
+          {SHARE_NETWORKS.map(([id, name, path]) => (
+            <a key={id} role="menuitem" href={links[id]} target="_blank" rel="noreferrer"
+              aria-label={name} onClick={() => setOpenMenu(false)}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d={path} /></svg>
+              {name}
+            </a>
+          ))}
+          <button type="button" role="menuitem" onClick={copy}>
+            <Link2 size={15} /> {t("share.copy")}
+          </button>
+        </span>
+      )}
+    </span>
+  );
+}
+
+const PieceCard = memo(function PieceCard({ p, compact, onOpen, onToast, t }) {
   return (
     <article className={"piece-card " + (compact ? "compact" : "")} data-piece-id={p.id}>
       <button className="piece-image" onClick={() => onOpen(p.id)} tabIndex={-1} aria-hidden="true">
@@ -117,16 +211,7 @@ const PieceCard = memo(function PieceCard({ p, compact, isSaved, onOpen, onToggl
         {p.collection && <span className="collection-chip">{shortCollectionName(p.collection)}</span>}
         <span className="view-piece"><Plus size={20} /></span>
       </button>
-      {!compact && (
-        <button
-          className={"save " + (isSaved ? "is-saved" : "")}
-          onClick={() => onToggle(p.id)}
-          aria-pressed={isSaved}
-          aria-label={(isSaved ? t("card.unsave") : t("card.save")) + ": " + p.title}
-        >
-          <Bookmark size={16} fill={isSaved ? "currentColor" : "none"} />
-        </button>
-      )}
+      {!compact && <ShareMenu piece={p} t={t} onToast={onToast} />}
       <button className="piece-copy" onClick={() => onOpen(p.id)} aria-label={t("card.view", { title: p.title })}>
         <span className="piece-meta">{label(t, "country", p.country)} <i /> {p.date}</span>
         <h3>{p.title}</h3>
@@ -203,13 +288,6 @@ function App() {
     [material, setMaterial] = useState(ALL),
     [region, setRegion] = useState(ALL),
     [selectedId, setSelectedId] = useState(null),
-    [saved, setSaved] = useState(() => {
-      try {
-        const ids = JSON.parse(localStorage.getItem("amatohtli-saved-catalog") || "[]");
-        return Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : [];
-      } catch { return []; }
-    }),
-    [onlySaved, setOnlySaved] = useState(false),
     [filters, setFilters] = useState(false),
     [langOpen, setLangOpen] = useState(false),
     [zoom, setZoom] = useState(1),
@@ -246,7 +324,6 @@ function App() {
         if (!current) return;
         setCatalog(pieces);
         setCatalogStatus("ready");
-        setSaved((ids) => ids.filter((id) => pieces.some((p) => p.id === id)));
       })
       .catch(() => { if (current) setCatalogStatus("error"); })
       .finally(() => clearTimeout(timeout));
@@ -261,8 +338,19 @@ function App() {
     return () => controller.abort();
   }, [lang]);
 
+  const mapRef = useRef(), timeRef = useRef(), modalRef = useRef(), lastFocus = useRef(), langRef = useRef(), toastTimer = useRef();
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2200);
+  }, []);
   const byId = useMemo(() => Object.fromEntries(L.map((p) => [p.id, p])), [L]);
   const selected = selectedId ? byId[selectedId] : null;
+  useEffect(() => {
+    if (catalogStatus !== "ready" || selectedId) return;
+    const { pieceId } = parseHash();
+    if (pieceId && byId[pieceId]) { setActive("coleccion"); setSelectedId(pieceId); }
+  }, [catalogStatus, byId]);
   const mapPiece = mapPieceId ? byId[mapPieceId] : null;
   const collectionOptions = useMemo(() => {
     if (collections.length) return collections;
@@ -279,8 +367,6 @@ function App() {
   const countryCount = new Set(L.filter((p) => p.country !== "Desconocido").map((p) => p.country)).size;
   const cultureCount = new Set(L.filter((p) => p.culture !== "Desconocida").map((p) => p.culture)).size;
 
-  useEffect(() => { try { localStorage.setItem("amatohtli-saved-catalog", JSON.stringify(saved)); } catch {} }, [saved]);
-  const mapRef = useRef(), timeRef = useRef(), modalRef = useRef(), lastFocus = useRef(), langRef = useRef(), toastTimer = useRef();
 
   useEffect(() => {
     const desktop = matchMedia("(min-width:1024px)");
@@ -297,7 +383,11 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    const onNavigate = () => { setActive(currentView()); setMenu(false); setLangOpen(false); setSelectedId(null); };
+    const onNavigate = () => {
+      const { view, pieceId } = parseHash();
+      setActive(view); setMenu(false); setLangOpen(false);
+      setSelectedId(pieceId || null);
+    };
     window.addEventListener("hashchange", onNavigate);
     return () => window.removeEventListener("hashchange", onNavigate);
   }, []);
@@ -326,7 +416,7 @@ function App() {
     document.body.style.overflow = "hidden";
     modalRef.current?.focus();
     const handler = (e) => {
-      if (e.key === "Escape") setSelectedId(null);
+      if (e.key === "Escape") closePiece();
       if (e.key === "Tab" && modalRef.current) {
         const els = modalRef.current.querySelectorAll('button,a,[tabindex="0"]');
         const first = els[0], last = els[els.length - 1];
@@ -344,29 +434,23 @@ function App() {
     };
   }, [!!selected]);
 
-  const matchText = (p) =>
-    norm([p.title, p.culture, label(t, "country", p.country), p.materialText, t("region." + p.region), p.desc, p.inventory, p.place].join(" "));
-  const q = norm(query.trim());
   const filtered = L.filter(
     (p) =>
       (collectionId === null || p.coleccionId === collectionId) &&
       (culture === ALL || p.culture === culture) &&
       (material === ALL || p.material === material) &&
       (region === ALL || p.region === region) &&
-      (!onlySaved || saved.includes(p.id)) &&
-      matchText(p).includes(q),
+      matchesPieceQuery(p, query, [label(t, "country", p.country), t("region." + p.region), shortCollectionName(p.collection)]),
   );
-  const filtering = !!query || collectionId !== null || culture !== ALL || material !== ALL || region !== ALL || onlySaved;
+  const filtering = !!query || collectionId !== null || culture !== ALL || material !== ALL || region !== ALL;
   const open = useCallback((id) => { setZoomOpen(false); setSelectedId(id); }, []);
-  const toggleSaved = useCallback((id) => {
-    setSaved((v) => {
-      const on = !v.includes(id);
-      setToast(t(on ? "toast.saved" : "toast.unsaved"));
-      clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToast(""), 2200);
-      return on ? [...v, id] : v.filter((x) => x !== id);
-    });
-  }, [t]);
+  const closePiece = useCallback(() => {
+    setSelectedId(null);
+    // Quita ?pieza= conservando la vista actual en el hash.
+    if (parseHash().pieceId) {
+      history.replaceState(null, "", `#${parseHash().view}`);
+    }
+  }, []);
   // El mapa embebido pide abrir la ficha del front (el contenedor de objeto
   // de Colección) por id; si el catálogo aún carga, la petición se encola.
   // Abrir la ficha del front desde cualquier modo del mapa (2D o 3D),
@@ -430,7 +514,7 @@ function App() {
       );
     }
   }, [active, mapMode, mapPieceId, mapFrameReady, lang]);
-  const reset = () => { setQuery(""); setCollectionId(null); setCulture(ALL); setMaterial(ALL); setRegion(ALL); setOnlySaved(false); };
+  const reset = () => { setQuery(""); setCollectionId(null); setCulture(ALL); setMaterial(ALL); setRegion(ALL); };
   const countLabel = (n) => t(n === 1 ? "home.countOne" : "home.countMany", { n });
 
   const groups = [
@@ -611,21 +695,18 @@ function App() {
             </span>
             <div>
               {filtering && <button className="clear" onClick={reset}>{t("col.clear")} <X size={12} /></button>}
-              <button className={"saved-toggle " + (onlySaved ? "selected" : "")} aria-pressed={onlySaved} onClick={() => setOnlySaved(!onlySaved)}>
-                <Bookmark size={14} /> {t("col.saved")} {saved.length > 0 && `(${saved.length})`}
-              </button>
             </div>
           </div>
           <div className="piece-grid">
             {shown.map((p) => (
-              <PieceCard key={p.id} p={p} isSaved={saved.includes(p.id)} onOpen={open} onToggle={toggleSaved} t={t} />
+              <PieceCard key={p.id} p={p} onOpen={open} onToast={showToast} t={t} />
             ))}
           </div>
           {catalogStatus === "ready" && filtered.length === 0 && (
             <div className="empty">
               <Search size={30} />
-              <h3>{onlySaved && saved.length === 0 && !query && collectionId === null && culture === ALL && material === ALL && region === ALL ? t("col.emptySavedTitle") : t("col.emptyTitle")}</h3>
-              <p>{onlySaved && saved.length === 0 ? t("col.emptySavedHint") : t("col.emptyHint")}</p>
+              <h3>{t("col.emptyTitle")}</h3>
+              <p>{t("col.emptyHint")}</p>
               <button onClick={reset} className="button outline">{t("col.reset")}</button>
             </div>
           )}
@@ -737,7 +818,7 @@ function App() {
                       {g.id !== "undated" && <small>{t("tl.contextNote")}</small>}
                     </details>
                     <div className="time-cards">
-                      {g.items.map((p) => <PieceCard key={p.id} p={p} compact isSaved={saved.includes(p.id)} onOpen={open} onToggle={toggleSaved} t={t} />)}
+                      {g.items.map((p) => <PieceCard key={p.id} p={p} compact onOpen={open} onToast={showToast} t={t} />)}
                     </div>
                   </div>
                 ))}
@@ -808,9 +889,9 @@ function App() {
       )}
       <div className={"toast " + (toast ? "show" : "")} role="status" aria-live="polite">{toast}</div>
       {selected && (
-        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && setSelectedId(null)}>
+        <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && closePiece()}>
           <div className="piece-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1} ref={modalRef}>
-            <button className="modal-close" aria-label={t("detail.close")} onClick={() => setSelectedId(null)}><X size={23} /></button>
+            <button className="modal-close" aria-label={t("detail.close")} onClick={closePiece}><X size={23} /></button>
             <div className="modal-image">
               <button className="modal-image-button" onClick={() => setZoomOpen(true)} aria-label={t("zoom.open", { title: selected.title })}>
                 <SafeImg key={selected.id} src={imgSrc(selected)} alt={t("modal.imgAlt", { title: selected.title })} />
@@ -822,7 +903,7 @@ function App() {
               <div className="eyebrow">{selected.culture} · {label(t, "country", selected.country)}</div>
               <h2 id="modal-title">{selected.title}</h2>
               <p className="modal-date">{selected.date}</p>
-              <p>{selected.desc}</p>
+              {selected.desc && <p>{selected.desc}</p>}
               <dl>
                 {[
                   ["modal.culture", selected.culture],
@@ -837,16 +918,16 @@ function App() {
                   <div key={k}><dt>{t(k)}</dt><dd>{v}</dd></div>
                 ))}
               </dl>
-              {selected.museumUrl && <a href={selected.museumUrl} target="_blank" rel="noreferrer">{t("modal.source")} <ArrowUpRight size={14} /></a>}
+              <div className="modal-links">
+                {selected.museumUrl && <a href={selected.museumUrl} target="_blank" rel="noreferrer">{t("modal.source")} <ArrowUpRight size={14} /></a>}
+                {selected.commonsUrl && <a href={selected.commonsUrl} target="_blank" rel="noreferrer">{t("modal.commons")} <ArrowUpRight size={14} /></a>}
+              </div>
               <div className="provenance-alert"><Info size={17} /><p>{t("modal.alert")}</p></div>
               {mapNote && selected.id === mapNote.id && (mapNote.approx || mapNote.noLocation) && (
                 <div className="provenance-alert"><Info size={17} /><p>{t(mapNote.approx ? (mapNote.precision === "region" ? "modal.mapApproxRegion" : "modal.mapApprox") : "modal.mapNoLocation")}</p></div>
               )}
               <div className="modal-actions">
-                <button className="button terracotta" aria-pressed={saved.includes(selected.id)} onClick={() => toggleSaved(selected.id)}>
-                  <Bookmark size={16} fill={saved.includes(selected.id) ? "currentColor" : "none"} />
-                  {saved.includes(selected.id) ? t("modal.saved") : t("modal.save")}
-                </button>
+                <ShareMenu piece={selected} t={t} variant="modal" onToast={showToast} />
                 <button className="button outline" onClick={() => { setMapPieceId(selected.id); setSelectedId(null); location.hash = "mapa"; }}>
                   {t("modal.territory")} <MapPin size={15} />
                 </button>

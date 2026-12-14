@@ -676,7 +676,7 @@ function passesFilters(d){
   if(activeEpoch!=='all'&&epochOf(d)!==activeEpoch)return false;
   if(filterMaterial!=='all'&&d.material!==filterMaterial)return false;
   if(filterCollection!=='all'&&d.collection!==filterCollection)return false;
-  if(filterText&&![d.title,d.culture,d.zone||'',d.museum,d.origin,d.inventory||''].join(' ').toLowerCase().includes(filterText.toLowerCase()))return false;
+  if(filterText){const norm=v=>String(v??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const hay=norm([d.title,d.culture,d.cultureOriginal,d.cultureMuseum,d.otherNames,d.type,d.material,d.inventory,d.collection,d.museum,d.country,d.origin,d.findSpot,d.zone||'',d.date,d.author,d.credits,d.desc].join(' '));if(!norm(filterText).split(/\s+/).filter(Boolean).every(tok=>hay.includes(tok)))return false;}
   return true;
 }
 function populateList(){
@@ -717,10 +717,11 @@ function populateSelects(){
 
 function collectionStats(){const el=$('#collectionStats');el.innerHTML=collections.map(([name,n])=>`<div class="stat-row"><i class="stat-dot"></i><span>${name}</span><strong>${n.toLocaleString('en-US')}</strong></div>`).join('')}
 function detailHtml(d){
-  const q=encodeURIComponent(d.title+' '+d.culture+' '+d.museum);
-  const museumHref=d.museumUrl||('https://www.google.com/search?q='+encodeURIComponent(d.museum+' '+d.title));
-  const commonsHref=d.commonsUrl||('https://commons.wikimedia.org/w/index.php?search='+q+'&title=Special:MediaSearch&type=image');
-  return `<div class="detail-eyebrow">${esc((d.zone?zoneName(d.zone):(d.origin||'')).toUpperCase())}</div><div class="detail-culture">${esc(d.culture)}</div><h2 class="detail-title">${esc(d.title)}</h2><div class="artifact-image${d.image?' real':''}">${d.image?`<img src="${esc(d.image)}" alt="${esc(d.title)}">`:artSvg(d)}</div><div class="detail-origin">${t('origin')}: ${esc(d.origin||t('notRecorded'))}</div>${d.approx?`<p class="detail-note">${t(d.precision==='region'?'approxLocationRegion':'approxLocation')}</p>`:''}${d.lat==null?`<p class="detail-note">${t('noLocation')}</p>`:''}<div class="detail-grid"><div class="detail-item"><span>${t('date')}</span><strong>${esc(d.date||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('materialLabel')}</span><strong>${esc(d.material||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('dimensions')}</span><strong>${esc(d.dimensions||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('collection')}</span><strong>${esc(d.collection||t('notRecorded'))}</strong></div>${d.inventory?`<div class="detail-item"><span>${t('inventory')}</span><strong>${esc(d.inventory)}</strong></div>`:''}</div>${d.desc?`<p class="detail-desc">${esc(d.desc.slice(0,420))}${d.desc.length>420?'…':''}</p>`:''}<div class="museum-box"><div class="museum-icon">⌂</div><div><span>${t('currentMuseum')}</span><strong>${esc(d.museum)}</strong><div class="museum-city">${esc(d.city)}</div></div></div><p class="detail-note">${t('provenance')}</p><div class="detail-actions"><a class="museum-link" href="${esc(museumHref)}" target="_blank" rel="noreferrer">${t('museumLink')} ↗</a><a class="commons-link" href="${esc(commonsHref)}" target="_blank" rel="noreferrer">${t('commonsLink')} ↗</a></div>`;
+  // Enlaces solo si son reales: sin ficha del museo o sin página en
+  // Commons, el enlace se oculta en vez de fabricar una búsqueda.
+  const museumHref=d.museumUrl||'';
+  const commonsHref=/^https:\/\/commons\.wikimedia\.org\//.test(d.commonsUrl||'')?d.commonsUrl:'';
+  return `<div class="detail-eyebrow">${esc((d.zone?zoneName(d.zone):(d.origin||'')).toUpperCase())}</div><div class="detail-culture">${esc(d.culture)}</div><h2 class="detail-title">${esc(d.title)}</h2><div class="artifact-image${d.image?' real':''}">${d.image?`<img src="${esc(d.image)}" alt="${esc(d.title)}">`:artSvg(d)}</div><div class="detail-origin">${t('origin')}: ${esc(d.origin||t('notRecorded'))}</div>${d.approx?`<p class="detail-note">${t(d.precision==='region'?'approxLocationRegion':'approxLocation')}</p>`:''}${d.lat==null?`<p class="detail-note">${t('noLocation')}</p>`:''}<div class="detail-grid"><div class="detail-item"><span>${t('date')}</span><strong>${esc(d.date||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('materialLabel')}</span><strong>${esc(d.material||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('dimensions')}</span><strong>${esc(d.dimensions||t('notRecorded'))}</strong></div><div class="detail-item"><span>${t('collection')}</span><strong>${esc(d.collection||t('notRecorded'))}</strong></div>${d.inventory?`<div class="detail-item"><span>${t('inventory')}</span><strong>${esc(d.inventory)}</strong></div>`:''}</div>${d.desc?`<p class="detail-desc">${esc(d.desc.slice(0,420))}${d.desc.length>420?'…':''}</p>`:''}<div class="museum-box"><div class="museum-icon">⌂</div><div><span>${t('currentMuseum')}</span><strong>${esc(d.museum)}</strong><div class="museum-city">${esc(d.city)}</div></div></div><p class="detail-note">${t('provenance')}</p><div class="detail-actions">${museumHref?`<a class="museum-link" href="${esc(museumHref)}" target="_blank" rel="noreferrer">${t('museumLink')} ↗</a>`:''}${commonsHref?`<a class="commons-link" href="${esc(commonsHref)}" target="_blank" rel="noreferrer">${t('commonsLink')} ↗</a>`:''}</div>`;
 }
 
 function selectPiece(id,opts={}){
@@ -928,7 +929,7 @@ function mapRealPiece(o){
     image:mediaUrl(o.thumbnail)||mediaUrl(o.localImage)||mediaUrl(o.url),
     museumUrl:o.urlMuseo||o.url_objeto||'',commonsUrl:o.commonsPageUrl||'',
     inventory:(o.numero_inventario&&o.numero_inventario!=='N/A')?o.numero_inventario:'',
-    desc:o.descripcionCompleta||'',tone:zoneColors[zone]||'#a66c4c',
+    desc:o.descripcionCompleta||o.descripcionMuseo||o.descripcion||'',cultureOriginal:o.culturaOriginal||'',cultureMuseum:o.culturaMuseo||'',otherNames:o.otras_denominaciones||'',type:o.tipo_objeto||'',author:o.autor||'',credits:o.creditos||'',findSpot:o.lugarHallazgo||'',country:o.pais||'',tone:zoneColors[zone]||'#a66c4c',
   };
 }
 function updatePanelFoot(){

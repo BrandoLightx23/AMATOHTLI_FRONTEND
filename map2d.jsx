@@ -16,6 +16,7 @@
 // Natural Earth admin-0 simplificados), compartidos como archivos
 // estáticos en publicDir.
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { matchesPieceQuery } from "./catalog.js";
 import { X, Info, ChevronDown, Maximize, Minimize } from "lucide-react";
 import "./map2d.css";
 
@@ -424,14 +425,13 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   // zona, material, colección y búsqueda, pero no el país elegido, para
   // poder cambiar de país sin que los demás caigan a cero.
   const baseFiltered = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return data.filter((d) =>
       (epoch === ALL || d.epoch === epoch) &&
       (zone === ALL || d.zone === zone) &&
       (material === ALL || d.material === material) &&
       (collection === ALL || d.collection === collection) &&
-      (!q || [d.title, d.culture, d.zone || "", d.museum?.name || "", d.place, d.inventory,
-        d.countryId ? countryName(d.countryId) : ""].join(" ").toLowerCase().includes(q)));
+      matchesPieceQuery(d, search, [d.zone || "", d.museum?.name || "",
+        d.countryId ? countryName(d.countryId) : ""]));
   }, [data, epoch, zone, material, collection, search, countryName]);
   const countryCounts = useMemo(() => {
     const c = {};
