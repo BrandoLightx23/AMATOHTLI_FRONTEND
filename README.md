@@ -40,3 +40,11 @@ npm run test:i18n
 ```
 
 El motor se verifica sin navegador; la prueba funcional requiere Chrome, Edge o Chromium de Playwright. También admite `BROWSER_PATH` y `FRONTEND_URL`.
+
+## Cambios 2026-12-14
+
+- **Reemplazo de producción:** `main` pasó a ser el front CoAfina (app de Steph con mapas 2D/3D); el front anterior quedó respaldado en la rama `backup/frontend-main-2026-12-14`. Catálogo al cierre del día: 1,080 piezas en 9 colecciones.
+- **Mapas y precisión de ubicación:** ambos mapas leen `ubicacionPrecision` (región/país = aproximada con anillo y dispersión determinista, registrada = precisa, sin coordenadas = sin marcador) y el pie de cobertura sigue los conteos reales de la API. Layout de Android sin cambios.
+- **Buscador restaurado:** indexa metadatos directamente (título, cultura canónica/original/del museo, material, inventario, colección, origen, fecha, autor, créditos, descripción sustantiva), sin acentos y con tokens AND, en Colección y en ambos mapas.
+- **Wikimedia Commons:** la ficha muestra «Consultar en Wikimedia Commons» junto a «Consultar ficha en el museo» solo cuando la API trae `commonsPageUrl` real (1,046 de 1,080 piezas).
+- **Compartir en lugar de guardar:** se eliminó «Guardar pieza» (botón, filtro, estado y `localStorage`) y se añadió compartir estilo Pinterest (Web Share nativo, Pinterest con imagen, X, Facebook, WhatsApp, Telegram, copiar enlace) con enlaces profundos `#coleccion?pieza=<id>` que abren la ficha de la pieza.
