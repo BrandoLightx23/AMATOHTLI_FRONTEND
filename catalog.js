@@ -47,6 +47,7 @@ export function normalizePiece(object, lang = "es") {
     image: mediaUrl(object.localImage) || mediaUrl(object.url),
     thumbnail: mediaUrl(object.thumbnail) || mediaUrl(object.localImage) || mediaUrl(object.url),
     coordinates: object.coordinates,
+    locationPrecision: object.ubicacionPrecision || null,
   };
 }
 

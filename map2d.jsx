@@ -100,8 +100,8 @@ const MUSEUMS = [
   [/birmingham/i, "Birmingham Museum of Art", "Birmingham", "Birmingham", 33.52222, -86.81007],
   [/bern/i, "Bernisches Historisches Museum", "Berna", "Bern", 46.94297, 7.44930],
 ];
-// Centroides de país que el backend sustituye cuando la pieza no tiene
-// coordenadas propias: se marcan como ubicación aproximada.
+// Respaldo si la API no trae ubicacionPrecision: centroides de país
+// antiguos que el backend sustituía sin coordenadas propias.
 const CENTROIDS = [[-75.0152,-9.19],[-74.2973,4.5709],[-78.1834,-1.8312],[-63.5887,-16.2902],[-51.9253,-14.235],[-83.7534,9.7489],[-90.2308,15.7835],[-88.4976,17.1899],[-86.2419,15.1999],[-88.8965,13.7942],[-85.2072,12.8654],[-80.7821,8.538],[-102.5528,23.6345]];
 
 function pointInPolygon(lat, lon, poly) {
@@ -146,16 +146,23 @@ export function derivePiece(p) {
   const coords = Array.isArray(p.coordinates) && p.coordinates.length === 2 ? p.coordinates : null;
   let lon = coords ? Number(coords[0]) : null, lat = coords ? Number(coords[1]) : null;
   if (lat != null && (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180)) { lat = null; lon = null; }
-  const approx = lat != null && CENTROIDS.some(([clon, clat]) => Math.abs(clon - lon) < 1e-4 && Math.abs(clat - lat) < 1e-4);
+  // Precisión honesta del backend: registrada = sitio nombrado;
+  // region/pais = centroide aproximado (anillo hueco + dispersión).
+  const precision = p.locationPrecision
+    || (lat != null && CENTROIDS.some(([clon, clat]) => Math.abs(clon - lon) < 1e-4 && Math.abs(clat - lat) < 1e-4) ? "pais" : null);
+  const approx = lat != null && (precision === "region" || precision === "pais");
   let displayLat = lat, displayLon = lon;
   if (approx) {
-    const h = hashCode(String(p.id)), ang = (h % 628) / 100, rad = 0.5 + ((h >> 4) % 85) / 100;
+    // Dispersión determinista según precisión: región más cerrada que país,
+    // para que centroides compartidos no se apilen en un solo punto.
+    const h = hashCode(String(p.id)), ang = (h % 628) / 100;
+    const rad = precision === "region" ? 0.16 + ((h >> 4) % 40) / 100 : 0.5 + ((h >> 4) % 85) / 100;
     displayLat = lat + Math.sin(ang) * rad * 0.7;
     displayLon = lon + Math.cos(ang) * rad;
   }
   const museumHit = MUSEUMS.find(([re]) => re.test(p.collection || ""));
   return {
-    ...p, lat, lon, displayLat, displayLon, approx,
+    ...p, lat, lon, displayLat, displayLon, approx, precision,
     zone: zoneFor(lat, lon, p.country, p.culture),
     epoch: epochOf(p),
     countryId: countryIsoOf(p.country),
@@ -616,7 +623,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       // La ficha es el modal del front, fuera de este componente: en
       // pantalla completa no se vería, así que se sale antes de abrirla.
       exitFullscreen();
-      onOpenPiece(d.id, { approx: d.approx, noLocation: d.lat == null });
+      onOpenPiece(d.id, { approx: d.approx, precision: d.precision, noLocation: d.lat == null });
     }
   }, [centerOn, onOpenPiece, exitFullscreen]);
 
@@ -713,7 +720,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
       ctx.strokeStyle = "#f4f0e6"; ctx.lineWidth = 2; ctx.stroke();
     }
     // Marcadores en verde tinta con borde crema para leerse sobre los
-    // países coloreados; aproximados por país como anillo hueco óxido.
+    // países coloreados; aproximados por región/país como anillo hueco óxido.
     for (const d of filtered) {
       if (d.displayLat == null || d.id === selectedId) continue;
       const [x, y] = pt(d.displayLat, d.displayLon);
@@ -1019,7 +1026,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
                       <span className="map2d-card-meta">
                         {d.culture}{d.countryId ? ` · ${countryName(d.countryId)}` : ""}{d.museum ? ` · ${d.museum.name}` : ""}
                       </span>
-                      {d.approx && <span className="map2d-card-meta map2d-approx">{t("map2d.approxShort")}</span>}
+                      {d.approx && <span className="map2d-card-meta map2d-approx">{t(d.precision === "region" ? "map2d.approxRegionShort" : "map2d.approxShort")}</span>}
                       {d.lat == null && <span className="map2d-card-meta map2d-approx">{t("map2d.noLocationShort")}</span>}
                     </span>
                   </button>

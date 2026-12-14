@@ -371,16 +371,16 @@ function App() {
   // de Colección) por id; si el catálogo aún carga, la petición se encola.
   // Abrir la ficha del front desde cualquier modo del mapa (2D o 3D),
   // conservando la nota de ubicación aproximada / sin ubicación.
-  const openPieceFromMap = useCallback((id, { approx = false, noLocation = false } = {}) => {
-    setMapNote({ id: String(id), approx: !!approx, noLocation: !!noLocation });
+  const openPieceFromMap = useCallback((id, { approx = false, precision = null, noLocation = false } = {}) => {
+    setMapNote({ id: String(id), approx: !!approx, precision, noLocation: !!noLocation });
     setZoomOpen(false);
     setSelectedId(String(id));
   }, []);
   useEffect(() => {
     const reply = (type, id) =>
       mapFrameRef.current?.contentWindow?.postMessage({ type, id }, window.location.origin);
-    const openFromMap = ({ id, approx, noLocation }) => {
-      openPieceFromMap(id, { approx, noLocation });
+    const openFromMap = ({ id, approx, precision, noLocation }) => {
+      openPieceFromMap(id, { approx, precision, noLocation });
       reply("amatohtli:open-piece-ok", id);
     };
     if (pendingMapPiece.current) {
@@ -400,7 +400,7 @@ function App() {
         return;
       }
       if (data.type !== "amatohtli:open-piece" || data.id == null) return;
-      const request = { id: String(data.id), approx: data.approx, noLocation: data.noLocation };
+      const request = { id: String(data.id), approx: data.approx, precision: data.precision, noLocation: data.noLocation };
       if (byId[request.id]) openFromMap(request);
       else if (catalogStatus === "loading") pendingMapPiece.current = request;
       else reply("amatohtli:open-piece-failed", request.id);
@@ -840,7 +840,7 @@ function App() {
               {selected.museumUrl && <a href={selected.museumUrl} target="_blank" rel="noreferrer">{t("modal.source")} <ArrowUpRight size={14} /></a>}
               <div className="provenance-alert"><Info size={17} /><p>{t("modal.alert")}</p></div>
               {mapNote && selected.id === mapNote.id && (mapNote.approx || mapNote.noLocation) && (
-                <div className="provenance-alert"><Info size={17} /><p>{t(mapNote.approx ? "modal.mapApprox" : "modal.mapNoLocation")}</p></div>
+                <div className="provenance-alert"><Info size={17} /><p>{t(mapNote.approx ? (mapNote.precision === "region" ? "modal.mapApproxRegion" : "modal.mapApprox") : "modal.mapNoLocation")}</p></div>
               )}
               <div className="modal-actions">
                 <button className="button terracotta" aria-pressed={saved.includes(selected.id)} onClick={() => toggleSaved(selected.id)}>
