@@ -82,7 +82,7 @@ export default function InfoPanel() {
 
             <div className="flex gap-2 mt-3 flex-wrap">
               <span className="px-2.5 py-1 rounded-full bg-[#eaf0ec] text-[#2d6a5a] text-xs font-bold border border-[#c2d9cc]">
-                {selectedObject.yearRaw || (selectedObject.year ? formatYear(selectedObject.year) : t("common.unknownDate"))}
+                {selectedObject.yearRaw || (selectedObject.year != null ? formatYear(selectedObject.year) : t("common.unknownDate"))}
               </span>
               <span className="px-2.5 py-1 rounded-full bg-[#ede8dc] text-[#7a6e5f] text-xs font-bold border border-[#d9d0bc]">
                 {selectedObject.pais || t("common.mesoamerica")}

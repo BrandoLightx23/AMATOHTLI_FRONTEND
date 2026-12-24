@@ -3,7 +3,7 @@
 
 const es = {
  
-  "common.yearCE": "{year} d.C.",
+  "common.yearCE": "{year} d. C.",
   "common.unknownDate": "Fecha desconocida",
   "common.unknown": "Desconocida",
   "common.unknownCulture": "Cultura desconocida",
@@ -130,7 +130,9 @@ const es = {
   "era.earlyPost": "Posclásico Temprano",
   "era.latePost": "Posclásico Tardío",
   "era.unknown": "Sin determinar",
+  "era.origins": "Orígenes",
   "era.undefined": "Período Indefinido",
+  "eraDesc.origins": "Este bloque reúne las piezas anteriores a 100 d. C., incluidas dataciones a. C. de varios milenios y rangos que cruzan el cambio de era. Son orígenes diversos de Mesoamérica y los Andes, no un solo período histórico.",
   "eraDesc.undefined": "Fase de transición cultural.",
   "eraDesc.400": "Surgimiento y florecimiento de las primeras civilizaciones clásicas en Mesoamérica y los Andes, como las fases intermedias de Teotihuacán y el desarrollo temprano de Nazca y Moche.",
   "eraDesc.500": "Período de consolidación de grandes centros urbanos y expresiones artísticas monumentales en arcilla y piedra.",
@@ -149,7 +151,7 @@ const es = {
   "eraDesc.1800": "Supervivencia de tradiciones artesanales prehispánicas en comunidades rurales durante el siglo XIX.",
   "eraDesc.1900": "Renacimiento del arte folclórico indígena y revalorización estética del pasado arqueológico.",
   "eraDesc.2000": "Arte indígena contemporáneo y artesanía tradicional mesoamericana del siglo XXI.",
-  "eraDesc.unknown": "Objetos de la colección que no poseen información cronológica confirmada o corresponden a eras fuera del rango d.C. representable.",
+  "eraDesc.unknown": "Objetos de la colección que no poseen información cronológica confirmada.",
 
 
   "map.legendTitle": "Regiones",
@@ -294,7 +296,7 @@ const es = {
 
 const en = {
 
-  "common.yearCE": "{year} AD",
+  "common.yearCE": "{year} CE",
   "common.unknownDate": "Unknown date",
   "common.unknown": "Unknown",
   "common.unknownCulture": "Unknown culture",
@@ -425,7 +427,9 @@ const en = {
   "era.earlyPost": "Early Postclassic",
   "era.latePost": "Late Postclassic",
   "era.unknown": "Undetermined",
+  "era.origins": "Origins",
   "era.undefined": "Undefined Period",
+  "eraDesc.origins": "This block gathers the pieces dated before 100 CE, including BCE dates spanning several millennia and ranges that cross the turn of the era. They are diverse origins from Mesoamerica and the Andes, not a single historical period.",
   "eraDesc.undefined": "Phase of cultural transition.",
   "eraDesc.400": "Rise and flourishing of the first classic civilizations in Mesoamerica and the Andes, such as the middle phases of Teotihuacan and the early development of Nazca and Moche.",
   "eraDesc.500": "Period of consolidation of large urban centers and monumental artistic expression in clay and stone.",
@@ -444,7 +448,7 @@ const en = {
   "eraDesc.1800": "Survival of pre-Hispanic craft traditions in rural communities during the 19th century.",
   "eraDesc.1900": "Revival of indigenous folk art and aesthetic reappraisal of the archaeological past.",
   "eraDesc.2000": "Contemporary indigenous art and traditional Mesoamerican craftsmanship of the 21st century.",
-  "eraDesc.unknown": "Collection objects with no confirmed chronological information, or that belong to eras outside the representable AD range.",
+  "eraDesc.unknown": "Collection objects with no confirmed chronological information.",
 
 
   "map.legendTitle": "Regions",

@@ -10,7 +10,7 @@ import "./style.css";
 import "./responsive.css";
 import "./polish.css";
 import { I18nProvider, useI18n, LANGS } from "./i18n/index.jsx";
-import { loadCatalog, loadCollections, blockCenturies, catalogPins, apiBase, matchesPieceQuery } from "./catalog.js";
+import { loadCatalog, loadCollections, blockCenturies, catalogPins, apiBase, matchesPieceQuery, formatCentury } from "./catalog.js";
 
 const views = [
   ["inicio", "nav.home"],
@@ -518,16 +518,19 @@ function App() {
   const countLabel = (n) => t(n === 1 ? "home.countOne" : "home.countMany", { n });
 
   const groups = [
-    { id: "origins", title: t("tl.origins"), range: t("tl.originsRange"), test: (p) => p.year !== null && p.year < 100 },
-    { id: "first", title: "100–500", range: t("tl.ce"), test: (p) => p.year >= 100 && p.year < 500 },
-    { id: "second", title: "500–1000", range: t("tl.ce"), test: (p) => p.year >= 500 && p.year < 1000 },
-    { id: "third", title: "1000–1300", range: t("tl.ce"), test: (p) => p.year >= 1000 && p.year < 1300 },
-    { id: "fourth", title: "1300–1600", range: t("tl.ce"), test: (p) => p.year >= 1300 },
-    { id: "undated", title: t("tl.noDateTitle"), range: t("tl.noDateRange"), test: (p) => p.year === null },
+    // Años firmados: negativo = a. C./BCE, 0 = rango que cruza el cambio de
+    // era, null = sin fecha. «Orígenes» incluye todo lo anterior a 100 d. C.
+    { id: "origins", title: t("tl.origins"), range: t("tl.originsRange"), test: (p) => p.year != null && p.year < 100 },
+    { id: "first", title: "100–500", range: t("tl.ce"), test: (p) => p.year != null && p.year >= 100 && p.year < 500 },
+    { id: "second", title: "500–1000", range: t("tl.ce"), test: (p) => p.year != null && p.year >= 500 && p.year < 1000 },
+    { id: "third", title: "1000–1300", range: t("tl.ce"), test: (p) => p.year != null && p.year >= 1000 && p.year < 1300 },
+    { id: "fourth", title: "1300+", range: t("tl.ce"), test: (p) => p.year != null && p.year >= 1300 },
+    { id: "undated", title: t("tl.noDateTitle"), range: t("tl.noDateRange"), test: (p) => p.year == null },
   ].map((g) => ({ ...g, items: L.filter(g.test) }));
   const maxCount = Math.max(1, ...groups.map((g) => g.items.length));
   const shown = filtered;
-  const centuryLabel = (c) => (c === "unknown" ? null : `${+c}–${+c + 99} ${t("tl.ce")}`);
+  // «origins»/«unknown» no son un siglo concreto: solo llevan texto de contexto.
+  const centuryLabel = (c) => (c === "unknown" || c === "origins" ? null : formatCentury(Number(c), lang));
 
   const mapRegions = [...new Set(L.map((p) => p.region))].map((region) => ({
     key: "region." + region, piece: L.find((p) => p.region === region),

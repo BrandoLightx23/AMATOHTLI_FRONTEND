@@ -7,7 +7,7 @@ import MuseumImage from "./MuseumImage"
 export default function CountryModal({ country, onClose }) {
   const { setSelectedObject } = useContext(AppContext)
   const [selected, setSelected] = useState(null)
-  const { t } = useLanguage()
+  const { t, formatYear } = useLanguage()
   const { name, objects } = country
   const label = t(`country.${name}`)
 
@@ -54,7 +54,7 @@ export default function CountryModal({ country, onClose }) {
             <div className="flex flex-wrap gap-2 mt-3">
               <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eaf0ec] text-[#2d6a5a] text-xs font-medium border border-[#c2d9cc]">
                 <Calendar size={11} />
-                {selected.year ? (selected.yearRaw || selected.year) : t("common.unknownYear")}
+                {selected.year != null ? (selected.yearRaw || formatYear(selected.year)) : t("common.unknownYear")}
               </span>
               <span className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ede8dc] text-[#7a6e5f] text-xs font-medium border border-[#d9d0bc]">
                 <MapPin size={11} />
@@ -167,7 +167,7 @@ export default function CountryModal({ country, onClose }) {
                   </p>
                   <div className="flex items-center gap-1 mt-2">
                     <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#eaf0ec] text-[#2d6a5a] font-semibold border border-[#c2d9cc]">
-                      {obj.year || t("common.noDate")}
+                      {obj.year != null ? formatYear(obj.year) : t("common.noDate")}
                     </span>
                   </div>
                 </button>

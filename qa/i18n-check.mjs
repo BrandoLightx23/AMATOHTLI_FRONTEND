@@ -12,7 +12,7 @@ const sourceFiles = [new URL("../src.jsx", import.meta.url), ...readdirSync(new 
 const src = sourceFiles.map((file) => readFileSync(file, "utf8")).join("\n");
 const used = new Set([...src.matchAll(/["'`]((?:[a-z][A-Za-z0-9]*)\.[A-Za-z0-9_. ]+)["'`]/g)].map((m) => m[1]));
 for (const k of used) if (/^(a11y|nav|brand|header|hero|strip|paths|col|card|toast|map|region|material|tl|about|games|game|mem|mp|mm|diff|footer|modal|inicio|hub|compass|zoom|detail|lang|info|home|image)\./.test(k) && !(k in d.es)) fail(`clave usada sin definir: ${k}`);
-for (const c of ["000","100","200","300","400","500","600","700","800","900","1000","1100","1200","1300","1400","1500","unknown"])
+for (const c of ["origins","000","100","200","300","400","500","600","700","800","900","1000","1100","1200","1300","1400","1500","unknown"])
   for (const l of ["es","en"]) if (!d[l]["eraDesc."+c]) fail(`eraDesc.${c} (${l})`);
 console.log(bad ? `${bad} problema(s)` : `i18n OK · ${Object.keys(d.es).length} claves ES/EN; catálogo obtenido de la API`);
 process.exit(bad ? 1 : 0);

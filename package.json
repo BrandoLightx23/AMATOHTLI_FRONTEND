@@ -12,7 +12,8 @@
     "test:i18n": "node qa/i18n-check.mjs",
     "test:integration": "node qa/integration.cjs",
     "test:games:engine": "node qa/games-engine.test.mjs",
-    "test:games": "node qa/games.cjs"
+    "test:games": "node qa/games.cjs",
+    "test:dates": "node qa/date-format.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

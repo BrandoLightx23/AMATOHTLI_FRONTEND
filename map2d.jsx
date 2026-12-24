@@ -130,6 +130,9 @@ function zoneFor(lat, lon, country, culture) {
   if (/brazil|brasil/.test(c)) return "Amazonía";
   return null;
 }
+// Años firmados: negativo = a. C./BCE y 0 = rango que cruza el cambio de
+// era; ambos caen en «Orígenes» (antes de 100 d. C.). Sin año, una fecha
+// a. C./BCE también es orígenes, no «sin fecha».
 function epochOf(p) {
   if (p.year != null) {
     if (p.year < 100) return "origins";
@@ -449,10 +452,10 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const zoneName = (z) => (lang === "en" ? ZONE_EN[z] : z);
   const epochLabel = (id) => ({
     all: t("map2d.allEpochs"), origins: t("map2d.epochOrigins"),
-    first: `100–499 ${lang === "en" ? "CE" : "d.C."}`,
-    second: `500–999 ${lang === "en" ? "CE" : "d.C."}`,
-    third: `1000–1299 ${lang === "en" ? "CE" : "d.C."}`,
-    fourth: lang === "en" ? "From 1300 CE" : "Desde 1300 d.C.",
+    first: `100–499 ${lang === "en" ? "CE" : "d. C."}`,
+    second: `500–999 ${lang === "en" ? "CE" : "d. C."}`,
+    third: `1000–1299 ${lang === "en" ? "CE" : "d. C."}`,
+    fourth: lang === "en" ? "From 1300 CE" : "Desde 1300 d. C.",
     undated: t("map2d.epochUndated"),
   }[id]);
 

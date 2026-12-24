@@ -12,12 +12,14 @@ export function AppProvider({ children }) {
   const [selectedCollectionSlug, setSelectedCollectionSlugState] = useState(() =>
     typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("coleccion") || ""
   )
-  const [selectedYear, setSelectedYear] = useState(400)
+  // Sin siglo inicial fijo: al cargar se elige el siglo más antiguo con
+  // piezas (puede ser a. C.), en vez de asumir 400 d. C.
+  const [selectedYear, setSelectedYear] = useState(null)
   const [selectedObjectRaw, setSelectedObject] = useState(null)
   const [search, setSearch] = useState("")
   const [objects, setObjects] = useState([])
   const [loading, setLoading] = useState(true)
-  const [availableYears, setAvailableYears] = useState([400])
+  const [availableYears, setAvailableYears] = useState([])
   const [activeTab, setActiveTab] = useState("mapa") // Tab predeterminado: "mapa"
   const [activeGame, setActiveGame] = useState(null) // null, "memorama", "match_piece", "museo_match"
   const [activeZoomObject, setActiveZoomObject] = useState(null) // Para el visor de zoom "Examinar Objeto"
@@ -93,7 +95,7 @@ export function AppProvider({ children }) {
         let hasUnknown = false
 
         data.forEach(obj => {
-          if (obj.year === null) {
+          if (obj.year == null) {
             hasUnknown = true
           } else {
             const centuryStart = Math.floor(obj.year / 100) * 100
@@ -139,10 +141,12 @@ export function AppProvider({ children }) {
     } else {
       let filtered = []
       if (selectedYear === UNKNOWN_YEAR) {
-        filtered = allObjects.filter(obj => obj.year === null)
+        filtered = allObjects.filter(obj => obj.year == null)
+      } else if (selectedYear == null) {
+        filtered = allObjects
       } else {
         filtered = allObjects.filter(obj =>
-          obj.year !== null &&
+          obj.year != null &&
           obj.year >= selectedYear &&
           obj.year < selectedYear + 100
         )

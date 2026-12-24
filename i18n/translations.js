@@ -117,7 +117,9 @@ const es = {
   "era.earlyPost": "Posclásico Temprano",
   "era.latePost": "Posclásico Tardío",
   "era.unknown": "Sin determinar",
+  "era.origins": "Orígenes",
   "era.undefined": "Período Indefinido",
+  "eraDesc.origins": "Este bloque reúne las piezas anteriores a 100 d. C., incluidas dataciones a. C. de varios milenios y rangos que cruzan el cambio de era. Son orígenes diversos de Mesoamérica y los Andes, no un solo período histórico.",
   "eraDesc.000": "Teotihuacán construye las pirámides del Sol y de la Luna en el centro de México (Mesoamérica), mientras el Estado moche surge en la costa norte de Perú (Andes).", 
   "eraDesc.100": "Teotihuacán crece hasta convertirse en una de las metrópolis más grandes del mundo, mientras centros mayas del Preclásico como El Mirador sufren el abandono (Mesoamérica).", 
   "eraDesc.200": "Comienza el período Clásico maya (c. 250 d. C.) con la realeza divina y estelas jeroglíficas (Mesoamérica), mientras Tiwanaku se expande cerca del lago Titicaca (Andes).", 
@@ -135,7 +137,7 @@ const es = {
   "eraDesc.1400": "La Triple Alianza azteca (1428 d. C.) inicia una rápida expansión por el centro de México (Mesoamérica), mientras Pachacútec impulsa el auge del Imperio inca (1438 d. C.) (Andes).", 
   "eraDesc.1500": "Los conquistadores españoles y sus aliados indígenas derrocan al Imperio azteca (1521 d. C.) (Mesoamérica), mientras Francisco Pizarro acaba con el Imperio inca (1533 d. C.) (Andes).", 
   "eraDesc.1600": "Tayasal, el último reino maya independiente en la cuenca del Petén en Guatemala, cae ante las fuerzas españolas en 1697 d. C. (Mesoamérica).", 
-  "eraDesc.unknown": "Objetos de la colección que no poseen información cronológica confirmada o corresponden a eras fuera del rango d.C. representado.",
+  "eraDesc.unknown": "Objetos de la colección que no poseen información cronológica confirmada.",
 
   "map.legendTitle": "Regiones",
   "map.tooltip": "{n} objetos — clic para ver",
@@ -256,7 +258,7 @@ const es = {
 
 const en = {
 
-  "common.yearCE": "{year} AD",
+  "common.yearCE": "{year} CE",
   "common.unknownDate": "Unknown date",
   "common.unknown": "Unknown",
   "common.unknownCulture": "Unknown culture",
@@ -374,7 +376,9 @@ const en = {
   "era.earlyPost": "Early Postclassic",
   "era.latePost": "Late Postclassic",
   "era.unknown": "Undetermined",
+  "era.origins": "Origins",
   "era.undefined": "Undefined Period",
+  "eraDesc.origins": "This block gathers the pieces dated before 100 CE, including BCE dates spanning several millennia and ranges that cross the turn of the era. They are diverse origins from Mesoamerica and the Andes, not a single historical period.",
   "eraDesc.000": "Teotihuacán constructs the Pyramids of the Sun and Moon in central Mexico (Mesoamerica), while the Moche state rises on Peru's north coast (Andes).",
   "eraDesc.100": "Teotihuacán grows into one of the world's largest metropolises, while Preclassic Maya centers like El Mirador suffer abandonment (Mesoamerica).",
   "eraDesc.200": "The Maya Classic Period begins (c. 250 CE) with divine kingship and hieroglyphic stelae (Mesoamerica), while Tiwanaku expands near Lake Titicaca (Andes).",

@@ -11,6 +11,7 @@ const ERA_DESC_YEARS = [400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 14
 function getEraNameKey(century) {
   if (century === UNKNOWN_YEAR) return "era.unknown"
   const num = Number(century)
+  if (num < 100) return "era.origins"
   if (num >= 400 && num <= 900) return "era.early"
   if (num >= 1000 && num <= 1500) return "era.classic"
   if (num >= 1600 && num <= 1700) return "era.earlyPost"
@@ -21,6 +22,7 @@ function getEraNameKey(century) {
 function getEraDescKey(century) {
   if (century === UNKNOWN_YEAR) return "eraDesc.unknown"
   const num = Number(century)
+  if (num < 100) return "eraDesc.origins"
   return ERA_DESC_YEARS.includes(num) ? `eraDesc.${num}` : "eraDesc.undefined"
 }
 
@@ -33,7 +35,7 @@ export default function LineaTemporal() {
   const objectsByCentury = useMemo(() => {
     const groups = {}
     allObjects.forEach(obj => {
-      if (obj.year !== null) {
+      if (obj.year != null) {
         const century = Math.floor(obj.year / 100) * 100
         if (!groups[century]) groups[century] = []
         groups[century].push(obj)
@@ -207,7 +209,7 @@ export default function LineaTemporal() {
                     {detailedObject.estilo_cultura || t("common.unknownCulture")}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#ede8dc] text-[#7a6e5f] text-[10px] font-bold border border-[#d9d0bc]">
-                    {detailedObject.yearRaw || (detailedObject.year ? formatYear(detailedObject.year) : t("common.unknownDate"))}
+                    {detailedObject.yearRaw || (detailedObject.year != null ? formatYear(detailedObject.year) : t("common.unknownDate"))}
                   </span>
                 </div>
 

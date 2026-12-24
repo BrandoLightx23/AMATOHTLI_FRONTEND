@@ -14,6 +14,99 @@ export function mediaUrl(value) {
   return "";
 }
 
+// --- Fechas con años firmados -------------------------------------------------
+// El backend sirve `year` firmado: negativo = a. C./BCE, positivo = d. C./CE,
+// null = sin fecha confirmada. El año 0 no existe en el calendario histórico;
+// en la API es el punto medio de un rango que cruza el cambio de era
+// (p. ej. «200 a. C.–200 d. C.»), así que se muestra como «alrededor del
+// cambio de era» / "around the turn of the era", nunca como «0 d. C.».
+// Nunca se muestra el año crudo con signo («-2150»).
+export function formatYear(year, lang = "es") {
+  if (year == null || year === "" || !Number.isFinite(Number(year))) return null;
+  const y = Math.trunc(Number(year));
+  if (y < 0) return lang === "en" ? `${-y} BCE` : `${-y} a. C.`;
+  if (y === 0) return lang === "en" ? "around the turn of the era" : "alrededor del cambio de era";
+  return lang === "en" ? `${y} CE` : `${y} d. C.`;
+}
+
+const ROMAN = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+export function romanNumeral(n) {
+  let out = "";
+  for (const [value, glyph] of ROMAN) while (n >= value) { out += glyph; n -= value; }
+  return out;
+}
+export function englishOrdinal(n) {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"}`;
+}
+
+// Etiqueta de siglo para un inicio de bloque (múltiplo de 100, p. ej. el
+// resultado de Math.floor(year / 100) * 100). Bloques a. C.: -2200 cubre
+// 2200–2101 a. C. = siglo XXII a. C.; -200 cubre 200–101 a. C. = siglo II
+// a. C. Bloques d. C.: 100 cubre 100–199 d. C. = siglo II d. C.; el bloque 0
+// cubre hasta 99 d. C. sin inventar un año cero (1–99 d. C.).
+export function formatCentury(centuryStart, lang = "es") {
+  if (centuryStart == null || centuryStart === "" || !Number.isFinite(Number(centuryStart))) return null;
+  const start = Math.floor(Number(centuryStart) / 100) * 100;
+  if (start < 0) {
+    const n = -start / 100;
+    const range = `${-start}–${-start - 99}`;
+    return lang === "en"
+      ? `${englishOrdinal(n)} century BCE (${range} BCE)`
+      : `Siglo ${romanNumeral(n)} a. C. (${range} a. C.)`;
+  }
+  const n = start / 100 + 1;
+  const range = start === 0 ? "1–99" : `${start}–${start + 99}`;
+  return lang === "en"
+    ? `${englishOrdinal(n)} century CE (${range} CE)`
+    : `Siglo ${romanNumeral(n)} d. C. (${range} d. C.)`;
+}
+
+const ROMAN_VALUES = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+function parseRoman(text) {
+  let total = 0;
+  for (let i = 0; i < text.length; i++) {
+    const cur = ROMAN_VALUES[text[i]], next = ROMAN_VALUES[text[i + 1]] || 0;
+    total += cur < next ? -cur : cur;
+  }
+  return total;
+}
+
+// La API devuelve `fecha` en español también con idioma=en (p. ej.
+// «2300 a. C. – 2000 a. C.», «siglos 5–4 a. C.»). Para la ficha en inglés se
+// localizan era, siglos y las fórmulas de datación recurrentes; el resto del
+// texto del museo se respeta tal cual. En español solo se normaliza el
+// espaciado de la era («a.C.» -> «a. C.»).
+export function localizeDateText(text, lang = "es") {
+  if (!text || typeof text !== "string") return text || "";
+  if (lang !== "en") return text.replace(/\ba\.\s*C\./g, "a. C.").replace(/\bd\.\s*C\./g, "d. C.");
+  let out = text;
+  out = out.replace(/\bantes de siglo (\d+)/gi, (_, n) => `before the ${englishOrdinal(+n)} century`);
+  out = out.replace(/\bsiglos (\d+)\s*[–-]\s*(\d+)/gi, (_, a, b) => `${englishOrdinal(+a)}–${englishOrdinal(+b)} century`);
+  out = out.replace(/\bsiglo (\d+)/gi, (_, n) => `${englishOrdinal(+n)} century`);
+  out = out.replace(/\bsiglo ([IVXLCDM]+)\b/g, (_, r) => `${englishOrdinal(parseRoman(r))} century`);
+  out = out.replace(/\ba\.\s*C\./g, "BCE").replace(/\bd\.\s*C\./g, "CE");
+  const phrases = [
+    [/\bantes de\b/gi, "before"],
+    [/\bdespués de\b/gi, "after"],
+    [/\balrededor de\b/gi, "around"],
+    [/\bhacia\b/gi, "circa"],
+    [/\bDesde\b/g, "From"],
+    [/Horizonte Medio/g, "Middle Horizon"],
+    [/Horizonte Tardío/g, "Late Horizon"],
+    [/Periodo Intermedio Temprano/g, "Early Intermediate Period"],
+    [/Periodo Intermedio Tardío/g, "Late Intermediate Period"],
+    [/primera mitad del primer milenio/gi, "first half of the first millennium"],
+    [/\bmilenio\b/gi, "millennium"],
+    [/fecha por radiocarbono, 95% probabilidad/gi, "radiocarbon date, 95% probability"],
+    [/fecha por termoluminiscencia del núcleo de fundición/gi, "thermoluminescence date of the casting core"],
+    [/fecha por termoluminiscencia/gi, "thermoluminescence date"],
+  ];
+  for (const [re, replacement] of phrases) out = out.replace(re, replacement);
+  return out;
+}
+
 const regions = {
   Mexico: "mesoamerica", Guatemala: "mesoamerica", Belize: "mesoamerica",
   "Costa Rica": "centralAmerica", Honduras: "centralAmerica", Nicaragua: "centralAmerica",
@@ -38,7 +131,11 @@ export function normalizePiece(object, lang = "es") {
     materialOriginal: object.material_original || "",
     materialText: object.material_tecnica || unknown,
     year: object.year == null || object.year === "" || !Number.isFinite(Number(object.year)) ? null : Number(object.year),
-    date: object.fecha || object.yearRaw || (lang === "en" ? "No confirmed date" : "Sin fecha confirmada"),
+    // Fecha de ficha: texto del catálogo localizado; si falta pero hay año
+    // firmado (incluido 0), se formatea con era en vez de decir «sin fecha».
+    date: localizeDateText(object.fecha || object.yearRaw || "", lang)
+      || formatYear(object.year, lang)
+      || (lang === "en" ? "No confirmed date" : "Sin fecha confirmada"),
     dateMuseum: object.fechaMuseo || "",
     place: object.lugar_origen || unknown,
     findSpot: object.lugarHallazgo || "",
@@ -81,8 +178,11 @@ export async function loadCatalog(lang, signal) {
   return data.archivos.map((object) => normalizePiece(object, lang));
 }
 
+// Bloques de contexto de la línea de tiempo. «origins» reúne todo lo
+// anterior a 100 d. C. (incluidas dataciones a. C. de varios milenios), así
+// que lleva un texto general (eraDesc.origins) y no un siglo concreto.
 export const blockCenturies = {
-  origins: ["000"],
+  origins: ["origins"],
   first: ["100", "200", "300", "400"],
   second: ["500", "600", "700", "800", "900"],
   third: ["1000", "1100", "1200"],

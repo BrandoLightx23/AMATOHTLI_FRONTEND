@@ -391,7 +391,7 @@ export default function Coleccion() {
                     {detailedObject.estilo_cultura || t("common.unknownCulture")}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full bg-[#ede8dc] text-[#7a6e5f] text-[10px] font-bold border border-[#d9d0bc]">
-                    {detailedObject.yearRaw || (detailedObject.year ? formatYear(detailedObject.year) : t("common.unknownDate"))}
+                    {detailedObject.yearRaw || (detailedObject.year != null ? formatYear(detailedObject.year) : t("common.unknownDate"))}
                   </span>
                 </div>
 
