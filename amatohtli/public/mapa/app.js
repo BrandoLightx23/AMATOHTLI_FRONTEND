@@ -700,9 +700,9 @@ function epochOfRaw(d){
 function passesFilters(d){
   if(activeZone!=='all'&&d.zone!==activeZone)return false;
   if(activeEpoch!=='all'&&epochOf(d)!==activeEpoch)return false;
-  if(filterMaterial!=='all'&&d.material!==filterMaterial)return false;
+  if(filterMaterial!=='all'&&!(d.materials||[]).includes(filterMaterial))return false;
   if(filterCollection!=='all'&&d.collection!==filterCollection)return false;
-  if(filterText){const norm=v=>String(v??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const hay=norm([d.title,d.culture,d.cultureOriginal,d.cultureMuseum,d.otherNames,d.type,d.material,d.inventory,d.collection,d.museum,d.country,d.origin,d.findSpot,d.zone||'',d.date,d.author,d.credits,d.desc].join(' '));if(!norm(filterText).split(/\s+/).filter(Boolean).every(tok=>hay.includes(tok)))return false;}
+  if(filterText){const norm=v=>String(v??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const hay=norm([d.title,d.culture,d.cultureOriginal,d.cultureMuseum,d.otherNames,d.type,d.material,(d.materials||[]).join(' '),d.materialOriginal,d.inventory,d.collection,d.museum,d.country,d.origin,d.findSpot,d.zone||'',d.date,d.author,d.credits,d.desc].join(' '));if(!norm(filterText).split(/\s+/).filter(Boolean).every(tok=>hay.includes(tok)))return false;}
   return true;
 }
 function populateList(){
@@ -734,7 +734,7 @@ function populateSelects(){
   const epochCounts={};for(const d of data){const e=epochOf(d);epochCounts[e]=(epochCounts[e]||0)+1;}
   $('#epochSelect').innerHTML=epochs.map(([id,label])=>`<option value="${id}">${label()}${id==='all'?'':' ('+(epochCounts[id]||0).toLocaleString('en-US')+')'}</option>`).join('');
   $('#epochSelect').title=t('epochNote');
-  const matFreq={};for(const d of data)if(d.material)matFreq[d.material]=(matFreq[d.material]||0)+1;
+  const matFreq={};for(const d of data)for(const m of (d.materials||[]))matFreq[m]=(matFreq[m]||0)+1;
   const mats=Object.entries(matFreq).sort((a,b)=>b[1]-a[1]).slice(0,28).map(([m])=>m);
   $('#materialSelect').innerHTML=`<option value="all">${t('allMaterials')}</option>`+mats.map(x=>`<option>${esc(x)}</option>`).join('');
   const cols=[...new Set(data.map(d=>d.collection).filter(Boolean))];
@@ -949,7 +949,7 @@ function mapRealPiece(o){
     culture:o.estilo_cultura||(lang==='en'?'Unknown':'Desconocida'),zone,
     origin:o.lugar_origen||o.region||'',lat,lon,displayLat,displayLon,approx,precision,
     date:localizeDateText(o.fecha||o.yearRaw||'')||formatYear(o.year),year:(o.year==null||o.year==='')?null:Number(o.year),
-    material:o.material_tecnica||'',dimensions:(o.dimensiones&&o.dimensiones!=='N/A')?o.dimensiones:'',
+    material:o.material_tecnica||'',materials:Array.isArray(o.materiales)&&o.materiales.length?o.materiales:(o.material_tecnica?[o.material_tecnica]:[]),materialOriginal:o.materialOriginal||'',dimensions:(o.dimensiones&&o.dimensiones!=='N/A')?o.dimensiones:'',
     museum:museumHit?museumHit[1]:(collection||t('museum')),city:museumHit?museumHit[2]:'',
     collection:collection||(museumHit?museumHit[1]:''),
     image:mediaUrl(o.thumbnail)||mediaUrl(o.localImage)||mediaUrl(o.url),

@@ -438,7 +438,7 @@ function App() {
     (p) =>
       (collectionId === null || p.coleccionId === collectionId) &&
       (culture === ALL || p.culture === culture) &&
-      (material === ALL || p.material === material) &&
+      (material === ALL || (p.materials || []).includes(material)) &&
       (region === ALL || p.region === region) &&
       matchesPieceQuery(p, query, [label(t, "country", p.country), t("region." + p.region), shortCollectionName(p.collection)]),
   );
@@ -683,7 +683,7 @@ function App() {
               </select>
               <select aria-label={t("col.filterMaterial")} value={material} onChange={(e) => setMaterial(e.target.value)}>
                 <option value={ALL}>{t("col.allMaterialsLong")}</option>
-                {[...new Set(L.map((p) => p.material))].map((c) => <option key={c} value={c}>{L.find((p) => p.material === c).materialText}</option>)}
+                {[...L.reduce((m, p) => { (p.materials || []).forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return m; }, new Map())].sort((a, b) => b[1] - a[1]).map(([c]) => <option key={c} value={c}>{c}</option>)}
               </select>
               <select aria-label={t("col.filterRegion")} value={region} onChange={(e) => setRegion(e.target.value)}>
                 <option value={ALL}>{t("col.allRegions")}</option>

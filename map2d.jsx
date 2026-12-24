@@ -401,7 +401,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
   const zoneCounts = useMemo(() => {
     const c = {}; for (const d of data) if (d.zone) c[d.zone] = (c[d.zone] || 0) + 1; return c;
   }, [data]);
-  const materials = useMemo(() => [...new Map(data.map((d) => [d.material, d.materialText])).entries()], [data]);
+  const materials = useMemo(() => [...data.reduce((m, d) => { (d.materials || []).forEach((x) => m.set(x, (m.get(x) || 0) + 1)); return m; }, new Map())].sort((a, b) => b[1] - a[1]).map(([v]) => [v, v]), [data]);
   const collections = useMemo(() => [...new Set(data.map((d) => d.collection).filter(Boolean))], [data]);
   // Países con piezas en el catálogo (leyenda estable) y piezas sin país
   // registrado, que no cuentan en ningún país de la leyenda.
@@ -431,7 +431,7 @@ export default function Map2D({ pieces, status, lang, t, onOpenPiece, onRetryCat
     return data.filter((d) =>
       (epoch === ALL || d.epoch === epoch) &&
       (zone === ALL || d.zone === zone) &&
-      (material === ALL || d.material === material) &&
+      (material === ALL || (d.materials || []).includes(material)) &&
       (collection === ALL || d.collection === collection) &&
       matchesPieceQuery(d, search, [d.zone || "", d.museum?.name || "",
         d.countryId ? countryName(d.countryId) : ""]));

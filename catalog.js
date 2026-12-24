@@ -127,8 +127,12 @@ export function normalizePiece(object, lang = "es") {
     type: object.tipo_objeto || "",
     country: object.pais || "Desconocido",
     region: regions[object.pais] || "unknown",
-    material: object.material_original || object.material_tecnica || unknown,
-    materialOriginal: object.material_original || "",
+    // Materiales canónicos del backend (lib/materials.js): el filtro usa
+    // esta lista; materialText es la frase de exhibición ya normalizada.
+    materials: Array.isArray(object.materiales) && object.materiales.length
+      ? object.materiales : [object.material_tecnica || unknown],
+    techniques: Array.isArray(object.tecnicas) ? object.tecnicas : [],
+    materialOriginal: object.materialOriginal || object.material_original || "",
     materialText: object.material_tecnica || unknown,
     year: object.year == null || object.year === "" || !Number.isFinite(Number(object.year)) ? null : Number(object.year),
     // Fecha de ficha: texto del catálogo localizado; si falta pero hay año
@@ -212,7 +216,7 @@ export const normalizeSearchText = (value) =>
 export function pieceSearchText(piece, extra = []) {
   return normalizeSearchText([
     piece.title, piece.culture, piece.cultureOriginal, piece.cultureMuseum,
-    piece.otherNames, piece.type, piece.material, piece.materialText, piece.materialOriginal,
+    piece.otherNames, piece.type, ...(piece.materials || []), ...(piece.techniques || []), piece.materialText, piece.materialOriginal,
     piece.inventory, piece.museumKey, piece.collection, piece.country,
     piece.place, piece.findSpot, piece.regionName, piece.date, piece.dateMuseum,
     piece.author, piece.credits, piece.desc, piece.descMuseum, ...extra,
