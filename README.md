@@ -54,3 +54,15 @@ El motor se verifica sin navegador; la prueba funcional requiere Chrome, Edge o 
 - **Etiquetas a. C./BCE:** el backend ahora sirve años firmados (negativo = a. C./BCE, 0 = rango que cruza el cambio de era, `null` = sin fecha; 271 piezas a. C., 17 con año 0, 60 sin fecha). `catalog.js` centraliza `formatYear`/`formatCentury`/`localizeDateText`: «2150 a. C.» / "2150 BCE", siglos con era («Siglo II a. C.» / "2nd century BCE", nunca «siglo -2» ni el año crudo «-2150»). El año 0 no existe en el calendario histórico, así que sin texto de fecha se muestra «alrededor del cambio de era» / "around the turn of the era"; con texto del catálogo se respeta el rango («200 a. C.–200 d. C.»).
 - **Línea de tiempo y mapas:** el bloque «Orígenes» se etiqueta «a. C. y antes de 100 d. C.» / "BCE and before 100 CE" en la línea de tiempo y en los selectores de época de ambos mapas (2D y 3D), con texto de contexto general (`eraDesc.origins`) en vez del siglo 0–99. La ficha localiza la fecha en inglés (la API la devuelve en español: «siglos 5–4 a. C.» → "5th–4th century BCE") y, si falta el texto, formatea el año firmado en vez de decir «sin fecha». Layout de Android sin cambios.
 - **Verificación:** `npm run test:dates` (formato de años/siglos/localización) y `npm run test:i18n`.
+- **Créditos como metadato:** la fila «Autor» salió de la ficha (era
+  «Desconocido»/«Unknown» en las 1,079 piezas) y entró «Créditos» /
+  "Credits" como metadato (presente en 358 piezas, p. ej. legado
+  Rockefeller del Met; la fila se oculta sin crédito). El overlay de
+  créditos sobre la imagen se eliminó por duplicar ese campo; no hay
+  crédito de fotografía distinto en la API.
+- **Filtro de materiales canónico:** el backend normaliza materiales a
+  77 valores canónicos + 20 técnicas; Colección y mapas 2D/3D filtran por
+  ese vocabulario ordenado por frecuencia (Cerámica, Piedra, Fibra
+  natural…). La búsqueda sigue encontrando variantes originales.
+- **Catálogo 1,079:** una pieza WLA resultó duplicado de otra y quedó
+  como foto alterna; títulos-nombre de archivo en cero.
