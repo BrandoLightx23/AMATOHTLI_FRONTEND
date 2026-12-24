@@ -900,7 +900,6 @@ function App() {
                 <SafeImg key={selected.id} src={imgSrc(selected)} alt={t("modal.imgAlt", { title: selected.title })} />
                 <span className="zoom-open-hint"><ZoomIn size={14} /> {t("zoom.openHint")}</span>
               </button>
-              {selected.credits && <span>{selected.credits}</span>}
             </div>
             <div className="modal-content">
               <div className="eyebrow">{selected.culture} · {label(t, "country", selected.country)}</div>
@@ -915,7 +914,7 @@ function App() {
                   ["modal.size", selected.size],
                   ["modal.inv", selected.inventory],
                   ["modal.place", selected.place],
-                  ["modal.author", selected.author],
+                  ...(selected.credits ? [["modal.credits", selected.credits]] : []),
                   ["modal.collection", selected.collection],
                 ].map(([k, v]) => (
                   <div key={k}><dt>{t(k)}</dt><dd>{v}</dd></div>
